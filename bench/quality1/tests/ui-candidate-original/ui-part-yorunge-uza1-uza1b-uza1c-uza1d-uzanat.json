@@ -1,0 +1,875 @@
+{
+  "when": "2026-12-31T06:57:25.007Z",
+  "commit": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "parts": [
+    "yorunge",
+    "uza1",
+    "uza1b",
+    "uza1c",
+    "uza1d",
+    "uzanat"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "yorunge 640x360: own probe shows apsides, fuel and separate battery energy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 640x360: altitude plan reports Δv, fuel, wait, arrival and margin",
+      "ok": true,
+      "detail": "Δv 147 / 3.466 m/s · kalan 3.319 m/s · 347 kg · bekleme 48,1 dk · varış +48,4 dk · atmosfer payı 620 km"
+    },
+    {
+      "name": "yorunge 640x360: HUD 70% action fits with no horizontal scroll",
+      "ok": true,
+      "detail": "{\"width\":74.296875,\"height\":28,\"left\":451.59375,\"right\":525.890625,\"top\":263.6875,\"bottom\":291.6875,\"scroll\":227,\"client\":227}"
+    },
+    {
+      "name": "yorunge 640x360: HUD 100% action fits with no horizontal scroll",
+      "ok": true,
+      "detail": "{\"width\":105.53125,\"height\":40,\"left\":385,\"right\":490.53125,\"top\":222.5,\"bottom\":262.5,\"scroll\":228,\"client\":228}"
+    },
+    {
+      "name": "yorunge 640x360: HUD 120% action fits with no horizontal scroll",
+      "ok": true,
+      "detail": "{\"width\":126.171875,\"height\":48,\"left\":366.609375,\"right\":492.78125,\"top\":248.3125,\"bottom\":296.3125,\"scroll\":201,\"client\":201}"
+    },
+    {
+      "name": "yorunge 640x360: moving the future slider shows the future sector",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 640x360: manual node uses the selected waiting time",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 640x360: preview changes neither pause clock, RNG nor fuel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 640x360: applying the plan submits the owned command and spends measured fuel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 640x360: 10x runs the maneuver and cancel clears its pending burn",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 640x360: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 863x360: own probe shows apsides, fuel and separate battery energy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 863x360: altitude plan reports Δv, fuel, wait, arrival and margin",
+      "ok": true,
+      "detail": "Δv 147 / 3.466 m/s · kalan 3.319 m/s · 347 kg · bekleme 48,1 dk · varış +48,4 dk · atmosfer payı 620 km"
+    },
+    {
+      "name": "yorunge 863x360: HUD 70% action fits with no horizontal scroll",
+      "ok": true,
+      "detail": "{\"width\":74.296875,\"height\":28,\"left\":674.59375,\"right\":748.890625,\"top\":263.6875,\"bottom\":291.6875,\"scroll\":227,\"client\":227}"
+    },
+    {
+      "name": "yorunge 863x360: HUD 100% action fits with no horizontal scroll",
+      "ok": true,
+      "detail": "{\"width\":105.53125,\"height\":40,\"left\":608,\"right\":713.53125,\"top\":222.5,\"bottom\":262.5,\"scroll\":228,\"client\":228}"
+    },
+    {
+      "name": "yorunge 863x360: HUD 120% action fits with no horizontal scroll",
+      "ok": true,
+      "detail": "{\"width\":126.171875,\"height\":48,\"left\":556.796875,\"right\":682.96875,\"top\":248.4375,\"bottom\":296.4375,\"scroll\":228,\"client\":228}"
+    },
+    {
+      "name": "yorunge 863x360: moving the future slider shows the future sector",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 863x360: manual node uses the selected waiting time",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 863x360: preview changes neither pause clock, RNG nor fuel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 863x360: applying the plan submits the owned command and spends measured fuel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 863x360: 10x runs the maneuver and cancel clears its pending burn",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yorunge 863x360: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 640x360: the locked design says why and leads to the research",
+      "ok": true,
+      "detail": "1 · Araştırma\nSonda kilitli: önce fırlatma araştırması gerekir.\nAraştırmaya git ›"
+    },
+    {
+      "name": "uza1 640x360: \"Araştırmaya git\" opens the launch research",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 640x360: facilities are listed with what they have",
+      "ok": true,
+      "detail": "3 · Tesis\ns8\n✓ atölye\n✗ rampa\n2 kalem getirilecek\nHaritada\nRampa kur (s8)\n\nYapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~9 gün"
+    },
+    {
+      "name": "uza1 640x360: HUD 70%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":37.796875,\"right\":322.578125,\"top\":36.390625,\"bottom\":322.203125,\"scroll\":404,\"client\":404}"
+    },
+    {
+      "name": "uza1 640x360: HUD 120%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":64.796875,\"right\":428.375,\"top\":62.390625,\"bottom\":295.203125,\"scroll\":301,\"client\":301}"
+    },
+    {
+      "name": "uza1 640x360: HUD 100%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":54,\"right\":412.796875,\"top\":52,\"bottom\":306,\"scroll\":357,\"client\":357}"
+    },
+    {
+      "name": "uza1 640x360: the pad order is under way",
+      "ok": true,
+      "detail": "3 · Tesis\ns8\n✓ atölye\n✗ rampa\n3 kalem getirilecek\nHaritada\nRampa kuruluyor (s8): %0 · sırada (ekip bekliyor)\nYapı kuyruğu ›"
+    },
+    {
+      "name": "uza1 640x360: assembly is ordered from this screen",
+      "ok": true,
+      "detail": "{\"orders\":[{\"id\":422,\"sector\":8,\"work\":0,\"need\":1200}],\"ready\":[]}"
+    },
+    {
+      "name": "uza1 640x360: the ordinary economy finishes pad and probe (178 h)",
+      "ok": true,
+      "detail": "⛏ Asteroit maden görevleri ›\n⌂ Yerleşimler ve seferler ›\n✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\n⌬ Malzeme fiziği\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n⌬ Fırın ve takım tezgâhı\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle\nİlk sonda\n\nMürettebatsız, 6 t gövde + 67 t paketlenmiş itici. Kendi başına park yörüngesine çıkar; 8 kWh bataryası yaklaşık 3 ay yeter.\n\nMalzeme: sentetik yakıt 23/67 t5 yapısal alaşım1 bileşen · 1200 işçi-saat\n\n✓ · Tesis\ns8\n✓ atölye\n✓ rampa\n1 kalem getirilecek\nHaritada\n✓ · Üretim\nÜret (s8)\n5 · Hazır araçlar (1)\nİlk sonda #422\ns8 · hazır, bekliyor (sırayı tutmaz)\nFırlat\nTaşı…\nSök"
+    },
+    {
+      "name": "uza1 640x360: the flight card tells charge, balance and how long it lasts",
+      "ok": true,
+      "detail": "Enerji 8/8 kWh (%100) · üretim 0 W · tüketim 3,6 W · ~111 gün yeter"
+    },
+    {
+      "name": "uza1 640x360: orbit and work state are told apart",
+      "ok": true,
+      "detail": "Kararlı yörünge · çalışıyor · 128 km · 3.559 kg yakıt · 7.971 Wh · En yakın 127 / en uzak 235 km"
+    },
+    {
+      "name": "uza1 640x360: confirmation survives 10x",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 640x360: the measured orbit is compared with the target",
+      "ok": true,
+      "detail": "Son manevra tamamlandı: hedef 355 km · gerçekleşen 355 × 355 km · 192 kg, Δv 101 m/s"
+    },
+    {
+      "name": "uza1 640x360: a flat craft still flies and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 640x360: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 863x360: the locked design says why and leads to the research",
+      "ok": true,
+      "detail": "1 · Araştırma\nSonda kilitli: önce fırlatma araştırması gerekir.\nAraştırmaya git ›"
+    },
+    {
+      "name": "uza1 863x360: \"Araştırmaya git\" opens the launch research",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 863x360: facilities are listed with what they have",
+      "ok": true,
+      "detail": "3 · Tesis\ns15\n✓ atölye\n✗ rampa\n2 kalem getirilecek\nHaritada\nRampa kur (s15)\n\nYapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~9 gün"
+    },
+    {
+      "name": "uza1 863x360: HUD 70%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":37.796875,\"right\":322.578125,\"top\":36.390625,\"bottom\":322.203125,\"scroll\":404,\"client\":404}"
+    },
+    {
+      "name": "uza1 863x360: HUD 120%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":64.796875,\"right\":544.328125,\"top\":62.390625,\"bottom\":295.203125,\"scroll\":398,\"client\":398}"
+    },
+    {
+      "name": "uza1 863x360: HUD 100%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":54,\"right\":460,\"top\":52,\"bottom\":306,\"scroll\":404,\"client\":404}"
+    },
+    {
+      "name": "uza1 863x360: the pad order is under way",
+      "ok": true,
+      "detail": "3 · Tesis\ns15\n✓ atölye\n✗ rampa\n3 kalem getirilecek\nHaritada\nRampa kuruluyor (s15): %0 · sırada (ekip bekliyor)\nYapı kuyruğu ›"
+    },
+    {
+      "name": "uza1 863x360: assembly is ordered from this screen",
+      "ok": true,
+      "detail": "{\"orders\":[{\"id\":491,\"sector\":15,\"work\":0,\"need\":1200}],\"ready\":[]}"
+    },
+    {
+      "name": "uza1 863x360: the ordinary economy finishes pad and probe (181 h)",
+      "ok": true,
+      "detail": "⛏ Asteroit maden görevleri ›\n⌂ Yerleşimler ve seferler ›\n✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\n⌬ Malzeme fiziği\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n⌬ Fırın ve takım tezgâhı\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle\nİlk sonda\n\nMürettebatsız, 6 t gövde + 67 t paketlenmiş itici. Kendi başına park yörüngesine çıkar; 8 kWh bataryası yaklaşık 3 ay yeter.\n\nMalzeme: sentetik yakıt 23/67 t5 yapısal alaşım1 bileşen · 1200 işçi-saat\n\n✓ · Tesis\ns15\n✓ atölye\n✓ rampa\n1 kalem getirilecek\nHaritada\n✓ · Üretim\nÜret (s15)\n5 · Hazır araçlar (1)\nİlk sonda #491\ns15 · hazır, bekliyor (sırayı tutmaz)\nFırlat\nTaşı…\nSök"
+    },
+    {
+      "name": "uza1 863x360: the flight card tells charge, balance and how long it lasts",
+      "ok": true,
+      "detail": "Enerji 8/8 kWh (%100) · üretim 0 W · tüketim 3,6 W · ~111 gün yeter"
+    },
+    {
+      "name": "uza1 863x360: orbit and work state are told apart",
+      "ok": true,
+      "detail": "Kararlı yörünge · çalışıyor · 128 km · 2.101 kg yakıt · 7.970 Wh · En yakın 127 / en uzak 233 km"
+    },
+    {
+      "name": "uza1 863x360: confirmation survives 10x",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 863x360: the measured orbit is compared with the target",
+      "ok": true,
+      "detail": "Son manevra tamamlandı: hedef 353 km · gerçekleşen 353 × 353 km · 162 kg, Δv 101 m/s"
+    },
+    {
+      "name": "uza1 863x360: a flat craft still flies and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 863x360: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1b 640x360 mechanical: twelve ready spacecraft are offered, the first probe no more",
+      "ok": true,
+      "detail": "Hazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle"
+    },
+    {
+      "name": "uza1b 640x360 mechanical: tried for the home orbit: advice and what each of them can do",
+      "ok": true,
+      "detail": "Hazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\n\nÖneri (ev yörüngesi): Yörünge sondası. Yapılabilenler içinde en az işle bu görevi başaran.\n\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\n✗ ev yörüngesi: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir\nBunu kullan\nDüzenle\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\n✓ ev yörüngesi\nBunu kullan\nDüzenle"
+    },
+    {
+      "name": "uza1b 640x360 mechanical: the chosen design shows its real figures with units",
+      "ok": true,
+      "detail": "kuru 9,4 t + kumanya 0,1 t + itici 200 t (sentetik yakıt) · Δv 15,8 km/s · kalkış itkisi 5,6 MN, uzayda 220 kN · enerji: tüketim 426 W, batarya 10 kWh, burada ortalama üretim 588 W → süresiz · yaşam desteği: 2 kişi, 40 gün kumanya (0,1 t: 80 kişi-gün besin ve sıvı kalkışta koloninin stokundan alınır)"
+    },
+    {
+      "name": "uza1b 640x360 mechanical: and whether it leaves this world",
+      "ok": true,
+      "detail": "Home yüzeyinden kendi motoruyla yörüngeye çıkar: ~9,9 km/s gerekir, itki ağırlığının 2,7 katı."
+    },
+    {
+      "name": "uza1b 640x360 mechanical: the screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":54,\"right\":412.796875,\"top\":52,\"bottom\":306,\"scroll\":357,\"client\":357}"
+    },
+    {
+      "name": "uza1b 863x360 biological: twelve ready spacecraft are offered, the first probe no more",
+      "ok": true,
+      "detail": "Hazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle"
+    },
+    {
+      "name": "uza1b 863x360 biological: tried for the home orbit: advice and what each of them can do",
+      "ok": true,
+      "detail": "Hazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\n\nÖneri (ev yörüngesi): Yörünge sondası. Yapılabilenler içinde en az işle bu görevi başaran.\n\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\n✗ ev yörüngesi: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir\nBunu kullan\nDüzenle\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\n✓ ev yörüngesi\nBunu kullan\nDüzenle\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\n✓ ev yörüngesi\nBunu kullan\nDüzenle"
+    },
+    {
+      "name": "uza1b 640x360 mechanical: the 2.5D editor opens on the same craft",
+      "ok": true,
+      "detail": "kuru 9,4 t + kumanya 0,1 t + itici 200 t (sentetik yakıt) · Δv 15,8 km/s · kalkış itkisi 5,6 MN, uzayda 220 kN · enerji: tüketim 426 W, batarya 10 kWh, burada ortalama üretim 588 W → süresiz · yaşam desteği: 2 kişi, 40 gün kumanya (0,1 t: 80 kişi-gün besin ve sıvı kalkışta koloninin stokundan alınır) · iniş takımı 60 t · ısı kalkanı · ivme sınırı 45 m/s² · paraşüt 1.400 m² · yıldız ışığı burada Dünya'dakinin 0,83 katı · maliyet: 12 Yapısal alaşım, 16 Bileşen, 2 Dayanımlı alaşım, 2 İletken tel, 1 Isıya dayanıklı malzeme · iş 2650"
+    },
+    {
+      "name": "uza1b 863x360 biological: the chosen design shows its real figures with units",
+      "ok": true,
+      "detail": "kuru 8,7 t + kumanya 1,4 t + itici 200 t (endüstriyel biyokütle) · Δv 14,5 km/s (dolu yükle 12,7) · kalkış itkisi 6 MN, uzayda 200 kN · yük 5 t · enerji: tüketim 9 W, batarya 6 kWh, burada ortalama üretim 186 W → süresiz · yaşam desteği: canlı araç, 150 gün kumanya (1,4 t: 900 kişi-gün besin ve sıvı kalkışta koloninin stokundan alınır)"
+    },
+    {
+      "name": "uza1b 863x360 biological: and whether it leaves this world",
+      "ok": true,
+      "detail": "Home yüzeyinden kendi motoruyla yörüngeye çıkar: ~9,9 km/s gerekir, itki ağırlığının 2,9 katı."
+    },
+    {
+      "name": "uza1b 863x360 biological: the screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":54,\"right\":460,\"top\":52,\"bottom\":306,\"scroll\":404,\"client\":404}"
+    },
+    {
+      "name": "uza1b 863x360 biological: the 2.5D editor opens on the same craft",
+      "ok": true,
+      "detail": "kuru 8,7 t + kumanya 1,4 t + itici 200 t (endüstriyel biyokütle) · Δv 14,5 km/s (dolu yükle 12,7) · kalkış itkisi 6 MN, uzayda 200 kN · yük 5 t · enerji: tüketim 9 W, batarya 6 kWh, burada ortalama üretim 186 W → süresiz · yaşam desteği: canlı araç, 150 gün kumanya (1,4 t: 900 kişi-gün besin ve sıvı kalkışta koloninin stokundan alınır) · iniş takımı 60 t · ivme sınırı 70 m/s² · yıldız ışığı burada Dünya'dakinin 0,83 katı · maliyet: 38 Endüstriyel biyokütle, 4 Karbon, 1 Kompozit, 1 Bileşen · iş 2530"
+    },
+    {
+      "name": "uza1b 640x360 mechanical: the craft is built (176 h)",
+      "ok": true,
+      "detail": "✓ · Üretim\nÜret (s8)"
+    },
+    {
+      "name": "uza1b 863x360 biological: the biolab it is grown in is built (69 h)",
+      "ok": true,
+      "detail": "3 · Tesis\ns3\n✓ biyolaboratuvar\n✗ rampa\n4 kalem getirilecek\nHaritada\nRampa kuruluyor (s8): %43 · 200 kişi · ~115 sa\nYapı kuyruğu ›"
+    },
+    {
+      "name": "uza1b 863x360 biological: the craft is built (100 h)",
+      "ok": true,
+      "detail": "✓ · Üretim\nÜret (s8)\nbu sektörde biyolaboratuvar yok"
+    },
+    {
+      "name": "uza1b 863x360 biological: filled from the stores and launched (1 h)",
+      "ok": true,
+      "detail": "⛏ Asteroit maden görevleri ›\n⌂ Yerleşimler ve seferler ›\n✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nYük ve aktarma aracı r1\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle\n\nHome yüzeyinden kendi motoruyla yörüngeye çıkar: ~9,9 km/s gerekir, itki ağırlığının 2,9 katı.\n\nkuru 8,7 t + kumanya 1,4 t + itici 200 t (endüstriyel biyokütle) · Δv 14,5 km/s (dolu yükle 12,7) · kalkış itkisi 6 MN, uzayda 200 kN · yük 5 t · enerji: tüketim 9 W, batarya 6 kWh, burada ortalama üretim 186 W → süresiz · yaşam desteği: canlı araç, 150 gün kumanya (1,4 t: 900 kişi-gün besin ve sıvı kalkışta koloninin stokundan alınır)\n\nAyrıntı\n\nMalzeme: 38 endüstriyel biyokütle4 karbon1 kompozit1 bileşen · 2530 işçi-saat\n\nİtici (rampada dolar): 200 endüstriyel biyokütle\n\nTasarımı düzenle\n3 · Tesis\ns3\n✓ biyolaboratuvar\n✗ rampa\n2 kalem getirilecek\nHaritada\ns8\n✗ biyolaboratuvar\n✓ rampa\nHaritada\nFırlatma yolları: Fırlatma rampası, Elektromanyetik fırlatıcı\n✓ · Üretim\nÜret (s8)\nbu sektörde biyolaboratuvar yok\n6 · Uçuşta (1)\nYük ve aktarma aracı #617\nHome · Kararlı yörünge · çalışıyor\nEnerji 6/6 kWh (%100) · üretim 184,3 W · tüketim 9 W · süresiz\nYaşam desteği: canlı araç · ~150 gün kumanya\nUçuş kartı ›"
+    },
+    {
+      "name": "uza1b 863x360 biological: cells feed the craft",
+      "ok": true,
+      "detail": "Enerji 6/6 kWh (%100) · üretim 184,3 W · tüketim 9 W · süresiz"
+    },
+    {
+      "name": "uza1b 863x360 biological: life support is one line",
+      "ok": true,
+      "detail": "Yaşam desteği: canlı araç · ~150 gün kumanya"
+    },
+    {
+      "name": "uza1b 863x360 biological: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1b 640x360 mechanical: filled from the stores and launched (1 h)",
+      "ok": true,
+      "detail": "⛏ Asteroit maden görevleri ›\n⌂ Yerleşimler ve seferler ›\n✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nMürettebatlı iniş aracı r1\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle\n\nHome yüzeyinden kendi motoruyla yörüngeye çıkar: ~9,9 km/s gerekir, itki ağırlığının 2,7 katı.\n\nkuru 9,4 t + kumanya 0,1 t + itici 200 t (sentetik yakıt) · Δv 15,8 km/s · kalkış itkisi 5,6 MN, uzayda 220 kN · enerji: tüketim 426 W, batarya 10 kWh, burada ortalama üretim 588 W → süresiz · yaşam desteği: 2 kişi, 40 gün kumanya (0,1 t: 80 kişi-gün besin ve sıvı kalkışta koloninin stokundan alınır)\n\nAyrıntı\n\nMalzeme: 12 yapısal alaşım16 bileşen2 dayanımlı alaşım2 iletken tel1 ısıya dayanıklı malzeme · 2650 işçi-saat\n\nİtici (rampada dolar): 200 sentetik yakıt\n\nTasarımı düzenle\n✓ · Tesis\ns8\n✓ atölye\n✓ rampa\nmalzeme yerinde\nHaritada\nFırlatma yolları: Fırlatma rampası, Elektromanyetik fırlatıcı\n✓ · Üretim\nÜret (s8)\n6 · Uçuşta (1)\nMürettebatlı iniş aracı #617\nHome · Kalkış · çalışıyor\nEnerji 10/10 kWh (%100) · üretim 581,1 W · tüketim 426 W · süresiz\nYaşam desteği: 2 mürettebat · ~40 gün kumanya\nUçuş kartı ›"
+    },
+    {
+      "name": "uza1b 640x360 mechanical: cells feed the craft",
+      "ok": true,
+      "detail": "Enerji 9,9/10 kWh (%99) · üretim 563,5 W · tüketim 426 W · süresiz"
+    },
+    {
+      "name": "uza1b 640x360 mechanical: life support is one line",
+      "ok": true,
+      "detail": "Yaşam desteği: 2 mürettebat · ~40 gün kumanya"
+    },
+    {
+      "name": "uza1b 640x360 mechanical: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1c rail-863x360 mechanical: the capsule says it cannot rise by itself",
+      "ok": true,
+      "detail": "Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir."
+    },
+    {
+      "name": "uza1c ramp-640x360 mechanical: the capsule says it cannot rise by itself",
+      "ok": true,
+      "detail": "Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir."
+    },
+    {
+      "name": "uza1c ramp-640x360 mechanical: four ways side by side",
+      "ok": true,
+      "detail": "Fırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nbu sektörde fırlatma rampası yok\nKapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nKur (s8)\n\nYatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~2 gün\n\nElektromanyetik fırlatıcı\n✓ uygun\n12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nRampa gerekir (karada)\nTendon mancınığı\n✓ uygun\n9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t\nBiyolaboratuvar gerekir"
+    },
+    {
+      "name": "uza1c ramp-640x360 mechanical: the comparison fits the screen",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":54,\"right\":412.796875,\"top\":52,\"bottom\":306,\"scroll\":357,\"client\":357}"
+    },
+    {
+      "name": "uza1c rail-863x360 mechanical: four ways side by side",
+      "ok": true,
+      "detail": "Fırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nkurulu: s8\nKapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nKur (s8)\n\nYatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~2 gün\n\nElektromanyetik fırlatıcı\n✓ uygun\n12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nKur (s8)\n\nYatırım: 400 silikat (taş)160 yapısal alaşım120 iletken tel40 bileşen30 dayanımlı alaşım12 yarı iletken16 enerji hücresi · ~11 gün\n\nTendon mancınığı\n✓ uygun\n9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t\nBiyolaboratuvar gerekir"
+    },
+    {
+      "name": "uza1c ramp-640x360 mechanical: the launcher is built (40 h)",
+      "ok": true,
+      "detail": "Kapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nkurulu: s8"
+    },
+    {
+      "name": "uza1c rail-863x360 mechanical: the comparison fits the screen",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":54,\"right\":460,\"top\":52,\"bottom\":306,\"scroll\":404,\"client\":404}"
+    },
+    {
+      "name": "uza1c ramp-640x360 mechanical: the capsule is built (5 h)",
+      "ok": true,
+      "detail": "✓ · Üretim\nÜret (s8)"
+    },
+    {
+      "name": "uza1c cata-863x360 biological: the capsule says it cannot rise by itself",
+      "ok": true,
+      "detail": "Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir."
+    },
+    {
+      "name": "uza1c cata-863x360 biological: four ways side by side",
+      "ok": true,
+      "detail": "Fırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nbu sektörde fırlatma rampası yok\nKapsül rampası\n✓ uygun\n11 t endüstriyel biyokütle · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 1,8 t\nKur (s8)\n\nYatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~2 gün\n\nElektromanyetik fırlatıcı\n✓ uygun\n12 t endüstriyel biyokütle · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,9 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,6 t\nRampa gerekir (karada)\nTendon mancınığı\n✓ uygun\n9 t endüstriyel biyokütle · 2 km/s ile atar, ivme 1000 m/s² · atış başına 7 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,6 t\nKur (s3)\n\nYatırım: 60 silikat (taş)10 karbon90 endüstriyel biyokütle · ~3 gün"
+    },
+    {
+      "name": "uza1c rail-863x360 mechanical: the launcher is built (213 h)",
+      "ok": true,
+      "detail": "Elektromanyetik fırlatıcı\n✓ uygun\n12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nkurulu: s8"
+    },
+    {
+      "name": "uza1c cata-863x360 biological: the comparison fits the screen",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":54,\"right\":460,\"top\":52,\"bottom\":306,\"scroll\":404,\"client\":404}"
+    },
+    {
+      "name": "uza1c rail-863x360 mechanical: the capsule is built (5 h)",
+      "ok": true,
+      "detail": "✓ · Üretim\nÜret (s8)"
+    },
+    {
+      "name": "uza1c cata-863x360 biological: the launcher is built (79 h)",
+      "ok": true,
+      "detail": "Tendon mancınığı\n✓ uygun\n9 t endüstriyel biyokütle · 2 km/s ile atar, ivme 1000 m/s² · atış başına 7 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,6 t\nkurulu: s3"
+    },
+    {
+      "name": "uza1c rail-863x360 mechanical: the bank fills from the grid",
+      "ok": true,
+      "detail": "5 · Hazır araçlar (1)\nFırlatma kapsülü r1 #1182\ns8 · elektromanyetik fırlatıcı ile kalkış emri verildi\nenerji bankası doluyor: %4\nKalkışı durdur"
+    },
+    {
+      "name": "uza1c cata-863x360 biological: the capsule is built (15 h)",
+      "ok": true,
+      "detail": "✓ · Üretim\nÜret (s3)"
+    },
+    {
+      "name": "uza1c rail-863x360 mechanical: thrown (138 h)",
+      "ok": true,
+      "detail": "⛏ Asteroit maden görevleri ›\n⌂ Yerleşimler ve seferler ›\n✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nFırlatma kapsülü r1\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle\n\nHome: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.\n\nkuru 2,1 t + itici 12 t (sentetik yakıt) · Δv 9,8 km/s · uzayda 130 kN; yerden kendi kalkamaz · enerji: tüketim 6 W, batarya 5 kWh, burada ortalama üretim 294 W → süresiz · mürettebatsız: besin istemez\n\nAyrıntı\n\nMalzeme: 7 yapısal alaşım2 ısıya dayanıklı malzeme5 bileşen1 iletken tel · 890 işçi-saat\n\nİtici (rampada dolar): 12 sentetik yakıt\n\nTasarımı düzenle\n✓ · Tesis\ns8\n✓ atölye\n✓ elektromanyetik fırlatıcı\n✓ rampa\nmalzeme yerinde\nHaritada\nFırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nkurulu: s8\nKapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nKur (s8)\n\nYatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~2 gün\n\nElektromanyetik fırlatıcı\n✓ uygun\n12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nkurulu: s8\nTendon mancınığı\n✓ uygun\n9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t\nBiyolaboratuvar gerekir\n✓ · Üretim\nÜret (s8)\n6 · Uçuşta (1)\nFırlatma kapsülü #1976\nHome · Kararlı yörünge · çalışıyor\nEnerji 5/5 kWh (%99) · üretim 291,7 W · tüketim 6 W · süresiz\nUçuş kartı ›"
+    },
+    {
+      "name": "uza1c rail-863x360 mechanical: its own engine closed the orbit",
+      "ok": true,
+      "detail": "Fırlatma kapsülü #1976\nHome · Kararlı yörünge · çalışıyor\nEnerji 5/5 kWh (%99) · üretim 291,7 W · tüketim 6 W · süresiz\nUçuş kartı ›"
+    },
+    {
+      "name": "uza1c rail-863x360 mechanical: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1c cata-863x360 biological: thrown (20 h)",
+      "ok": true,
+      "detail": "⛏ Asteroit maden görevleri ›\n⌂ Yerleşimler ve seferler ›\n✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nFırlatma kapsülü r1\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle\n\nHome: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.\n\nkuru 1,6 t + kumanya 0,6 t + itici 12 t (endüstriyel biyokütle) · Δv 9 km/s · uzayda 120 kN; yerden kendi kalkamaz · enerji: tüketim 9 W, batarya 6 kWh, burada ortalama üretim 186 W → süresiz · yaşam desteği: canlı araç, 60 gün kumanya (0,6 t: 360 kişi-gün besin ve sıvı kalkışta koloninin stokundan alınır)\n\nAyrıntı\n\nMalzeme: 10 endüstriyel biyokütle2 silikat (taş)1 bileşen · 860 işçi-saat\n\nİtici (rampada dolar): 12 endüstriyel biyokütle\n\nTasarımı düzenle\n3 · Tesis\ns3\n✓ biyolaboratuvar\n✓ tendon mancınığı\n✗ rampa\n1 kalem getirilecek\nHaritada\nRampa kur (s3)\nsıvı üstünde yüzer olarak kurulur\n\nYapı: 280 silikat (taş)300 yapısal alaşım20 bileşen · ~10 gün\n\nFırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nbu sektörde fırlatma rampası yok\nKapsül rampası\n✓ uygun\n11 t endüstriyel biyokütle · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 1,8 t\nKur (s8)\n\nYatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~46 sa\n\nElektromanyetik fırlatıcı\n✓ uygun\n12 t endüstriyel biyokütle · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,9 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,6 t\nRampa gerekir (karada)\nTendon mancınığı\n✓ uygun\n9 t endüstriyel biyokütle · 2 km/s ile atar, ivme 1000 m/s² · atış başına 7 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,6 t\nkurulu: s3\n✓ · Üretim\nÜret (s3)\n6 · Uçuşta (1)\nFırlatma kapsülü #672\nHome · Kalkış · çalışıyor\nEnerji 6/6 kWh (%100) · üretim 180,9 W · tüketim 9 W · süresiz\nYaşam desteği: canlı araç · ~60 gün kumanya\nUçuş kartı ›"
+    },
+    {
+      "name": "uza1c cata-863x360 biological: its own engine closed the orbit",
+      "ok": true,
+      "detail": "Fırlatma kapsülü #672\nHome · Kararlı yörünge · çalışıyor\nEnerji 6/6 kWh (%100) · üretim 179,3 W · tüketim 9 W · süresiz\nYaşam desteği: canlı araç · ~60 gün kumanya\nUçuş kartı ›"
+    },
+    {
+      "name": "uza1c cata-863x360 biological: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1c ramp-640x360 mechanical: thrown (3 h)",
+      "ok": true,
+      "detail": "⛏ Asteroit maden görevleri ›\n⌂ Yerleşimler ve seferler ›\n✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nFırlatma kapsülü r1\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle\n\nHome: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.\n\nkuru 2,1 t + itici 12 t (sentetik yakıt) · Δv 9,8 km/s · uzayda 130 kN; yerden kendi kalkamaz · enerji: tüketim 6 W, batarya 5 kWh, burada ortalama üretim 294 W → süresiz · mürettebatsız: besin istemez\n\nAyrıntı\n\nMalzeme: 7 yapısal alaşım2 ısıya dayanıklı malzeme5 bileşen1 iletken tel · 890 işçi-saat\n\nİtici (rampada dolar): 12 sentetik yakıt\n\nTasarımı düzenle\n3 · Tesis\ns8\n✓ atölye\n✓ kapsül rampası\n✗ rampa\nmalzeme yerinde\nHaritada\nRampa kur (s8)\n\nYapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~8 gün\n\nFırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı\nFırlatma rampası\n✗ uygun değil\nitki bu gövdenin yerçekimine yetmiyor\nbu sektörde fırlatma rampası yok\nKapsül rampası\n✓ uygun\n11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t\nkurulu: s8\nElektromanyetik fırlatıcı\n✓ uygun\n12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t\nRampa gerekir (karada)\nTendon mancınığı\n✓ uygun\n9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t\nBiyolaboratuvar gerekir\n✓ · Üretim\nÜret (s8)\n6 · Uçuşta (1)\nFırlatma kapsülü #518\nHome · Kararlı yörünge · çalışıyor\nEnerji 5/5 kWh (%100) · üretim 283,5 W · tüketim 6 W · süresiz\nUçuş kartı ›"
+    },
+    {
+      "name": "uza1c ramp-640x360 mechanical: its own engine closed the orbit",
+      "ok": true,
+      "detail": "Fırlatma kapsülü #518\nHome · Kararlı yörünge · çalışıyor\nEnerji 5/5 kWh (%100) · üretim 283,5 W · tüketim 6 W · süresiz\nUçuş kartı ›"
+    },
+    {
+      "name": "uza1c ramp-640x360 mechanical: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: an unmeasured moon is no target, and the card says what is missing",
+      "ok": true,
+      "detail": "Home (şimdiki)"
+    },
+    {
+      "name": "uza1d 640x360: ground nobody has seen is no landing place",
+      "ok": true,
+      "detail": "Rotayı kapat\nHedef\nHome (şimdiki)\nHome I\nYörünge\nİniş\nİniş karosu (0–31)\nBu gövdenin yüzeyi görülmedi: önce alçak yörüngeye gidip haritalayın.\nRotayı hesapla"
+    },
+    {
+      "name": "uza1d 863x360: an unmeasured moon is no target, and the card says what is missing",
+      "ok": true,
+      "detail": "Home (şimdiki)"
+    },
+    {
+      "name": "uza1d 640x360: the way tells window, arrival, Δv, propellant, battery, life and the way back",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I 64 × 64 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 3,68 km/s · eldeki 5,65 km/s · varışta kalan 1,96 km/s\n\nİtici 14.829 kg harcanır, 4.476 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş mümkün: 1,96 km/s gerekir, 0,00 km/s artar (14 sa)"
+    },
+    {
+      "name": "uza1d 640x360: nothing was burnt by looking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: the way tells window, arrival, Δv, propellant, battery, life and the way back",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I s0, 6,2 m/s ile\n\nPencere 71 dk sonra ilk yanma · varış 15,5 sa sonra\n\nΔv gereken 5,06 km/s · eldeki 5,65 km/s · varışta kalan 0,59 km/s\n\nİtici 18.141 kg harcanır, 1.165 kg kalır · batarya varışta %100\n\nYaşam varışta 39,3 günlük kumanya, sağlık %100\n\nDönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)"
+    },
+    {
+      "name": "uza1d 863x360: nothing was burnt by looking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: the map zooms out to the whole way",
+      "ok": true,
+      "detail": "10.8 -> 3.704994445775523"
+    },
+    {
+      "name": "uza1d 640x360: HUD 70%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":445,\"right\":606,\"top\":37.8125,\"bottom\":323.609375,\"scroll\":227,\"client\":227}"
+    },
+    {
+      "name": "uza1d 640x360: HUD 120%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":356.015625,\"right\":599.203125,\"top\":64.8125,\"bottom\":297.609375,\"scroll\":201,\"client\":201}"
+    },
+    {
+      "name": "uza1d 640x360: HUD 100%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":376,\"right\":606,\"top\":54,\"bottom\":308,\"scroll\":228,\"client\":228}"
+    },
+    {
+      "name": "uza1d 640x360: the slider shows a later place, the clock stands",
+      "ok": true,
+      "detail": "+8 sa: Home, 66.456 km yükseklik (tahmin; oyun saati değişmez)"
+    },
+    {
+      "name": "uza1d 863x360: the map zooms out to the whole way",
+      "ok": true,
+      "detail": "10.8 -> 3.7049944457755215"
+    },
+    {
+      "name": "uza1d 863x360: HUD 70%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":668,\"right\":829,\"top\":37.8125,\"bottom\":323.609375,\"scroll\":227,\"client\":227}"
+    },
+    {
+      "name": "uza1d 640x360: a weaker burn no longer arrives, and cannot be confirmed",
+      "ok": true,
+      "detail": "Sonuç hedefe varmaz: Home 156 × 52.916 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 2,67 km/s · eldeki 5,65 km/s · varışta kalan 2,98 km/s\n\nİtici 11.744 kg harcanır, 7.562 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş araç kendi dünyasında"
+    },
+    {
+      "name": "uza1d 863x360: HUD 120%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":546.203125,\"right\":822.203125,\"top\":64.8125,\"bottom\":297.609375,\"scroll\":228,\"client\":228}"
+    },
+    {
+      "name": "uza1d 640x360: a burn is added",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: HUD 100%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":599,\"right\":829,\"top\":54,\"bottom\":308,\"scroll\":228,\"client\":228}"
+    },
+    {
+      "name": "uza1d 863x360: the slider shows a later place, the clock stands",
+      "ok": true,
+      "detail": "+9,3 sa: Home, 67.747 km yükseklik (tahmin; oyun saati değişmez)"
+    },
+    {
+      "name": "uza1d 640x360: and taken out again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: the crew can come back, or the card says nothing",
+      "ok": true,
+      "detail": "Rotayı kapat\nHedef\nHome (şimdiki)\nHome I\nYörünge\nİniş\nYörünge yüksekliği (km)\nRotayı hesapla\nEkonomik: 3,68 km/s · 13,3 sa\nHızlı: 4,97 km/s · 6,7 sa\nKendi planım: 2,68 km/s · 8 sa\nRotayı haritada göster\n\nSonuç hedefe varır: Home I 64 × 64 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 3,68 km/s · eldeki 5,65 km/s · varışta kalan 1,96 km/s\n\nİtici 14.829 kg harcanır, 4.476 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş mümkün: 1,96 km/s gerekir, 0,00 km/s artar (14 sa)\n\nGelecek\n+8 sa: Home, 66.456 km yükseklik (tahmin; oyun saati değişmez)\nDüğümleri gizle\n1. Home\ndakika sonra\nileri m/s\ndışa m/s\nSil\n2. Home I\ndakika sonra\nileri m/s\ndışa m/s\nSil\nDüğüm ekle (seçili anda)\nGörevi onayla"
+    },
+    {
+      "name": "uza1d 863x360: a weaker burn no longer arrives, and cannot be confirmed",
+      "ok": true,
+      "detail": "Sonuç hedefe varmaz: Home 156 × 52.915 km\n\nPencere 71 dk sonra ilk yanma · varış 14,3 sa sonra\n\nΔv gereken 2,67 km/s · eldeki 5,65 km/s · varışta kalan 2,98 km/s\n\nİtici 11.744 kg harcanır, 7.562 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş araç kendi dünyasında"
+    },
+    {
+      "name": "uza1d 863x360: a burn is added",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: and taken out again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: the mission is under way at 10x",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: the card tells where it goes and when it arrives",
+      "ok": true,
+      "detail": "Görev: Home I yörüngesi · 2 yanma kaldı · varış 13,6 sa sonra"
+    },
+    {
+      "name": "uza1d 863x360: two people without a way back: the order waits for a consent of its own",
+      "ok": true,
+      "detail": "Rotayı kapat\nHedef\nHome (şimdiki)\nHome I\nYörünge\nİniş\nİniş karosu (0–31)\nRotayı hesapla\nEkonomik: 5,06 km/s · 15,5 sa\nKendi planım: 2,68 km/s · 14,3 sa\nRotayı haritada göster\n\nSonuç hedefe varır: Home I s0, 6,2 m/s ile\n\nPencere 71 dk sonra ilk yanma · varış 15,5 sa sonra\n\nΔv gereken 5,06 km/s · eldeki 5,65 km/s · varışta kalan 0,59 km/s\n\nİtici 18.141 kg harcanır, 1.165 kg kalır · batarya varışta %100\n\nYaşam varışta 39,3 günlük kumanya, sağlık %100\n\nDönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)\n\nGelecek\n+9,3 sa: Home, 67.747 km yükseklik (tahmin; oyun saati değişmez)\nDüğümleri gizle\n1. Home\ndakika sonra\nileri m/s\ndışa m/s\nSil\n2. Home I\ndakika sonra\nileri m/s\ndışa m/s\nSil\n3. Home I\ndakika sonra\nileri m/s\ndışa m/s\nSil\nDüğüm ekle (seçili anda)\n2 kişilik ekibin dönüş yolu yok. Bu görevi yine de onaylıyorum.\nGörevi onayla\nFilo: aynı hedefe giden diğer araçlar\nMürettebatlı iniş aracı #765"
+    },
+    {
+      "name": "uza1d 640x360: it coasts between the bodies",
+      "ok": true,
+      "detail": "Home 6086.284813198363"
+    },
+    {
+      "name": "uza1d 640x360: the moon has caught it (13 h later)",
+      "ok": true,
+      "detail": "Son görev tamamlandı: Home I yörüngesi · 14.835 kg, Δv 3.686 m/s"
+    },
+    {
+      "name": "uza1d 863x360: the fleet names who cannot go and what is left to each",
+      "ok": true,
+      "detail": "Filo: aynı hedefe giden diğer araçlar\nMürettebatlı iniş aracı #765\nFilo rotasını hesapla (2)\nMürettebatlı iniş aracı #764: 5,06 km/s · varış 15,5 sa · kalan 0,59 km/s\nMürettebatlı iniş aracı #765: gidemez: iniş yakıtı yetmiyor\nGidebilen 1 aracı gönder"
+    },
+    {
+      "name": "uza1d 863x360: the mission is under way at 10x",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: the card tells where it goes and when it arrives",
+      "ok": true,
+      "detail": "Görev: Home I s0 inişi · 3 yanma kaldı · varış 14,9 sa sonra"
+    },
+    {
+      "name": "uza1d 640x360: its camera has mapped ground of the moon",
+      "ok": true,
+      "detail": "32"
+    },
+    {
+      "name": "uza1d 863x360: it coasts between the bodies",
+      "ok": true,
+      "detail": "Home 6118.503049656272"
+    },
+    {
+      "name": "uza1d 863x360: it stands on the moon",
+      "ok": true,
+      "detail": "{\"sector\":0,\"angle\":0.015602424590817399,\"speedMs\":6.196542236059921}"
+    },
+    {
+      "name": "uza1d 863x360: and the card says why it cannot start or unload",
+      "ok": true,
+      "detail": "Home I · s0 üzerinde duruyor · iniş hızı 6,2 m/s\n\nYeniden kalk\nKalkış: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)\nTersaneye al ve yükü boşalt\nBoşaltma: araç kendi karonuzda durmuyor: yük ve ekip yalnız kendi deponuza alınır"
+    },
+    {
+      "name": "uza1d 640x360: the landing is worked out with its touchdown speed",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I s0, 6 m/s ile\n\nPencere 82 dk sonra ilk yanma · varış 2,2 sa sonra\n\nΔv gereken 1,38 km/s · eldeki 1,96 km/s · varışta kalan 0,59 km/s\n\nİtici 3.307 kg harcanır, 1.163 kg kalır · batarya varışta %100\n\nYaşam varışta 39 günlük kumanya, sağlık %100\n\nDönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)"
+    },
+    {
+      "name": "uza1d 863x360: arrival founds no colony",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: the landing cannot be called off any more",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: it stands on the moon",
+      "ok": true,
+      "detail": "{\"sector\":0,\"angle\":0.01559907372180851,\"speedMs\":6.0254062086647675}"
+    },
+    {
+      "name": "uza1d 640x360: and the card says why it cannot start or unload",
+      "ok": true,
+      "detail": "Home I · s0 üzerinde duruyor · iniş hızı 6 m/s\n\nYeniden kalk\nKalkış: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)\nTersaneye al ve yükü boşalt\nBoşaltma: araç kendi karonuzda durmuyor: yük ve ekip yalnız kendi deponuza alınır"
+    },
+    {
+      "name": "uza1d 640x360: arrival founds no colony",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: an ordinary start: no spacecraft, no launch research, no measured moon",
+      "ok": true,
+      "detail": "{\"tech\":4,\"craft\":0,\"moon\":1}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: an ordinary start: no spacecraft, no launch research, no measured moon",
+      "ok": true,
+      "detail": "{\"tech\":4,\"craft\":0,\"moon\":1}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the launch research is done by the own people",
+      "ok": true,
+      "detail": "{\"now\":420,\"first\":0,\"research\":420}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: the launch research is done by the own people",
+      "ok": true,
+      "detail": "{\"now\":288,\"first\":182,\"research\":288}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: for the home orbit the cheap probe is advised",
+      "ok": true,
+      "detail": "Öneri (ev yörüngesi): Yörünge sondası. Yapılabilenler içinde en az işle bu görevi başaran."
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: for the home orbit the cheap probe is advised",
+      "ok": true,
+      "detail": "Öneri (ev yörüngesi): Yörünge sondası. Yapılabilenler içinde en az işle bu görevi başaran."
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: orbit probe: built from the own stock",
+      "ok": true,
+      "detail": "{\"now\":429,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: orbit probe: built from the own stock",
+      "ok": true,
+      "detail": "{\"now\":607,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: orbit probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":233,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":461,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: orbit probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":220,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":659,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: until its orbit is measured the moon is no target",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: the own observatory measured the moon's orbit",
+      "ok": true,
+      "detail": "{\"now\":513,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461,\"measured\":513}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: until its orbit is measured the moon is no target",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: ground nobody has seen: the advice says so instead of promising a landing",
+      "ok": true,
+      "detail": "0 Bu görevi (Home I: iniş) şimdi yapabilecek hazır araç yok. İniş sondası: yüzeyi görülmedi: önce bir yörünge sondası haritalamalı."
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: landing probe: built from the own stock",
+      "ok": true,
+      "detail": "{\"now\":531,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461,\"measured\":513,\"landing probe pad\":513,\"landing probe built\":531}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: landing probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":230,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":563,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461,\"measured\":513,\"landing probe pad\":513,\"landing probe built\":531,\"landing probe moved\":553,\"landing probe launched\":563,\"landing probe orbit\":563}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the own observatory measured the moon's orbit",
+      "ok": true,
+      "detail": "{\"now\":1140,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: ground nobody has seen: the advice says so instead of promising a landing",
+      "ok": true,
+      "detail": "0 Bu görevi (Home I: iniş) şimdi yapabilecek hazır araç yok. İniş sondası: yüzeyi görülmedi: önce bir yörünge sondası haritalamalı."
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: the moon caught the probe",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I 84 × 2.015 km  Pencere 1,6 sa sonra ilk yanma · varış 9,7 sa sonra  Δv gereken 3,25 km/s · eldeki 3,87 km/s · varışta kalan 0,62 km/s  İtici 4.226 kg harcanır, 529 kg kalır · batarya varışta %100  Yaşam varışta 149,6 günlük kumanya, sağlık %100  Dönüş tek yön: kalan itici dönüşe yetmiyor -> {\"at\":\"Home I\",\"op\":\"transfer\",\"targetKm\":86,\"outcome\":\"done\",\"periKm\":83.96227184244208,\"apoKm\":2014.7338149972293,\"usedKg\":4226.494980598002,\"dvKms\":3.250174712224365,\"tick\":34375,\"body\":9,\"fuel\":529}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: landing probe: built from the own stock",
+      "ok": true,
+      "detail": "{\"now\":1146,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140,\"landing probe pad\":1140,\"landing probe built\":1146}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: no propellant for a landing is told plainly",
+      "ok": true,
+      "detail": "iniş yakıtı yetmiyor"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: the people live through it all",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: landing probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":226,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":1196,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140,\"landing probe pad\":1140,\"landing probe built\":1146,\"landing probe moved\":1180,\"landing probe launched\":1196,\"landing probe orbit\":1196}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the moon caught the probe",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I 64 × 64 km  Pencere 87 dk sonra ilk yanma · varış 14,6 sa sonra  Δv gereken 3,71 km/s · eldeki 6,55 km/s · varışta kalan 2,84 km/s  İtici 7.149 kg harcanır, 2.821 kg kalır · batarya varışta %100  Dönüş mümkün: 1,79 km/s gerekir, 1,05 km/s artar (13,5 sa) -> {\"at\":\"Home I\",\"op\":\"transfer\",\"targetKm\":61,\"outcome\":\"done\",\"periKm\":64.18029864573418,\"apoKm\":64.18058937904016,\"usedKg\":7148.895919295654,\"dvKms\":3.706280791413662,\"tick\":72648,\"body\":7,\"fuel\":2821}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: and it stands on the moon",
+      "ok": true,
+      "detail": "{\"sector\":0,\"angle\":0.015601670296764292,\"speedMs\":5.066724531448553} {\"now\":1214,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140,\"landing probe pad\":1140,\"landing probe built\":1146,\"landing probe moved\":1180,\"landing probe launched\":1196,\"landing probe orbit\":1196,\"arrived\":1211,\"mapped\":1211,\"landed\":1214}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the people live through it all",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,2047 @@
+{
+  "revision": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "chromium": "156.0.8078.79",
+  "tests": [
+    {
+      "width": 640,
+      "height": 360,
+      "hud": 70,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 278.40625,
+          "y": 44.390625,
+          "width": 44,
+          "height": 44,
+          "top": 44.390625,
+          "right": 322.40625,
+          "bottom": 88.390625,
+          "left": 278.40625
+        },
+        "points": [
+          {
+            "x": 300.40625,
+            "y": 66.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 282.40625,
+            "y": 48.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 318.40625,
+            "y": 84.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "card",
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 1089,
+      "selectionRestored": true,
+      "extra": [
+        {
+          "label": "economy scroll and footer hit",
+          "ok": true,
+          "detail": {
+            "scroll": [
+              194.2857208251953,
+              275,
+              469
+            ],
+            "hit": {
+              "bounds": {
+                "x": 278.40625,
+                "y": 44.390625,
+                "width": 44,
+                "height": 44,
+                "top": 44.390625,
+                "right": 322.40625,
+                "bottom": 88.390625,
+                "left": 278.40625
+              },
+              "points": [
+                {
+                  "x": 300.40625,
+                  "y": 66.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 282.40625,
+                  "y": 48.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 318.40625,
+                  "y": 84.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "life and live tick",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 269.1875,
+              "y": 44.390625,
+              "width": 44,
+              "height": 44,
+              "top": 44.390625,
+              "right": 313.1875,
+              "bottom": 88.390625,
+              "left": 269.1875
+            },
+            "points": [
+              {
+                "x": 291.1875,
+                "y": 66.390625,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 273.1875,
+                "y": 48.390625,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 309.1875,
+                "y": 84.390625,
+                "contained": true,
+                "owner": "life-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "research",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 589,
+              "y": 4.1875,
+              "width": 44,
+              "height": 44,
+              "top": 4.1875,
+              "right": 633,
+              "bottom": 48.1875,
+              "left": 589
+            },
+            "points": [
+              {
+                "x": 611,
+                "y": 26.1875,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 593,
+                "y": 8.1875,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 629,
+                "y": 44.1875,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "vehicles",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 269.1875,
+              "y": 44.390625,
+              "width": 44,
+              "height": 44,
+              "top": 44.390625,
+              "right": 313.1875,
+              "bottom": 88.390625,
+              "left": 269.1875
+            },
+            "points": [
+              {
+                "x": 291.1875,
+                "y": 66.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 273.1875,
+                "y": 48.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 309.1875,
+                "y": 84.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "map",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 269.1875,
+              "y": 44.390625,
+              "width": 44,
+              "height": 44,
+              "top": 44.390625,
+              "right": 313.1875,
+              "bottom": 88.390625,
+              "left": 269.1875
+            },
+            "points": [
+              {
+                "x": 291.1875,
+                "y": 66.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 273.1875,
+                "y": 48.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 309.1875,
+                "y": 84.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "units",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 269.1875,
+              "y": 44.390625,
+              "width": 44,
+              "height": 44,
+              "top": 44.390625,
+              "right": 313.1875,
+              "bottom": 88.390625,
+              "left": 269.1875
+            },
+            "points": [
+              {
+                "x": 291.1875,
+                "y": 66.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 273.1875,
+                "y": 48.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 309.1875,
+                "y": 84.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "unit drawer escapes without losing map selection",
+          "ok": true,
+          "detail": {
+            "before": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.8999999999999844
+            },
+            "after": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.8999999999999844
+            }
+          }
+        }
+      ]
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "hud": 100,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 575,
+          "y": 63,
+          "width": 44,
+          "height": 44,
+          "top": 63,
+          "right": 619,
+          "bottom": 107,
+          "left": 575
+        },
+        "points": [
+          {
+            "x": 597,
+            "y": 85,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 579,
+            "y": 67,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 615,
+            "y": 103,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 1481,
+      "selectionRestored": true,
+      "extra": [
+        {
+          "label": "economy scroll and footer hit",
+          "ok": true,
+          "detail": {
+            "scroll": [
+              258,
+              140,
+              398
+            ],
+            "hit": {
+              "bounds": {
+                "x": 575,
+                "y": 63,
+                "width": 44,
+                "height": 44,
+                "top": 63,
+                "right": 619,
+                "bottom": 107,
+                "left": 575
+              },
+              "points": [
+                {
+                  "x": 597,
+                  "y": 85,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 579,
+                  "y": 67,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 615,
+                  "y": 103,
+                  "contained": true,
+                  "owner": "economy-panel"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "life and live tick",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 355.796875,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 399.796875,
+              "bottom": 107,
+              "left": 355.796875
+            },
+            "points": [
+              {
+                "x": 377.796875,
+                "y": 85,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 359.796875,
+                "y": 67,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 395.796875,
+                "y": 103,
+                "contained": true,
+                "owner": "life-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "research",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 586,
+              "y": 6,
+              "width": 44,
+              "height": 44,
+              "top": 6,
+              "right": 630,
+              "bottom": 50,
+              "left": 586
+            },
+            "points": [
+              {
+                "x": 608,
+                "y": 28,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 590,
+                "y": 10,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 626,
+                "y": 46,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "vehicles",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 355.796875,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 399.796875,
+              "bottom": 107,
+              "left": 355.796875
+            },
+            "points": [
+              {
+                "x": 377.796875,
+                "y": 85,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 359.796875,
+                "y": 67,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 395.796875,
+                "y": 103,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "map",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 355.796875,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 399.796875,
+              "bottom": 107,
+              "left": 355.796875
+            },
+            "points": [
+              {
+                "x": 377.796875,
+                "y": 85,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 359.796875,
+                "y": 67,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 395.796875,
+                "y": 103,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "units",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 355.796875,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 399.796875,
+              "bottom": 107,
+              "left": 355.796875
+            },
+            "points": [
+              {
+                "x": 377.796875,
+                "y": 85,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 359.796875,
+                "y": 67,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 395.796875,
+                "y": 103,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "unit drawer escapes without losing map selection",
+          "ok": true,
+          "detail": {
+            "before": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.8999999999999986
+            },
+            "after": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.8999999999999986
+            }
+          }
+        },
+        {
+          "label": "material link goes back to the same tile preview",
+          "ok": true,
+          "detail": {
+            "resumed": true
+          }
+        }
+      ]
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "hud": 120,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 571,
+          "y": 75.390625,
+          "width": 44,
+          "height": 44,
+          "top": 75.390625,
+          "right": 615,
+          "bottom": 119.390625,
+          "left": 571
+        },
+        "points": [
+          {
+            "x": 593,
+            "y": 97.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 575,
+            "y": 79.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 611,
+            "y": 115.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 612,
+      "selectionRestored": true,
+      "extra": [
+        {
+          "label": "economy scroll and footer hit",
+          "ok": true,
+          "detail": {
+            "scroll": [
+              310,
+              88,
+              398
+            ],
+            "hit": {
+              "bounds": {
+                "x": 571,
+                "y": 75.390625,
+                "width": 44,
+                "height": 44,
+                "top": 75.390625,
+                "right": 615,
+                "bottom": 119.390625,
+                "left": 571
+              },
+              "points": [
+                {
+                  "x": 593,
+                  "y": 97.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 575,
+                  "y": 79.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 611,
+                  "y": 115.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "life and live tick",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 368.984375,
+              "y": 79.390625,
+              "width": 44,
+              "height": 44,
+              "top": 79.390625,
+              "right": 412.984375,
+              "bottom": 123.390625,
+              "left": 368.984375
+            },
+            "points": [
+              {
+                "x": 390.984375,
+                "y": 101.390625,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 372.984375,
+                "y": 83.390625,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 408.984375,
+                "y": 119.390625,
+                "contained": true,
+                "owner": "life-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "research",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 584,
+              "y": 7.1875,
+              "width": 44,
+              "height": 44,
+              "top": 7.1875,
+              "right": 628,
+              "bottom": 51.1875,
+              "left": 584
+            },
+            "points": [
+              {
+                "x": 606,
+                "y": 29.1875,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 588,
+                "y": 11.1875,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 624,
+                "y": 47.1875,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "vehicles",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 368.984375,
+              "y": 75.390625,
+              "width": 44,
+              "height": 44,
+              "top": 75.390625,
+              "right": 412.984375,
+              "bottom": 119.390625,
+              "left": 368.984375
+            },
+            "points": [
+              {
+                "x": 390.984375,
+                "y": 97.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 372.984375,
+                "y": 79.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 408.984375,
+                "y": 115.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "map",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 368.984375,
+              "y": 75.390625,
+              "width": 44,
+              "height": 44,
+              "top": 75.390625,
+              "right": 412.984375,
+              "bottom": 119.390625,
+              "left": 368.984375
+            },
+            "points": [
+              {
+                "x": 390.984375,
+                "y": 97.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 372.984375,
+                "y": 79.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 408.984375,
+                "y": 115.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "units",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 368.984375,
+              "y": 75.390625,
+              "width": 44,
+              "height": 44,
+              "top": 75.390625,
+              "right": 412.984375,
+              "bottom": 119.390625,
+              "left": 368.984375
+            },
+            "points": [
+              {
+                "x": 390.984375,
+                "y": 97.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 372.984375,
+                "y": 79.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 408.984375,
+                "y": 115.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "unit drawer escapes without losing map selection",
+          "ok": true,
+          "detail": {
+            "before": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.8999999999999986
+            },
+            "after": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.8999999999999986
+            }
+          }
+        }
+      ]
+    },
+    {
+      "width": 863,
+      "height": 360,
+      "hud": 70,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 278.40625,
+          "y": 44.390625,
+          "width": 44,
+          "height": 44,
+          "top": 44.390625,
+          "right": 322.40625,
+          "bottom": 88.390625,
+          "left": 278.40625
+        },
+        "points": [
+          {
+            "x": 300.40625,
+            "y": 66.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 282.40625,
+            "y": 48.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 318.40625,
+            "y": 84.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "card",
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 1029,
+      "selectionRestored": true,
+      "extra": [
+        {
+          "label": "economy scroll and footer hit",
+          "ok": true,
+          "detail": {
+            "scroll": [
+              194.2857208251953,
+              275,
+              469
+            ],
+            "hit": {
+              "bounds": {
+                "x": 278.40625,
+                "y": 44.390625,
+                "width": 44,
+                "height": 44,
+                "top": 44.390625,
+                "right": 322.40625,
+                "bottom": 88.390625,
+                "left": 278.40625
+              },
+              "points": [
+                {
+                  "x": 300.40625,
+                  "y": 66.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 282.40625,
+                  "y": 48.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 318.40625,
+                  "y": 84.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "life and live tick",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 269.1875,
+              "y": 44.390625,
+              "width": 44,
+              "height": 44,
+              "top": 44.390625,
+              "right": 313.1875,
+              "bottom": 88.390625,
+              "left": 269.1875
+            },
+            "points": [
+              {
+                "x": 291.1875,
+                "y": 66.390625,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 273.1875,
+                "y": 48.390625,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 309.1875,
+                "y": 84.390625,
+                "contained": true,
+                "owner": "life-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "research",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 812,
+              "y": 4.1875,
+              "width": 44,
+              "height": 44,
+              "top": 4.1875,
+              "right": 856,
+              "bottom": 48.1875,
+              "left": 812
+            },
+            "points": [
+              {
+                "x": 834,
+                "y": 26.1875,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 816,
+                "y": 8.1875,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 852,
+                "y": 44.1875,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "vehicles",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 269.1875,
+              "y": 44.390625,
+              "width": 44,
+              "height": 44,
+              "top": 44.390625,
+              "right": 313.1875,
+              "bottom": 88.390625,
+              "left": 269.1875
+            },
+            "points": [
+              {
+                "x": 291.1875,
+                "y": 66.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 273.1875,
+                "y": 48.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 309.1875,
+                "y": 84.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "map",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 269.1875,
+              "y": 44.390625,
+              "width": 44,
+              "height": 44,
+              "top": 44.390625,
+              "right": 313.1875,
+              "bottom": 88.390625,
+              "left": 269.1875
+            },
+            "points": [
+              {
+                "x": 291.1875,
+                "y": 66.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 273.1875,
+                "y": 48.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 309.1875,
+                "y": 84.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "units",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 269.1875,
+              "y": 44.390625,
+              "width": 44,
+              "height": 44,
+              "top": 44.390625,
+              "right": 313.1875,
+              "bottom": 88.390625,
+              "left": 269.1875
+            },
+            "points": [
+              {
+                "x": 291.1875,
+                "y": 66.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 273.1875,
+                "y": 48.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 309.1875,
+                "y": 84.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "unit drawer escapes without losing map selection",
+          "ok": true,
+          "detail": {
+            "before": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.9000000412906246
+            },
+            "after": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.9000000412906246
+            }
+          }
+        }
+      ]
+    },
+    {
+      "width": 863,
+      "height": 360,
+      "hud": 100,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 417,
+          "y": 63,
+          "width": 44,
+          "height": 44,
+          "top": 63,
+          "right": 461,
+          "bottom": 107,
+          "left": 417
+        },
+        "points": [
+          {
+            "x": 439,
+            "y": 85,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 421,
+            "y": 67,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 457,
+            "y": 103,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "card",
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 1261,
+      "selectionRestored": true,
+      "extra": [
+        {
+          "label": "economy scroll and footer hit",
+          "ok": true,
+          "detail": {
+            "scroll": [
+              329,
+              140,
+              469
+            ],
+            "hit": {
+              "bounds": {
+                "x": 417,
+                "y": 63,
+                "width": 44,
+                "height": 44,
+                "top": 63,
+                "right": 461,
+                "bottom": 107,
+                "left": 417
+              },
+              "points": [
+                {
+                  "x": 439,
+                  "y": 85,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 421,
+                  "y": 67,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 457,
+                  "y": 103,
+                  "contained": true,
+                  "owner": "economy-panel"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "life and live tick",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 403,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 447,
+              "bottom": 107,
+              "left": 403
+            },
+            "points": [
+              {
+                "x": 425,
+                "y": 85,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 407,
+                "y": 67,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 443,
+                "y": 103,
+                "contained": true,
+                "owner": "life-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "research",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 809,
+              "y": 6,
+              "width": 44,
+              "height": 44,
+              "top": 6,
+              "right": 853,
+              "bottom": 50,
+              "left": 809
+            },
+            "points": [
+              {
+                "x": 831,
+                "y": 28,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 813,
+                "y": 10,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 849,
+                "y": 46,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "vehicles",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 403,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 447,
+              "bottom": 107,
+              "left": 403
+            },
+            "points": [
+              {
+                "x": 425,
+                "y": 85,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 407,
+                "y": 67,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 443,
+                "y": 103,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "map",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 403,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 447,
+              "bottom": 107,
+              "left": 403
+            },
+            "points": [
+              {
+                "x": 425,
+                "y": 85,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 407,
+                "y": 67,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 443,
+                "y": 103,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "units",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 403,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 447,
+              "bottom": 107,
+              "left": 403
+            },
+            "points": [
+              {
+                "x": 425,
+                "y": 85,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 407,
+                "y": 67,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 443,
+                "y": 103,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "unit drawer escapes without losing map selection",
+          "ok": true,
+          "detail": {
+            "before": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.900000042024601
+            },
+            "after": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.900000042024601
+            }
+          }
+        }
+      ]
+    },
+    {
+      "width": 863,
+      "height": 360,
+      "hud": 120,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 509.40625,
+          "y": 75.390625,
+          "width": 44,
+          "height": 44,
+          "top": 75.390625,
+          "right": 553.40625,
+          "bottom": 119.390625,
+          "left": 509.40625
+        },
+        "points": [
+          {
+            "x": 531.40625,
+            "y": 97.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 513.40625,
+            "y": 79.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 549.40625,
+            "y": 115.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 1279,
+      "selectionRestored": true,
+      "extra": [
+        {
+          "label": "economy scroll and footer hit",
+          "ok": true,
+          "detail": {
+            "scroll": [
+              381.6666564941406,
+              88,
+              469
+            ],
+            "hit": {
+              "bounds": {
+                "x": 509.40625,
+                "y": 75.390625,
+                "width": 44,
+                "height": 44,
+                "top": 75.390625,
+                "right": 553.40625,
+                "bottom": 119.390625,
+                "left": 509.40625
+              },
+              "points": [
+                {
+                  "x": 531.40625,
+                  "y": 97.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 513.40625,
+                  "y": 79.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 549.40625,
+                  "y": 115.390625,
+                  "contained": true,
+                  "owner": "economy-panel"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "life and live tick",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 484.9375,
+              "y": 79.390625,
+              "width": 44,
+              "height": 44,
+              "top": 79.390625,
+              "right": 528.9375,
+              "bottom": 123.390625,
+              "left": 484.9375
+            },
+            "points": [
+              {
+                "x": 506.9375,
+                "y": 101.390625,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 488.9375,
+                "y": 83.390625,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 524.9375,
+                "y": 119.390625,
+                "contained": true,
+                "owner": "life-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "research",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 807,
+              "y": 7.1875,
+              "width": 44,
+              "height": 44,
+              "top": 7.1875,
+              "right": 851,
+              "bottom": 51.1875,
+              "left": 807
+            },
+            "points": [
+              {
+                "x": 829,
+                "y": 29.1875,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 811,
+                "y": 11.1875,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 847,
+                "y": 47.1875,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "vehicles",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 484.9375,
+              "y": 75.390625,
+              "width": 44,
+              "height": 44,
+              "top": 75.390625,
+              "right": 528.9375,
+              "bottom": 119.390625,
+              "left": 484.9375
+            },
+            "points": [
+              {
+                "x": 506.9375,
+                "y": 97.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 488.9375,
+                "y": 79.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 524.9375,
+                "y": 115.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "map",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 484.9375,
+              "y": 75.390625,
+              "width": 44,
+              "height": 44,
+              "top": 75.390625,
+              "right": 528.9375,
+              "bottom": 119.390625,
+              "left": 484.9375
+            },
+            "points": [
+              {
+                "x": 506.9375,
+                "y": 97.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 488.9375,
+                "y": 79.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 524.9375,
+                "y": 115.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "units",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 484.9375,
+              "y": 75.390625,
+              "width": 44,
+              "height": 44,
+              "top": 75.390625,
+              "right": 528.9375,
+              "bottom": 119.390625,
+              "left": 484.9375
+            },
+            "points": [
+              {
+                "x": 506.9375,
+                "y": 97.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 488.9375,
+                "y": 79.390625,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 524.9375,
+                "y": 115.390625,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "unit drawer escapes without losing map selection",
+          "ok": true,
+          "detail": {
+            "before": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.9000000425280206
+            },
+            "after": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.9000000425280206
+            }
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "hud": 100,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 417,
+          "y": 63,
+          "width": 44,
+          "height": 44,
+          "top": 63,
+          "right": 461,
+          "bottom": 107,
+          "left": 417
+        },
+        "points": [
+          {
+            "x": 439,
+            "y": 85,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 421,
+            "y": 67,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 457,
+            "y": 103,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "card",
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 742,
+      "selectionRestored": true,
+      "extra": [
+        {
+          "label": "economy scroll and footer hit",
+          "ok": true,
+          "detail": {
+            "scroll": [
+              0,
+              500,
+              500
+            ],
+            "hit": {
+              "bounds": {
+                "x": 417,
+                "y": 63,
+                "width": 44,
+                "height": 44,
+                "top": 63,
+                "right": 461,
+                "bottom": 107,
+                "left": 417
+              },
+              "points": [
+                {
+                  "x": 439,
+                  "y": 85,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 421,
+                  "y": 67,
+                  "contained": true,
+                  "owner": "economy-panel"
+                },
+                {
+                  "x": 457,
+                  "y": 103,
+                  "contained": true,
+                  "owner": "economy-panel"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "label": "life and live tick",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 403,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 447,
+              "bottom": 107,
+              "left": 403
+            },
+            "points": [
+              {
+                "x": 425,
+                "y": 85,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 407,
+                "y": 67,
+                "contained": true,
+                "owner": "life-panel"
+              },
+              {
+                "x": 443,
+                "y": 103,
+                "contained": true,
+                "owner": "life-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "research",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 1226,
+              "y": 6,
+              "width": 44,
+              "height": 44,
+              "top": 6,
+              "right": 1270,
+              "bottom": 50,
+              "left": 1226
+            },
+            "points": [
+              {
+                "x": 1248,
+                "y": 28,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 1230,
+                "y": 10,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 1266,
+                "y": 46,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "vehicles",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 403,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 447,
+              "bottom": 107,
+              "left": 403
+            },
+            "points": [
+              {
+                "x": 425,
+                "y": 85,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 407,
+                "y": 67,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 443,
+                "y": 103,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "map",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 403,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 447,
+              "bottom": 107,
+              "left": 403
+            },
+            "points": [
+              {
+                "x": 425,
+                "y": 85,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 407,
+                "y": 67,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 443,
+                "y": 103,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "units",
+          "ok": true,
+          "detail": {
+            "bounds": {
+              "x": 403,
+              "y": 63,
+              "width": 44,
+              "height": 44,
+              "top": 63,
+              "right": 447,
+              "bottom": 107,
+              "left": 403
+            },
+            "points": [
+              {
+                "x": 425,
+                "y": 85,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 407,
+                "y": 67,
+                "contained": true,
+                "owner": "module-panel"
+              },
+              {
+                "x": 443,
+                "y": 103,
+                "contained": true,
+                "owner": "module-panel"
+              }
+            ]
+          }
+        },
+        {
+          "label": "unit drawer escapes without losing map selection",
+          "ok": true,
+          "detail": {
+            "before": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.8999999999999986
+            },
+            "after": {
+              "kind": "sector",
+              "bodyId": 6,
+              "index": 3,
+              "frac": 0.8999999999999986
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

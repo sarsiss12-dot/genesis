@@ -1,0 +1,1114 @@
+{
+  "when": "2026-12-31T07:04:27.436Z",
+  "commit": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "parts": [
+    "kolnat",
+    "kol",
+    "gornat",
+    "gor",
+    "yas"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "kolnat 863x360 karasal mekanik: an ordinary start: one colony, no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"places\":1,\"voyages\":0,\"tech\":false}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: an ordinary start: one colony, no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"places\":1,\"voyages\":0,\"tech\":false}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the sky card leads to the voyage form with this body chosen",
+      "ok": true,
+      "detail": "⌂ Yerleşim · Home I | Bilinmiyor · uydunuz · 83.140 km"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: what was not measured is called unknown, and missing technology leads to the tree",
+      "ok": true,
+      "detail": "Bilinmiyor · uydunuz · 83.140 km | Sıcaklığı ve havası ölçülmedi. | Kilitli: Yörünge prensibi araştırılmalı. ⌬ Yörünge prensibi"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the sky card leads to the voyage form with this body chosen",
+      "ok": true,
+      "detail": "⌂ Yerleşim · Home I | Bilinmiyor · uydunuz · 83.140 km"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: what was not measured is called unknown, and missing technology leads to the tree",
+      "ok": true,
+      "detail": "Bilinmiyor · uydunuz · 83.140 km | Sıcaklığı ve havası ölçülmedi. | Kilitli: Deneysel biyoloji araştırılmalı. ⌬ Deneysel biyoloji"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the moon is judged from what was measured",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır · uydunuz · 83.140 km · Çekim 1,8 m/s² Sıcaklık ~190 K Hava yok Sıvı yüzeyde yok Işık %26 Gece ~33 sa"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the way is flown beforehand: ship, hours, reserve, one way",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~12 sa · inişten sonra 3.367 kg itici kalır | Yaşam desteği 225 gün, yol 0,5 gün: yedek 224 gün | Evden: 8 kişi · kabin için 1,6 t besin ve 960 kg sıvı (1.600 kişi-gün; döngü sıvının beşte dördünü geri kazanır) · ambara 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 3 t bileşen | Gemi (4.520 iş-saat, 500 t itici): 31 yapısal alaşım17 bileşen2 iletken tel"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: it does not start before the risk is agreed to",
+      "ok": true,
+      "detail": "önce riski onaylayın"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: one order stands for the whole trip",
+      "ok": true,
+      "detail": "{\"id\":4628,\"job\":\"settle\",\"from\":6,\"to\":7,\"bp\":1,\"folk\":8,\"food\":200,\"liquid\":100,\"cargo\":{\"components\":3}}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: nothing was founded by the order itself",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the card tells what it does now",
+      "ok": true,
+      "detail": "▸ kalkışta"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: settlers and load are in the ship, not in the books of home",
+      "ok": true,
+      "detail": "{\"folk\":8,\"cargo\":{\"components\":3},\"larder\":{\"food\":200,\"liquid\":100}}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: landed is not founded: the tile is nobody's until the kit stands",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: its card on the ground shows the kit being set up",
+      "ok": true,
+      "detail": "Kit kuruluyor · %4 | Araçta: 8 yolcu · 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 3 t bileşen"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: people live there; what they have is what was carried",
+      "ok": true,
+      "detail": "{\"far\":{\"people\":8,\"sector\":0,\"camp\":{\"part\":\"s_homekit\",\"n\":1,\"wh\":46900,\"up\":1000,\"wear\":15,\"kg\":0,\"bench\":0,\"wait\":\"bu karoda kazılacak cevher yok\"},\"food\":1648,\"liquid\":1,\"stock\":{\"components\":3},\"health\":920},\"log\":{\"now\":1037,\"first\":50,\"observatory\":124,\"measured\":340,\"orbit\":342,\"exobio\":363,\"read\":533,\"pad\":696,\"built\":719,\"away\":878,\"landed\":891,\"works\":892,\"founded\":915,\"done\":917,\"settled\":1037}}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: nobody vanished on the way: births at home aside, all are counted",
+      "ok": true,
+      "detail": "{\"before\":549541,\"now\":575481}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the settlement has a card of its own: people, life support, days of supply, power, depot, work, route",
+      "ok": true,
+      "detail": "⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,76 t (1.755 tayın) · ~274 gün yeter Sıvı 1,23 t · ~342 gün yeter Enerji batarya 46,9/48 kWh · güneşte doluyor Bakım aşınma %2 Depo 3/80 t · 3 bileşen Kazı s0 kazı: bu karoda kazılacak cevher yok İnşaat iş yok Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Yerleşim kiti · s0 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the way to the tile shows the local figures of the settlement in the bar",
+      "ok": true,
+      "detail": "{\"local\":{\"body\":7},\"bar\":{\"scope\":\"Kapsam: yerel (Home I) — değiştir\",\"pop\":\"YEREL +0 kW 3 t 1,6k 8 2,9k Gün 44 · 05:12 1×\"}}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: no store below zero, no crisis at home",
+      "ok": true,
+      "detail": "{\"now\":1037,\"first\":50,\"observatory\":124,\"measured\":340,\"orbit\":342,\"exobio\":363,\"read\":533,\"pad\":696,\"built\":719,\"away\":878,\"landed\":891,\"works\":892,\"founded\":915,\"done\":917,\"settled\":1037}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the moon is judged from what was measured",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır · uydunuz · 83.140 km · Çekim 1,8 m/s² Sıcaklık ~190 K Hava yok Sıvı yüzeyde yok Işık %26 Gece ~33 sa"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the way is flown beforehand: ship, hours, reserve, one way",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~13 sa · inişten sonra 1.608 kg itici kalır | Yaşam desteği 214 gün, yol 0,5 gün: yedek 213 gün | Evden: 8 kişi · kabin için 2,8 t besin ve 1,68 t sıvı (2.800 kişi-gün; döngü sıvının beşte dördünü geri kazanır), canlı gemininki içinde · ambara 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 1 t endüstriyel biyokütle | Gemi (5.280 iş-saat, 520 t itici): 78 endüstriyel biyokütle9 karbon2 bileşen5 silikat (taş)"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: it does not start before the risk is agreed to",
+      "ok": true,
+      "detail": "önce riski onaylayın"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: one order stands for the whole trip",
+      "ok": true,
+      "detail": "{\"id\":8778,\"job\":\"settle\",\"from\":6,\"to\":7,\"bp\":1,\"folk\":8,\"food\":200,\"liquid\":100,\"cargo\":{\"biomass\":1}}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: nothing was founded by the order itself",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the card tells what it does now",
+      "ok": true,
+      "detail": "▸ kalkışta"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: settlers and load are in the ship, not in the books of home",
+      "ok": true,
+      "detail": "{\"folk\":8,\"cargo\":{\"biomass\":1},\"larder\":{\"food\":200,\"liquid\":100}}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: landed is not founded: the tile is nobody's until the kit stands",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: its card on the ground shows the kit being set up",
+      "ok": true,
+      "detail": "Kit kuruluyor · %2 | Araçta: 8 yolcu · 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 1 t endüstriyel biyokütle"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: people live there; what they have is what was carried",
+      "ok": true,
+      "detail": "{\"far\":{\"people\":8,\"sector\":0,\"camp\":{\"part\":\"o_seedkit\",\"n\":1,\"wh\":31280,\"up\":1000,\"wear\":15,\"kg\":0,\"bench\":0,\"wait\":\"bu karoda kazılacak cevher yok\"},\"food\":1648,\"liquid\":1,\"stock\":{\"biomass\":1},\"health\":920},\"log\":{\"now\":2643,\"first\":181,\"observatory\":222,\"measured\":369,\"orbit\":369,\"exobio\":389,\"read\":1770,\"pad\":1928,\"built\":1964,\"away\":2432,\"landed\":2472,\"works\":2472,\"founded\":2521,\"done\":2523,\"settled\":2643}}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: nobody vanished on the way: births at home aside, all are counted",
+      "ok": true,
+      "detail": "{\"before\":618300,\"now\":645308}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the settlement has a card of its own: people, life support, days of supply, power, depot, work, route",
+      "ok": true,
+      "detail": "⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,75 t (1.748 tayın) · ~397 gün yeter Sıvı 1,22 t · ~253 gün yeter Enerji batarya 31,3/32 kWh · güneşte doluyor Bakım aşınma %2 Depo 1/80 t · 1 endüstriyel biyokütle Kazı s0 kazı: bu karoda kazılacak cevher yok İnşaat iş yok Eksik 1 t endüstriyel biyokütle Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Habitat tohumu · s0 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the way to the tile shows the local figures of the settlement in the bar",
+      "ok": true,
+      "detail": "{\"local\":{\"body\":7},\"bar\":{\"scope\":\"Kapsam: yerel (Home I) — değiştir\",\"pop\":\"YEREL +0 kW 1 t 1,6k 8 3,8k Gün 111 · 03:12 1×\"}}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: no store below zero, no crisis at home",
+      "ok": true,
+      "detail": "{\"now\":2643,\"first\":181,\"observatory\":222,\"measured\":369,\"orbit\":369,\"exobio\":389,\"read\":1770,\"pad\":1928,\"built\":1964,\"away\":2432,\"landed\":2472,\"works\":2472,\"founded\":2521,\"done\":2523,\"settled\":2643}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: without a place or a voyage the screen says so",
+      "ok": true,
+      "detail": "Ana gezegen dışında yerleşiminiz yok. Bir gemi insanları ve kiti fiziksel olarak götürür; kit kurulana kadar yerleşim sayılmaz."
+    },
+    {
+      "name": "kol 863x360 sucul biyo: without a place or a voyage the screen says so",
+      "ok": true,
+      "detail": "Ana gezegen dışında yerleşiminiz yok. Bir gemi insanları ve kiti fiziksel olarak götürür; kit kurulana kadar yerleşim sayılmaz."
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: what builds and launches the ship is ordered from the same form when it is missing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: a supply trip needs somewhere to go",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: what was chosen stays chosen while the game goes on",
+      "ok": true,
+      "detail": "7 kişi | Yüzey: ova · Eğim: %0 · Cevher: bilinmiyor"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the trial answers in words",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~11 sa · inişten sonra 3.289 kg itici kalır"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"settle-job 146x21\",\"settle-job 149x21\",\"settle-job 97x21\",\"settle-job 146x21\",\"settle-job 132x21\",\"settle-target 44x21\",\"settle-target 48x21\",\"settle-sky 55x21\",\"settle-auto 61x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-folk-less 27x24\",\"settle-folk-more 27x24\",\"settle-food-less 27x24\",\"settle-food-more 27x24\",\"settle-liquid-less 27x24\",\"settle-liquid-more 27x24\",\"settle-cargo-components-less 27x24\",\"settle-cargo-components-more 27x24\",\"settle-try 55x21\",\"undefined 85x21\",\"undefined 56x21\",\"undefined 63x21\",\"settle-start 66x21\",\"settle-close 43x21\"]}"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: what builds and launches the ship is ordered from the same form when it is missing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 863x360 sucul biyo: a supply trip needs somewhere to go",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 120%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: what was chosen stays chosen while the game goes on",
+      "ok": true,
+      "detail": "7 kişi | Yüzey: ova · Eğim: %0 · Cevher: bilinmiyor"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the trial answers in words",
+      "ok": true,
+      "detail": "✗ Home I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.1 km/s)"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: two orders in one tap: the design and the voyage",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~11 sa · inişten sonra 3.018 kg itici kalır"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"settle-job 146x21\",\"settle-job 149x21\",\"settle-job 97x21\",\"settle-job 146x21\",\"settle-job 132x21\",\"settle-target 44x21\",\"settle-target 48x21\",\"settle-sky 55x21\",\"settle-auto 61x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-folk-less 27x24\",\"settle-folk-more 27x24\",\"settle-food-less 27x24\",\"settle-food-more 27x24\",\"settle-liquid-less 27x24\",\"settle-liquid-more 27x24\",\"settle-cargo-biomass-less 27x24\",\"settle-cargo-biomass-more 27x24\",\"settle-try 55x21\",\"settle-close 43x21\"]}"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: supplies for settlers on their way can be ordered, and the plan says they leave after them",
+      "ok": true,
+      "detail": "✓ İkmal gemisi · yol ~14 sa · inişten sonra 441 kg itici kalır"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the settlement stands",
+      "ok": true,
+      "detail": "[null,null]"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the outpost stands, with nobody in it",
+      "ok": true,
+      "detail": "✓ Maden karakolu gemisi · yol ~3,2 gün · inişten sonra 1.765 kg itici kalır"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: both places have a card; the outpost says it has nobody",
+      "ok": true,
+      "detail": "[\"⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,73 t (1.726 tayın) · ~269 gün yeter Sıvı 1,22 t · ~338 gün yeter Enerji batarya 13/48 kWh · güneşte doluyor Bakım aşınma %2 Depo 9/80 t · 4 silikat (taş), 3 bileşen, 1 karbon, 1 demir Kazı s21 kazı: batarya doluyor İnşaat iş yok Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Yerleşim kiti · s21 kazı: batarya doluyor Cevher: otomatik Silikat (taş) Demir Karbon Nikel Kazıyı durdur Karoyu bırak\",\"⛏ EY-365 Acil bir ihtiyacı yok Kişi yok: insansız karakol Enerji batarya 13,9/14 kWh · güneşte doluyor Bakım aşınma %1 Depo 1/60 t · 1 bileşen Kazı s3 kazı: bu karoda kazılacak cevher yok Eksik 1 t bileşen Rota yolda araç yok Karoya git › İkmal gönder… İnsansız karakol kiti · s3 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak\"]"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 70%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"settle-back 39x21\",\"colony-go 61x21\",\"colony-supply 76x21\",\"colony-window 119x21\",\"camp-toggle 70x21\",\"camp-leave 67x21\",\"colony-go 61x21\",\"colony-supply 76x21\",\"camp-toggle 70x21\",\"camp-leave 67x21\",\"settle-new 61x21\"]}"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 100%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: HUD 120%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the drill is stopped by a tap and says so",
+      "ok": true,
+      "detail": "kazı durduruldu"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: giving a tile up asks twice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the economy panel lists three places",
+      "ok": true,
+      "detail": "[\"Home\",\"Home I\",\"EY-365\"]"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: the tile card has the orders of the kit",
+      "ok": true,
+      "detail": "EY-365 · s3 Kilitli gövde küçük: sektör yayı ~11 km İnşa yuva 2 boş Kilitli gövde küçük: sektör yayı ~11 km Yerel depo: 1/60 t Katalog ▸ Karo ayrıntıları Yörüngeden belirti: s3 derinde orta. Türü ve miktarı yerinde okunur. İnsansız karakol kiti · s3 kazı: hazırlanıyor Kazıyı durdur Bırakmayı onayla "
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: a free tile tells whether people could live there",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır Yüzey: ova Eğim: %0 Cevher: belirti var, türü okunmadı"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: a supply voyage is on its way",
+      "ok": true,
+      "detail": "yolcusuz · 100 tayın (100 kg) · 150 kg yaşam sıvısı (50 kişi-gün) · yer: araç seçer"
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: an order can be taken back before it leaves",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 640x360 karasal mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 120%: the form fits, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: two orders in one tap: the design and the voyage",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~13 sa · inişten sonra 1.481 kg itici kalır"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: supplies for settlers on their way can be ordered, and the plan says they leave after them",
+      "ok": true,
+      "detail": "✓ İkmal gemisi · yol ~11 sa · inişten sonra 6.037 kg itici kalır"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the settlement stands",
+      "ok": true,
+      "detail": "[null,null]"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the outpost stands, with nobody in it",
+      "ok": true,
+      "detail": "✓ Maden karakolu gemisi · yol ~3,2 gün · inişten sonra 504 kg itici kalır"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: both places have a card; the outpost says it has nobody",
+      "ok": true,
+      "detail": "[\"⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,71 t (1.710 tayın) · ~388 gün yeter Sıvı 1,18 t · ~246 gün yeter Enerji batarya 5,9/32 kWh · gece Bakım aşınma %3 Depo 5/80 t · 4 alüminyum, 1 endüstriyel biyokütle Kazı s2 kazı: batarya doluyor İnşaat iş yok Eksik 1 t endüstriyel biyokütle Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Habitat tohumu · s2 kazı: batarya doluyor Kazıyı durdur Karoyu bırak\",\"⛏ ZH-219 Acil bir ihtiyacı yok Kişi yok: insansız karakol Enerji batarya 11,7/12 kWh · gece Bakım aşınma %1 Depo 1/45 t · 1 endüstriyel biyokütle Kazı s4 kazı: bu karoda kazılacak cevher yok Eksik 1 t endüstriyel biyokütle Rota yolda araç yok Karoya git › İkmal gönder… Kendi başına kök salan karakol tohumu · s4 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak\"]"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 70%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"settle-back 39x21\",\"colony-go 61x21\",\"colony-supply 76x21\",\"colony-window 119x21\",\"camp-toggle 70x21\",\"camp-leave 67x21\",\"colony-go 61x21\",\"colony-supply 76x21\",\"camp-toggle 70x21\",\"camp-leave 67x21\",\"settle-new 61x21\"]}"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 100%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: HUD 120%: the cards fit and can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the drill is stopped by a tap and says so",
+      "ok": true,
+      "detail": "kazı durduruldu"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: giving a tile up asks twice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the economy panel lists three places",
+      "ok": true,
+      "detail": "[\"Home\",\"Home I\",\"ZH-219\"]"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: the tile card has the orders of the kit",
+      "ok": true,
+      "detail": "ZH-219 · s4 Kilitli gövde küçük: sektör yayı ~11 km İnşa yuva 2 boş Kilitli gövde küçük: sektör yayı ~11 km Yerel depo: 1/45 t Katalog ▸ Karo ayrıntıları Yörüngeden belirti: s4 derinde orta · s5 derinde orta · s6 derinde orta · s7 derinde orta · +2 karo. Türü ve miktarı yerinde okunur. Kendi başına "
+    },
+    {
+      "name": "kol 863x360 sucul biyo: a free tile tells whether people could live there",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır Yüzey: ova Eğim: %0 Cevher: belirti var, türü okunmadı"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: a supply voyage is on its way",
+      "ok": true,
+      "detail": "yolcusuz · 100 tayın (100 kg) · 150 kg yaşam sıvısı (50 kişi-gün) · 1 t endüstriyel biyokütle · yer: araç seçer"
+    },
+    {
+      "name": "kol 863x360 sucul biyo: an order can be taken back before it leaves",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kol 863x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: an ordinary start: no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"voyages\":0,\"tech\":false}"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: an ordinary start: no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"voyages\":0,\"tech\":false}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: before its orbit is measured only that is said",
+      "ok": true,
+      "detail": "◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Gözle ›"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: an orbit that cannot be measured yet names the technology for it",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 yörüngesi ölçülmedi: Göksel ölçüm ve takip araştırılmalı Araştır ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: before its orbit is measured only that is said",
+      "ok": true,
+      "detail": "◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Gözle ›"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: measured, its card lists the jobs and what each lacks",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⤓ Yüzeye iniş🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⌂ Koloni kur🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⛏ Maden karakolu kur🔒 Basit fırlatma araştırması araştırılmalı Araştır › {\"now\":341,\"taps\":3,\"first\":50,\"observatory\":124,\"seen\":124,\"measured\":341,\"celestial\":244,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":20460},{\"target\":7},20467,{\"kind\":\"body\",\"bodyId\":7}]}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: one tap from there is the research itself",
+      "ok": true,
+      "detail": "‹ Harita ARAŞTIRMA 838 +1,5/sa 840 +1,5/sa 871 +23,5/sa Uzay 2/15 Gezegen 3/19 Yaşam ve İleri Bilimler 2/8 Tümü Araştırılabilir Sürüyor / kuyrukta Biliniyor Kil"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: an orbit that cannot be measured yet names the technology for it",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 yörüngesi ölçülmedi: Göksel ölçüm ve takip araştırılmalı Araştır ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: measured, its card lists the jobs and what each lacks",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⤓ Yüzeye iniş🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⌂ Koloni kur🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⛏ Maden karakolu kur🔒 Basit fırlatma araştırması araştırılmalı Araştır › {\"now\":413,\"taps\":3,\"first\":181,\"observatory\":223,\"seen\":223,\"measured\":413,\"celestial\":319,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":24780},{\"target\":7},24787,{\"kind\":\"body\",\"bodyId\":7}]}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: target and job are filled in",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: one tap from there is the research itself",
+      "ok": true,
+      "detail": "‹ Harita ARAŞTIRMA Biyolojik 853 +1,5/sa Teknik 839 +1,5/sa Uzaysal 872 +32,5/sa Uzay 2/15 Gezegen 3/19 Yaşam ve İleri Bilimler 3/8 Tümü Araştırılabilir Sürüyor"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: target and job are filled in",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: what builds and launches it was ordered from the same card",
+      "ok": true,
+      "detail": "{\"now\":579,\"taps\":6,\"first\":50,\"observatory\":124,\"seen\":124,\"measured\":341,\"celestial\":244,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":20460},{\"target\":7},20467,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":412,\"orbit\":433,\"works\":579}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the plan: craft, way, propellant left, power, price, works and pad, one way",
+      "ok": true,
+      "detail": "✓ Yörünge sondası · yol ~14 sa · yörüngede 145 kg itici kalır Elektrik: 5.000 Wh pil, güneşte 600 W, kullanım 6 W: yolda kendini besler Tek yön: sonda orada yörüngede kalır. Kalkışta ağırlık: gemi 2,53 t · itici 40 t · ambar 0 kg Yapım: s0 tesisi Kalkış: s0 rampası Sonda (950 iş-saat, 40 t itici): 4 yapısal alaşım6 bileşen1 iletken tel Dönüşü olmayan yolu ve kayıp riskini onaylıyorum"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: nothing starts before it is agreed to",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: one order stands for the whole trip",
+      "ok": true,
+      "detail": "[{\"job\":\"orbit\",\"to\":7}]"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the screen turns to its steps",
+      "ok": true,
+      "detail": "Yapım Hazırlık Kalkış Yol Yörünge"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: from the works one tap is back at the task",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I Yapım Hazırlık Kalkış Yol Yörünge ▸ araç yapımı başlıyor insansız, yüksüz Seferi bırak Hedef ›"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the flight card names the task and leads to it",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I › ▸ kalkışta"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: what builds and launches it was ordered from the same card",
+      "ok": true,
+      "detail": "{\"now\":637,\"taps\":6,\"first\":181,\"observatory\":223,\"seen\":223,\"measured\":413,\"celestial\":319,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":24780},{\"target\":7},24787,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":469,\"orbit\":490,\"works\":637}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: its end is told",
+      "ok": true,
+      "detail": "GÖREV BİTTİ Yörünge keşfi · Home I Hedefe dönüp sıradaki işi seçebilirsiniz. Hedefe git ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the plan: craft, way, propellant left, power, price, works and pad, one way",
+      "ok": true,
+      "detail": "✓ Yörünge sondası · yol ~14 sa · yörüngede 1.539 kg itici kalır Elektrik: 6.000 Wh pil, güneşte 380 W, kullanım 9 W: yolda kendini besler Tek yön: sonda orada yörüngede kalır. Kalkışta ağırlık: gemi 4,72 t · itici 112 t · kabin kumanyası 1,44 t · ambar 0 kg Yapım: s4 tesisi Kalkış: s0 rampası Sonda (1.630 iş-saat, 112 t itici): 22 endüstriyel biyokütle2 silikat (taş)1 bileşen1 karbon Dönüşü olmayan yolu ve kayıp riskini onaylıyorum"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: nothing starts before it is agreed to",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: one order stands for the whole trip",
+      "ok": true,
+      "detail": "[{\"job\":\"orbit\",\"to\":7}]"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the screen turns to its steps",
+      "ok": true,
+      "detail": "Yapım Hazırlık Kalkış Yol Yörünge"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the moon's card shows the craft there and what comes next",
+      "ok": true,
+      "detail": "Yörünge keşfi sondası 1 › yörüngede ◉ Yörünge keşfi yörüngedeki aracınız haritalıyor (22/32 karo): yenisi gerekmez ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur 🔒 Deneysel biyoloji araştırılmalı Araştır › ⛏ Maden karakolu kur 🔒 Deneysel biyoloji araştırılmalı Araştır ›"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: one probe was built for it, no more",
+      "ok": true,
+      "detail": "{\"flying\":1,\"yard\":0,\"log\":{\"now\":601,\"taps\":11,\"first\":50,\"observatory\":124,\"seen\":124,\"measured\":341,\"celestial\":244,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":20460},{\"target\":7},20467,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":412,\"orbit\":433,\"works\":579,\"building\":580,\"up\":587,\"there\":601,\"mapped\":601}}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: from the works one tap is back at the task",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I Yapım Hazırlık Kalkış Yol Yörünge ▸ araç yapımı başlıyor insansız, yüksüz Seferi bırak Hedef ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the flight card names the task and leads to it",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I › ▸ kalkışta"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: its end is told",
+      "ok": true,
+      "detail": "GÖREV BİTTİ Yörünge keşfi · Home I Hedefe dönüp sıradaki işi seçebilirsiniz. Hedefe git ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the moon's card shows the craft there and what comes next",
+      "ok": true,
+      "detail": "Yörünge keşfi sondası 5 › yörüngede ◉ Yörünge keşfi yörüngedeki aracınız haritalıyor (29/32 karo): yenisi gerekmez ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur 🔒 Deneysel biyoloji araştırılmalı Araştır › ⛏ Maden karakolu kur 🔒 Deneysel biyoloji araştırılmalı Araştır ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: one probe was built for it, no more",
+      "ok": true,
+      "detail": "{\"flying\":1,\"yard\":0,\"log\":{\"now\":723,\"taps\":11,\"first\":181,\"observatory\":223,\"seen\":223,\"measured\":413,\"celestial\":319,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":24780},{\"target\":7},24787,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":469,\"orbit\":490,\"works\":637,\"building\":638,\"up\":707,\"there\":723,\"mapped\":723}}"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: a tap on the moon opens its card with the jobs",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: a moon: probe, landing, settlement, outpost",
+      "ok": true,
+      "detail": "[\"orbit\",\"land\",\"settle\",\"post\"]"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: a stone: no settlement, but ore to fetch",
+      "ok": true,
+      "detail": "[\"orbit\",\"land\",\"mine\",\"post\"]"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: a tap on the moon opens its card with the jobs",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: HUD 70%: the card fits, its last job can be reached and hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[445,43,606,324],\"scroll\":0,\"small\":[\"errand 143x25\",\"errand 143x25\",\"errand 143x25\",\"errand 143x25\"],\"reach\":true}"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: a moon: probe, landing, settlement, outpost",
+      "ok": true,
+      "detail": "[\"orbit\",\"land\",\"settle\",\"post\"]"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: HUD 70%: hours pass and it stays where it was",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: a stone: no settlement, but ore to fetch",
+      "ok": true,
+      "detail": "[\"orbit\",\"land\",\"mine\",\"post\"]"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: HUD 100%: the card fits, its last job can be reached and hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[376,54,606,308],\"scroll\":0,\"small\":[],\"reach\":true}"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: HUD 100%: hours pass and it stays where it was",
+      "ok": true,
+      "detail": "127"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: HUD 70%: the card fits, its last job can be reached and hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[668,43,829,324],\"scroll\":0,\"small\":[\"errand 143x25\",\"errand 143x25\",\"errand 143x25\",\"errand 143x25\"],\"reach\":true}"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: HUD 70%: hours pass and it stays where it was",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: HUD 120%: the card fits, its last job can be reached and hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[356,65,599,298],\"scroll\":0,\"small\":[],\"reach\":true}"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: HUD 120%: hours pass and it stays where it was",
+      "ok": true,
+      "detail": "126.66666412353516"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: HUD 100%: the card fits, its last job can be reached and hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[599,54,829,308],\"scroll\":0,\"small\":[],\"reach\":true}"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: HUD 100%: hours pass and it stays where it was",
+      "ok": true,
+      "detail": "127"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: without works and pad the card offers both",
+      "ok": true,
+      "detail": "⤓ Yüzeye iniş · Home I Hedefe dön › Değiştir Rampa kur (s0) Yapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~9 gün uydunuz · 83.140 km Yer: görülen 32/32 karo içinden aracın durabileceği en düz zemin Yolu dene Vazgeç"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: HUD 120%: the card fits, its last job can be reached and hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[546,65,822,298],\"scroll\":0,\"small\":[],\"reach\":true}"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: HUD 120%: hours pass and it stays where it was",
+      "ok": true,
+      "detail": "126.66666412353516"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: and they stand",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gor 863x360 sucul biyo: without works and pad the card offers both",
+      "ok": true,
+      "detail": "⤓ Yüzeye iniş · Home I Hedefe dön › Değiştir Biyolaboratuvar kur (s4) sıvı üstünde yüzer olarak kurulur Yapı: 140 silikat (taş)15 yapısal alaşım · ~3 gün Rampa kur (s0) sıvı üstünde yüzer olarak kurulur Yapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~9 gün uydunuz · 83.140 km Yer: görülen 32/32 karo içinden aracın durabileceği en düz zemin Yolu dene Vazgeç"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: a landing is planned",
+      "ok": true,
+      "detail": "✓ İniş sondası · yol ~14 sa · inişten sonra 1.063 kg itici kalır | ✓ İniş sondası · yol ~14 sa · inişten sonra 1.063 kg itici kalır Elektrik: 5.000 Wh pil, güneşte 600 W, kullanım 6 W: yolda kendini besler Tek yön: sonda indiği yerde kalır. Kalkışta ağırlık: gemi 3,69 t · itici 100 t · ambar 0 kg Yapım: s0 tesisi Kalkış: s0 rampası Sonda (1.130 iş-saat, 100 t itici): 6 yapısal alaşım7 bileşen1 iletken tel Dönüşü olmayan yolu ve kayıp riskini onaylıyorum"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: agreed to and scrolled, both stay while hours pass",
+      "ok": true,
+      "detail": "{\"top\":345,\"now\":345}"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: HUD 70%: the task card fits, its start button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"task-target 68x21\",\"task-change 47x21\",\"settle-try 55x21\",\"undefined 80x21\",\"undefined 51x21\",\"undefined 63x21\",\"settle-start 66x21\",\"settle-close 43x21\"],\"reach\":true}"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: HUD 100%: the task card fits, its start button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[],\"reach\":true}"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: HUD 120%: the task card fits, its start button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[],\"reach\":true}"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: and they stand",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: a double tap starts one trip",
+      "ok": true,
+      "detail": "[{\"id\":933,\"job\":\"land\",\"from\":6,\"to\":7,\"bp\":1,\"folk\":0,\"food\":0,\"liquid\":0,\"cargo\":{}}]"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: a landing is planned",
+      "ok": true,
+      "detail": "✓ İniş sondası · yol ~15 sa · inişten sonra 1.208 kg itici kalır | ✓ İniş sondası · yol ~15 sa · inişten sonra 1.208 kg itici kalır Elektrik: 6.000 Wh pil, güneşte 380 W, kullanım 9 W: yolda kendini besler Tek yön: sonda indiği yerde kalır. Kalkışta ağırlık: gemi 6,9 t · itici 172 t · kabin kumanyası 1,44 t · ambar 0 kg Yapım: s4 tesisi Kalkış: s0 rampası Sonda (2.180 iş-saat, 172 t itici): 32 endüstriyel biyokütle4 silikat (taş)1 bileşen1 karbon Dönüşü olmayan yolu ve kayıp riskini onaylıyorum"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: the card of the moon shows what is on its way, and locks a second one",
+      "ok": true,
+      "detail": "⤓ Yüzeye iniş · Home I › ▸ başlıyor ◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş 🔒 bu iş için bir sonda zaten gidiyor Seferler › ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: agreed to and scrolled, both stay while hours pass",
+      "ok": true,
+      "detail": "{\"top\":365,\"now\":365}"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: and leads to it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gor 863x360 sucul biyo: HUD 70%: the task card fits, its start button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"task-target 68x21\",\"task-change 47x21\",\"settle-try 55x21\",\"undefined 115x21\",\"undefined 66x21\",\"undefined 51x21\",\"undefined 51x21\",\"settle-start 66x21\",\"settle-close 43x21\"],\"reach\":true}"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: landed: the card says where it stands",
+      "ok": true,
+      "detail": "Yüzeye iniş sondası 1 › yüzeyde, s0 ◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir null"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: HUD 100%: the task card fits, its start button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[],\"reach\":true}"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: the landed one is not offered for the orbit; a new one is",
+      "ok": true,
+      "detail": "✓ Yörünge sondası · yol ~15 sa · yörüngede 138 kg itici kalır | "
+    },
+    {
+      "name": "gor 863x360 sucul biyo: HUD 120%: the task card fits, its start button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[],\"reach\":true}"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: called off, the craft stays in the yard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gor 863x360 sucul biyo: a double tap starts one trip",
+      "ok": true,
+      "detail": "[{\"id\":934,\"job\":\"land\",\"from\":6,\"to\":7,\"bp\":1,\"folk\":0,\"food\":0,\"liquid\":0,\"cargo\":{}}]"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: the craft that stands ready is offered first, nothing is built",
+      "ok": true,
+      "detail": "✓ Yörünge keşfi sondası 1 #1007 · yol ~14 sa · sonunda 143 kg itici kalır | Yörünge keşfi sondası 1 #1007 · hazır Yeni araç yap | ✓ Yörünge keşfi sondası 1 #1007 · yol ~14 sa · sonunda 143 kg itici kalır Yeni araç yapılmaz: s0 sektöründe hazır bekleyen araç gider. Elektrik: 5.000 Wh pil, güneşte 600 W, kullanım 6 W: yolda kendini besler Tek yön: sonda orada yörüngede kalır. Depoya doldurulacak itici: 40 sentetik yakıt Kalkış: s0 rampası Dönüşü olmayan yolu ve kayıp riskini onaylıyorum"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: the card of the moon shows what is on its way, and locks a second one",
+      "ok": true,
+      "detail": "⤓ Yüzeye iniş · Home I › ▸ başlıyor ◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş 🔒 bu iş için bir sonda zaten gidiyor Seferler › ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: and leads to it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: and goes",
+      "ok": true,
+      "detail": "[{\"id\":1027,\"job\":\"orbit\",\"from\":6,\"to\":7,\"bp\":2,\"craft\":1007,\"folk\":0,\"food\":0,\"liquid\":0,\"cargo\":{}}]"
+    },
+    {
+      "name": "gor 640x360 karasal mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gor 863x360 sucul biyo: landed: the card says where it stands",
+      "ok": true,
+      "detail": "Yüzeye iniş sondası 3 › yüzeyde, s0 ◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir null"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: the landed one is not offered for the orbit; a new one is",
+      "ok": true,
+      "detail": "✓ Yörünge sondası · yol ~14 sa · yörüngede 1.527 kg itici kalır | "
+    },
+    {
+      "name": "gor 863x360 sucul biyo: called off, the craft stays in the yard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gor 863x360 sucul biyo: the craft that stands ready is offered first, nothing is built",
+      "ok": true,
+      "detail": "✓ Yörünge keşfi sondası 5 #1126 · yol ~14 sa · sonunda 1.546 kg itici kalır | Yörünge keşfi sondası 5 #1126 · hazır Yeni araç yap | ✓ Yörünge keşfi sondası 5 #1126 · yol ~14 sa · sonunda 1.546 kg itici kalır Yeni araç yapılmaz: s4 sektöründe hazır bekleyen araç gider. Elektrik: 6.000 Wh pil, güneşte 380 W, kullanım 9 W: yolda kendini besler Tek yön: sonda orada yörüngede kalır. Depoya doldurulacak itici: 112 endüstriyel biyokütle Kalkış: s0 rampası (araç oraya taşınır) Dönüşü olmayan yolu ve kayıp riskini onaylıyorum"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: and goes",
+      "ok": true,
+      "detail": "[{\"id\":1193,\"job\":\"orbit\",\"from\":6,\"to\":7,\"bp\":2,\"craft\":1126,\"folk\":0,\"food\":0,\"liquid\":0,\"cargo\":{}}]"
+    },
+    {
+      "name": "gor 863x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 863x360 mekanik: the trial of a planet answers with a way",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~136 gün · uygun pencere ~49 gün sonra: araç o zamana kadar evde bekler · inişten sonra 4.023 kg itici kalır"
+    },
+    {
+      "name": "yas 863x360 mekanik: stock on landing and the days it lasts are said",
+      "ok": true,
+      "detail": "İnişte depoda 1,31 t besin, 906 kg sıvı: 8 kişiye ~205 gün yeter"
+    },
+    {
+      "name": "yas 863x360 mekanik: its use is said for each person, and what a power cut does to it",
+      "ok": true,
+      "detail": "Günde 6,4 kg besin, 3,6 kg sıvı (kişi başına 0,8 ve 0,45 kg). Elektrik kesilirse bahçe ve geri kazanım durur: günde 8 kg besin, 24 kg sıvı"
+    },
+    {
+      "name": "yas 863x360 mekanik: the next supply ship: earliest take-off and arrival, and that it is no promise",
+      "ok": true,
+      "detail": "Bundan sonraki ikmal en erken ~402 gün sonra kalkar, ~540 gün sonra varır (bugünkü hesap, söz değildir)"
+    },
+    {
+      "name": "yas 863x360 mekanik: between planets the stock ends before that ship, and what bridges it is named in ships",
+      "ok": true,
+      "detail": "⚠ Stok ondan ~151 gün önce biter. Köprü için 1,2 t besin, 510 kg sıvı daha gerekir: aynı pencereye ~1 ikmal gemisi. Yerleşimcilerle birlikte hazırlayın"
+    },
+    {
+      "name": "yas 863x360 mekanik: the part the kit is kept up with is reckoned too",
+      "ok": true,
+      "detail": "Kit bakımı: 1 t bileşen ile kit ~500 gün çalışır"
+    },
+    {
+      "name": "yas 863x360 mekanik: the first kit is full, and why a second one is needed is said before",
+      "ok": true,
+      "detail": "İlk kit 8 yatak ve 80 t depo verir; bu 8 kişiyle doludur. Doğum ve komşu karo (140 t malzeme) için sonra ikinci bir habitat seferi gerekir."
+    },
+    {
+      "name": "yas 863x360 mekanik: nobody was near that planet: that the owners of its ground are not known is said",
+      "ok": true,
+      "detail": "Planet 2 yalnız uzaktan haritalandı: karoların sahibi bilinmiyor. Başkasının karosuna inen kit kurulamaz ve yolcular orada kalır. Önce yörünge sondası gönderin."
+    },
+    {
+      "name": "yas 863x360 mekanik: one tap from there sets up the probe that goes first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 863x360 mekanik: HUD 70%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"task-target 68x21\",\"task-change 47x21\",\"settle-auto 61x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-folk-less 27x24\",\"settle-folk-more 27x24\",\"settle-food-less 27x24\",\"settle-food-more 27x24\",\"settle-liquid-less 27x24\",\"settle-liquid-more 27x24\",\"settle-cargo-components-less 27x24\",\"settle-cargo-components-more 27x24\",\"settle-try 55x21\",\"undefined 56x21\",\"undefined 66x21\",\"undefined 85x21\",\"undefined 63x21\",\"undefined 121x21\",\"settle-scout 103x21\",\"settle-start 66x21\",\"settle-close 43x21\"]}"
+    },
+    {
+      "name": "yas 863x360 mekanik: HUD 100%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 863x360 mekanik: HUD 120%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 863x360 mekanik: to a moon the next ship is in time",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~8 sa · inişten sonra 6.259 kg itici kalır | ✓ Stok ona yeter: ~280 gün pay kalır"
+    },
+    {
+      "name": "yas 863x360 mekanik: the settlement stands",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 863x360 mekanik: its card tells the next window and what is in the larder now",
+      "ok": true,
+      "detail": "Bugün depoda 1,78 t besin, 1,25 t sıvı: 8 kişiye ~278 gün yeter | Şimdi hazırlanan bir ikmal en erken ~1 saat sonra kalkar, ~10 saat sonra varır (bugünkü hesap, söz değildir)"
+    },
+    {
+      "name": "yas 863x360 mekanik: growth: beds, room, material and tile stand in the order they can be had",
+      "ok": true,
+      "detail": "○ Yatak 8/8: dolu, doğum olmaz. Ek habitat +8 yatak getirir | ○ Depo 80 t (kit 80 t): komşu karo için 140 t bir arada durmalı. Ek habitat +80 t, depo binası da yer açar | ○ Malzeme 120 t silikat (taş), 20 t yapısal alaşım: eksik 120 t silikat (taş), 20 t yapısal alaşım. Kit kazar, tezgâhı demir ve karbondan çelik yapar; gerisini ikmal getirir"
+    },
+    {
+      "name": "yas 863x360 mekanik: it stays open while the game goes on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 640x360 biyo: the trial of a planet answers with a way",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~142 gün · uygun pencere ~42 gün sonra: araç o zamana kadar evde bekler · inişten sonra 1.782 kg itici kalır"
+    },
+    {
+      "name": "yas 640x360 biyo: stock on landing and the days it lasts are said",
+      "ok": true,
+      "detail": "İnişte depoda 867 kg besin, 580 kg sıvı: 8 kişiye ~121 gün yeter"
+    },
+    {
+      "name": "yas 640x360 biyo: its use is said for each person, and what a power cut does to it",
+      "ok": true,
+      "detail": "Günde 4,4 kg besin, 4,8 kg sıvı (kişi başına 0,55 ve 0,6 kg). Elektrik kesilirse bahçe ve geri kazanım durur: günde 8 kg besin, 24 kg sıvı"
+    },
+    {
+      "name": "yas 640x360 biyo: the next supply ship: earliest take-off and arrival, and that it is no promise",
+      "ok": true,
+      "detail": "Bundan sonraki ikmal en erken ~402 gün sonra kalkar, ~541 gün sonra varır (bugünkü hesap, söz değildir)"
+    },
+    {
+      "name": "yas 640x360 biyo: between planets the stock ends before that ship, and what bridges it is named in ships",
+      "ok": true,
+      "detail": "⚠ Stok ondan ~236 gün önce biter. Köprü için 850 kg besin, 1,29 t sıvı daha gerekir: aynı pencereye ~1 ikmal gemisi. Yerleşimcilerle birlikte hazırlayın"
+    },
+    {
+      "name": "yas 640x360 biyo: the part the kit is kept up with is reckoned too",
+      "ok": true,
+      "detail": "⚠ Kit bakımı: 0 t endüstriyel biyokütle ile kit ~333 gün çalışır; sonraki ikmalden önce durur, yüke en az 1 t ekleyin"
+    },
+    {
+      "name": "yas 640x360 biyo: the first kit is full, and why a second one is needed is said before",
+      "ok": true,
+      "detail": "İlk kit 8 yatak ve 80 t depo verir; bu 8 kişiyle doludur. Doğum ve komşu karo (140 t malzeme) için sonra ikinci bir habitat seferi gerekir."
+    },
+    {
+      "name": "yas 863x360 mekanik: its buttons can be hit and nothing is cut off",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 640x360 biyo: nobody was near that planet: that the owners of its ground are not known is said",
+      "ok": true,
+      "detail": "Planet 2 yalnız uzaktan haritalandı: karoların sahibi bilinmiyor. Başkasının karosuna inen kit kurulamaz ve yolcular orada kalır. Önce yörünge sondası gönderin."
+    },
+    {
+      "name": "yas 863x360 mekanik: a supply trip shows what the stock will be once it is there",
+      "ok": true,
+      "detail": "✓ İkmal gemisi · yol ~10 sa · inişten sonra 3.144 kg itici kalır | Bu ikmal inince depoda 1,77 t besin, 1,24 t sıvı: 8 kişiye ~277 gün yeter"
+    },
+    {
+      "name": "yas 640x360 biyo: one tap from there sets up the probe that goes first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 863x360 mekanik: one more habitat: the same voyage form with this body and this job chosen",
+      "ok": true,
+      "detail": "⌂ Yerleşim · Home I"
+    },
+    {
+      "name": "yas 863x360 mekanik: it is told that this kit adds beds and room",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~10 sa · inişten sonra 6.476 kg itici kalır | Bu kit 8 yatak ve 80 t depo ekler: doğuma ve komşu karoya yer açar."
+    },
+    {
+      "name": "yas 863x360 mekanik: it stands beside the first: one tile, two kits",
+      "ok": true,
+      "detail": "{\"two\":[[4,2,16]],\"open\":null}"
+    },
+    {
+      "name": "yas 863x360 mekanik: now there are free beds for children, or the people of the second ship fill them; the depot takes what a tile costs",
+      "ok": true,
+      "detail": "○ Yatak 16/16: dolu, doğum olmaz. Ek habitat +8 yatak getirir | ✓ Depo 160 t (kit 160 t): komşu karo için 140 t bir arada durmalı"
+    },
+    {
+      "name": "yas 863x360 mekanik: with room and material the neighbouring tile can be taken",
+      "ok": true,
+      "detail": "s3 karosunda karakol kur"
+    },
+    {
+      "name": "yas 863x360 mekanik: the people there work for it, and the tile is theirs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 863x360 mekanik: no script error",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yas 640x360 biyo: HUD 70%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"task-target 68x21\",\"task-change 47x21\",\"settle-auto 61x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-folk-less 27x24\",\"settle-folk-more 27x24\",\"settle-food-less 27x24\",\"settle-food-more 27x24\",\"settle-liquid-less 27x24\",\"settle-liquid-more 27x24\",\"settle-try 55x21\",\"undefined 56x21\",\"undefined 66x21\",\"undefined 115x21\",\"undefined 51x21\",\"undefined 66x21\",\"settle-scout 103x21\",\"settle-start 66x21\",\"settle-close 43x21\"]}"
+    },
+    {
+      "name": "yas 640x360 biyo: HUD 100%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 640x360 biyo: HUD 120%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 640x360 biyo: to a moon the next ship is in time",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~9 sa · inişten sonra 2.484 kg itici kalır | ✓ Stok ona yeter: ~261 gün pay kalır"
+    },
+    {
+      "name": "yas 640x360 biyo: the settlement stands",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 640x360 biyo: its card tells the next window and what is in the larder now",
+      "ok": true,
+      "detail": "Bugün depoda 1,77 t besin, 1,24 t sıvı: 8 kişiye ~259 gün yeter | Şimdi hazırlanan bir ikmal en erken ~1 saat sonra kalkar, ~9 saat sonra varır (bugünkü hesap, söz değildir)"
+    },
+    {
+      "name": "yas 640x360 biyo: growth: beds, room, material and tile stand in the order they can be had",
+      "ok": true,
+      "detail": "○ Yatak 8/8: dolu, doğum olmaz. Ek habitat +8 yatak getirir | ○ Depo 80 t (kit 80 t): komşu karo için 140 t bir arada durmalı. Ek habitat +80 t, depo binası da yer açar | ○ Malzeme 120 t silikat (taş), 20 t yapısal alaşım: eksik 120 t silikat (taş), 20 t yapısal alaşım. Kit kazar, tezgâhı demir ve karbondan çelik yapar; gerisini ikmal getirir"
+    },
+    {
+      "name": "yas 640x360 biyo: it stays open while the game goes on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 640x360 biyo: its buttons can be hit and nothing is cut off",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 640x360 biyo: a supply trip shows what the stock will be once it is there",
+      "ok": true,
+      "detail": "✓ İkmal gemisi · yol ~10 sa · inişten sonra 1.498 kg itici kalır | Bu ikmal inince depoda 1,77 t besin, 1,24 t sıvı: 8 kişiye ~258 gün yeter"
+    },
+    {
+      "name": "yas 640x360 biyo: one more habitat: the same voyage form with this body and this job chosen",
+      "ok": true,
+      "detail": "⌂ Yerleşim · Home I"
+    },
+    {
+      "name": "yas 640x360 biyo: it is told that this kit adds beds and room",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~10 sa · inişten sonra 2.433 kg itici kalır | Bu kit 8 yatak ve 80 t depo ekler: doğuma ve komşu karoya yer açar."
+    },
+    {
+      "name": "yas 640x360 biyo: it stands beside the first: one tile, two kits",
+      "ok": true,
+      "detail": "{\"two\":[[7,2,16]],\"open\":null}"
+    },
+    {
+      "name": "yas 640x360 biyo: now there are free beds for children, or the people of the second ship fill them; the depot takes what a tile costs",
+      "ok": true,
+      "detail": "○ Yatak 16/16: dolu, doğum olmaz. Ek habitat +8 yatak getirir | ✓ Depo 160 t (kit 160 t): komşu karo için 140 t bir arada durmalı"
+    },
+    {
+      "name": "yas 640x360 biyo: with room and material the neighbouring tile can be taken",
+      "ok": true,
+      "detail": "s6 karosunda karakol kur"
+    },
+    {
+      "name": "yas 640x360 biyo: the people there work for it, and the tile is theirs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 640x360 biyo: no script error",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

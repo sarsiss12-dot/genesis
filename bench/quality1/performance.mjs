@@ -8,6 +8,8 @@ const baseUrl=process.env.Q1_BASE_URL ?? 'http://127.0.0.1:4194/';
 const candidateUrl=process.env.Q1_URL ?? 'http://127.0.0.1:4195/';
 const seconds=Number(process.env.Q1_PERF_SECONDS??10);
 const smoke=process.env.Q1_PERF_SMOKE==='1';
+const activityRepeat=process.argv.includes('--activity-repeat');
+const file=new URL(smoke ? 'performance-smoke.json' : activityRepeat ? 'performance-activity-repeat.json' : 'performance.json',import.meta.url);
 const cgroupCpu=await readFile('/sys/fs/cgroup/cpu.max','utf8').then(text=>text.trim(),()=>null);
 const out={base:process.env.Q1_BASE_REV,candidate:process.env.Q1_REV,chromium:browser.version(),node:process.version,
   environment:{cpus:os.availableParallelism(),processor:os.cpus()[0].model,cgroupCpu,viewport:[863,360,2],cpuThrottleLive:4,seconds,
@@ -147,7 +149,7 @@ async function run(version, url, kind, activity, order) {
     const initial=await cache();
     const shots=new URL('../../docs/screenshots/GENESIS-QUALITY-1/' + (version==='base'?'before':'after') + '/',import.meta.url);
     await mkdir(shots,{recursive:true});
-    const image='perf-' + kind + '-' + order + (activity?'-on':'-off') + '.png';
+    const image=(activityRepeat ? 'perf-repeat-' : 'perf-') + kind + '-' + order + (activity?'-on':'-off') + '.png';
     await p.screenshot({path:new URL(image,shots).pathname,scale:'css'});
     assert.equal(initial.tick,0);
     if(kind==='crowd') {assert.equal(initial.local,200);assert.equal(initial.space,200);}
@@ -187,29 +189,34 @@ async function run(version, url, kind, activity, order) {
     const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(({name,value})=>[name,value]));
     const before=await metrics();
     const control=[];
-    for(let attempt=0;attempt<3;attempt++) {
-      let now=performance.now();
-      await p.locator('[data-role="economy-toggle"]').tap();
-      const pane=p.locator('#economy-panel .ep-pane').first();
-      await pane.waitFor();
-      const openMs=performance.now()-now;
-      const bounds=await pane.boundingBox();
-      await p.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
-      now=performance.now();
-      await p.mouse.wheel(0,400);
-      await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      const scrollMs=performance.now()-now;
-      const scroll=await pane.evaluate(e=>e.scrollTop);
-      now=performance.now();
-      await p.locator('#economy-panel .close').tap();
-      await pane.waitFor({state:'hidden'});
-      control.push({openMs,scrollMs,scroll,closeMs:performance.now()-now});
+    let controlError;
+    try {
+      for(let attempt=0;attempt<3;attempt++) {
+        let now=performance.now();
+        await p.locator('[data-role="economy-toggle"]').tap();
+        const pane=p.locator('#economy-panel .ep-pane').first();
+        await pane.waitFor();
+        const openMs=performance.now()-now;
+        const bounds=await pane.boundingBox();
+        await p.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+        now=performance.now();
+        await p.mouse.wheel(0,400);
+        await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const scrollMs=performance.now()-now;
+        const scroll=await pane.evaluate(e=>e.scrollTop);
+        now=performance.now();
+        await p.locator('#economy-panel .close').tap();
+        await pane.waitFor({state:'hidden'});
+        control.push({openMs,scrollMs,scroll,closeMs:performance.now()-now});
+      }
+    } catch (error) {
+      controlError=String(error.message);
     }
     const after=await metrics();
     const layout=Object.fromEntries(['LayoutCount','RecalcStyleCount','LayoutDuration','RecalcStyleDuration','Nodes'].map(k=>[k,(after[k]??0)-(before[k]??0)]));
     assert.equal(errors.length,0,errors.join('\n'));
     assert(live.frame.length>0 && live.tick.length>0);
-    return {version,kind,activity,order,image,initial,end,live,control,layout,jsHeapUsedBytes:before.JSHeapUsedSize,
+    return {version,kind,activity,order,image,initial,end,live,control,controlError,layout,jsHeapUsedBytes:before.JSHeapUsedSize,
       liveFpsPercentiles:q(live.frame.filter(x=>x>0).map(x=>1000/x)),
       fixed:{...fixed,frameStats:q(fixed.frames),tickStats:q(fixed.ticks),fpsStats:q(fixed.frames.filter(x=>x>0).map(x=>1000/x))}};
   } finally {await context.close();}
@@ -219,12 +226,19 @@ try {
     ['base',baseUrl,'AB',[false,true]], ['candidate',candidateUrl,'AB',[false,true]],
     ['candidate',candidateUrl,'BA',[true,false]], ['base',baseUrl,'BA',[true,false]],
   ];
+  if (process.env.Q1_PERF_RESUME==='1') {
+    const previous=JSON.parse(await readFile(file,'utf8'));
+    assert.deepEqual({base:previous.base,candidate:previous.candidate,environment:previous.environment}, {base:out.base,candidate:out.candidate,environment:out.environment});
+    out.runs=previous.runs;
+  }
   for (const [version,url,order,activities] of smoke ? paired.slice(0,1) : paired) {
-    for (const kind of ['natural','crowd']) for (const activity of smoke ? activities.slice(0,1) : activities) {
+    for (const kind of ['natural','crowd']) for (const activity of smoke ? activities.slice(0,1) : activityRepeat ? [true] : activities) {
+      if (out.runs.some(q=>q.version===version&&q.kind===kind&&q.activity===activity&&q.order===order)) continue;
       const result=await run(version,url,kind,activity,order);
       out.runs.push(result);
       console.log(version,kind,order,activity,result.live.report.fps.toFixed(1),result.live.report.frameMs.p95,result.fixed.frameStats.p95);
-      await writeFile(new URL(smoke ? 'performance-smoke.json' : 'performance.json',import.meta.url),JSON.stringify(out,null,2)+'\n');
+      await writeFile(file,JSON.stringify(out,null,2)+'\n');
     }
   }
 } finally {await browser.close();}
+if(out.runs.some(r=>r.controlError)) process.exitCode=1;

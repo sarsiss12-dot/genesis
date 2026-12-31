@@ -1,0 +1,1040 @@
+{
+  "when": "2026-12-31T06:54:38.657Z",
+  "commit": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "parts": [
+    "b1",
+    "b2",
+    "yersecb",
+    "yersecc",
+    "yersecd",
+    "yersece"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "b1 (640x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 42 pictures, no two the same",
+      "ok": true,
+      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/15\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/8\"],\"nodes\":42,\"lanes\":11,\"pictures\":42,\"twins\":[],\"bare\":0}"
+    },
+    {
+      "name": "b1 (640x360): a tab brings its tree into view",
+      "ok": true,
+      "detail": "{\"space\":{\"n\":6,\"own\":6,\"sel\":\"true\"},\"planet\":{\"n\":5,\"own\":5,\"sel\":\"true\"},\"life\":{\"n\":4,\"own\":4,\"sel\":\"true\"}}"
+    },
+    {
+      "name": "b1 (640x360): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view",
+      "ok": true,
+      "detail": "{\"state\":\"🔒 Kilitli · Gezegen › Sanayi\",\"opens\":[\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"part\"],\"pre\":\"Önkoşul: ✗ Fırın ve takım tezgâhı\",\"way\":\"Bütün yol: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar\",\"cost\":\"Maliyet: 130 Teknik (stok 24)\",\"eta\":\"Başlarsa biter: ≈ 14 gün 5 sa · önkoşullarla 25 Biyolojik + 365 Teknik\",\"cap\":\"Laboratuvar: 0/0 bilim insanı · 0 kW · 6 iş/sa, bir ekip en çok 12\",\"chain\":\"Önkoşulları sırala (4)\",\"seen\":true}"
+    },
+    {
+      "name": "b1 (640x360): nothing is ordered before the tap; \"Önkoşulları sırala\" orders the way with the technology last",
+      "ok": true,
+      "detail": "[[\"B_GEOLOGY\"],[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]]"
+    },
+    {
+      "name": "b1 (640x360): several branches move side by side, each with its own progress in the strip",
+      "ok": true,
+      "detail": "{\"par\":[{\"tech\":\"B_GEOLOGY\",\"n\":12},{\"tech\":\"A_HUSBANDRY\",\"n\":12},{\"tech\":\"C_OBSERVATION\",\"n\":12}],\"strip\":[\"Temel jeoloji%30\",\"Kapalı yetiştirme%15\",\"Gözlem%40\"]}"
+    },
+    {
+      "name": "b1 (640x360): scroll and zoom stay where they are through ticks at 10x",
+      "ok": true,
+      "detail": "{\"v0\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1892,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1892,\"zoom\":1100}}"
+    },
+    {
+      "name": "b1 (640x360): two fingers zoom the graph",
+      "ok": true,
+      "detail": "{\"l\":0,\"t\":310,\"w\":467,\"max\":778,\"zoom\":513}"
+    },
+    {
+      "name": "b1 (640x360): one tap fits the graph to the width: no sideways scroll is needed",
+      "ok": true,
+      "detail": "{\"over\":0,\"zoom\":681}"
+    },
+    {
+      "name": "b1 (640x360): a search dims the rest of the graph, finds what is opened too, and the list and the state filter show the same",
+      "ok": true,
+      "detail": "{\"found\":[\"C_OPTICS\",\"C_SONAR\",\"C_ASTEROID\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"rows\":[\"C_OPTICS\",\"C_SONAR\",\"C_ASTEROID\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"open\":[\"available\",\"available\",\"available\",\"available\",\"available\"]}"
+    },
+    {
+      "name": "b1 (640x360): the plan locks a team, gives a tree precedence, pauses, and goes back to the automatic share",
+      "ok": true,
+      "detail": "{\"pl\":{\"prio\":\"life\",\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":18,\"space\":0},\"paused\":true,\"lock\":true},\"q\":[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]},\"pl2\":{\"prio\":null,\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":19,\"space\":0},\"paused\":false}}}"
+    },
+    {
+      "name": "b1 (640x360): the centre says honestly that there is no laboratory yet and what people do without",
+      "ok": true,
+      "detail": "Araştırma merkeziLaboratuvar yok · 0/0 bilim insanı · 0 kWİnşa › Bilim: biyoloji laboratuvarı Biyolojik, teknik laboratuvar Teknik, gözlemevi (Gözlem araştırması) Uzaysal bilim üretir. Laboratuvar başka role çevrilebilir.Saatte 6 puanlık iş yapılabilir; bir ekip en çok 12. 3 ekip yan yana çalışır (h"
+    },
+    {
+      "name": "b1 (640x360): at HUD 70, 100 and 120 % every button is on the screen, uncovered and can be tapped, and the graph keeps its room",
+      "ok": true,
+      "detail": "[{\"k\":70,\"off\":0,\"cover\":0,\"small\":0,\"graph\":231,\"wide\":0},{\"k\":120,\"off\":0,\"cover\":0,\"small\":0,\"graph\":169,\"wide\":0},{\"k\":100,\"off\":0,\"cover\":0,\"small\":0,\"graph\":196,\"wide\":0}]"
+    },
+    {
+      "name": "b1 (640x360): the fixed cross closes the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 (screen-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 (863x360): a full screen with three pools (stock and rate an hour), three trees and one graph of 42 pictures, no two the same",
+      "ok": true,
+      "detail": "{\"full\":true,\"pools\":[\"Biyolojik24 +1/sa\",\"Teknik24 +1/sa\",\"Uzaysal24 +1/sa\"],\"tabs\":[\"Uzay 0/15\",\"Gezegen 2/19\",\"Yaşam ve İleri Bilimler 2/8\"],\"nodes\":42,\"lanes\":11,\"pictures\":42,\"twins\":[],\"bare\":0}"
+    },
+    {
+      "name": "b1 (863x360): a tab brings its tree into view",
+      "ok": true,
+      "detail": "{\"space\":{\"n\":7,\"own\":7,\"sel\":\"true\"},\"planet\":{\"n\":5,\"own\":5,\"sel\":\"true\"},\"life\":{\"n\":4,\"own\":4,\"sel\":\"true\"}}"
+    },
+    {
+      "name": "b1 (863x360): a locked technology names its missing prerequisite, the whole way, its two prices, what it opens and how long it would take; its card stays in view",
+      "ok": true,
+      "detail": "{\"state\":\"🔒 Kilitli · Gezegen › Sanayi\",\"opens\":[\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"recipe\",\"part\"],\"pre\":\"Önkoşul: ✗ Fırın ve takım tezgâhı\",\"way\":\"Bütün yol: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlar\",\"cost\":\"Maliyet: 130 Teknik (stok 24)\",\"eta\":\"Başlarsa biter: ≈ 14 gün 5 sa · önkoşullarla 25 Biyolojik + 365 Teknik\",\"cap\":\"Laboratuvar: 0/0 bilim insanı · 0 kW · 6 iş/sa, bir ekip en çok 12\",\"chain\":\"Önkoşulları sırala (4)\",\"seen\":true}"
+    },
+    {
+      "name": "b1 (863x360): nothing is ordered before the tap; \"Önkoşulları sırala\" orders the way with the technology last",
+      "ok": true,
+      "detail": "[[\"B_GEOLOGY\"],[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]]"
+    },
+    {
+      "name": "b1 (863x360): several branches move side by side, each with its own progress in the strip",
+      "ok": true,
+      "detail": "{\"par\":[{\"tech\":\"B_GEOLOGY\",\"n\":12},{\"tech\":\"A_HUSBANDRY\",\"n\":12},{\"tech\":\"C_OBSERVATION\",\"n\":12}],\"strip\":[\"Temel jeoloji%30\",\"Kapalı yetiştirme%15\",\"Gözlem%40\"]}"
+    },
+    {
+      "name": "b1 (863x360): scroll and zoom stay where they are through ticks at 10x",
+      "ok": true,
+      "detail": "{\"v0\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1892,\"zoom\":1100},\"v1\":{\"l\":90,\"t\":776,\"w\":1001,\"max\":1892,\"zoom\":1100}}"
+    },
+    {
+      "name": "b1 (863x360): two fingers zoom the graph",
+      "ok": true,
+      "detail": "{\"l\":0,\"t\":310,\"w\":467,\"max\":778,\"zoom\":513}"
+    },
+    {
+      "name": "b1 (863x360): one tap fits the graph to the width: no sideways scroll is needed",
+      "ok": true,
+      "detail": "{\"over\":0,\"zoom\":926}"
+    },
+    {
+      "name": "b1 (863x360): a search dims the rest of the graph, finds what is opened too, and the list and the state filter show the same",
+      "ok": true,
+      "detail": "{\"found\":[\"C_OPTICS\",\"C_SONAR\",\"C_ASTEROID\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"rows\":[\"C_OPTICS\",\"C_SONAR\",\"C_ASTEROID\",\"B_GEOLOGY\",\"B_DEEP_SURVEY\",\"C_VEHICLES\",\"A_BIOMASS\"],\"open\":[\"available\",\"available\",\"available\",\"available\",\"available\"]}"
+    },
+    {
+      "name": "b1 (863x360): the plan locks a team, gives a tree precedence, pauses, and goes back to the automatic share",
+      "ok": true,
+      "detail": "{\"pl\":{\"prio\":\"life\",\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":18,\"space\":0},\"paused\":true,\"lock\":true},\"q\":[\"B_EXTRACTION\",\"B_REFINING\",\"B_ALLOYS\"]},\"pl2\":{\"prio\":null,\"p\":{\"tech\":\"B_GEOLOGY\",\"paid\":{\"bio\":0,\"tech\":19,\"space\":0},\"paused\":false}}}"
+    },
+    {
+      "name": "b1 (863x360): the centre says honestly that there is no laboratory yet and what people do without",
+      "ok": true,
+      "detail": "Araştırma merkeziLaboratuvar yok · 0/0 bilim insanı · 0 kWİnşa › Bilim: biyoloji laboratuvarı Biyolojik, teknik laboratuvar Teknik, gözlemevi (Gözlem araştırması) Uzaysal bilim üretir. Laboratuvar başka role çevrilebilir.Saatte 6 puanlık iş yapılabilir; bir ekip en çok 12. 3 ekip yan yana çalışır (h"
+    },
+    {
+      "name": "b1 (863x360): at HUD 70, 100 and 120 % every button is on the screen, uncovered and can be tapped, and the graph keeps its room",
+      "ok": true,
+      "detail": "[{\"k\":70,\"off\":0,\"cover\":0,\"small\":0,\"graph\":231,\"wide\":0},{\"k\":120,\"off\":0,\"cover\":0,\"small\":0,\"graph\":173,\"wide\":0},{\"k\":100,\"off\":0,\"cover\":0,\"small\":0,\"graph\":196,\"wide\":0}]"
+    },
+    {
+      "name": "b1 (863x360): the fixed cross closes the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 (screen-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 link (640x360): the lock of the light alloy leads to its technology; \"Geri\" returns to the light alloy",
+      "ok": true,
+      "detail": "{\"to\":\"B_ALLOYS\",\"back\":\"‹ Hafif alaşım\",\"closed\":true}"
+    },
+    {
+      "name": "b1 link (640x360): the system's back returns there as well",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 link (640x360): a locked building leads to the technology that opens it, and back to the building list",
+      "ok": true,
+      "detail": "{\"t2\":\"C_OBSERVATION\",\"opens\":\"Açar: Gözlemevi bina\",\"tab\":\"true\"}"
+    },
+    {
+      "name": "b1 (link): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 gear (land): knowing alone fits nothing; a tap orders the equipment, which is worked at and then stands on its module",
+      "ok": true,
+      "detail": "{\"rate0\":\"[\\\"landRig\\\",\\\"ecoStation\\\",\\\"landRig\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\"]\",\"ord\":[[\"greenhouse\",10000,0]],\"have\":{\"fits\":[[\"workshop\",\"landRig\"],[\"admin\",\"ecoStation\"],[\"admin\",\"landRig\"],[\"farm\",\"ecoStation\"],[\"farm\",\"greenhouse\"],[\"farm\",\"ecoStation\"],[\"farm\",\"ecoStation\"],[\"farm\",\"ecoStation\"]],\"left\":0}}"
+    },
+    {
+      "name": "b1 gear (land): a laboratory turns to another science for its price and time, after a second tap",
+      "ok": true,
+      "detail": "{\"info\":\"Teknik laboratuvar → Biyoloji laboratuvarı: 36 silikat (taş), 9 yapısal alaşım · ~16 sa. Süre boyunca eski işini yapar.\",\"now\":[\"biolab\"]}"
+    },
+    {
+      "name": "b1 gear (land): the centre lists the laboratories with crew and power",
+      "ok": true,
+      "detail": "[\"1 × Biyoloji laboratuvarıBiyolojik · kadro %100 · enerji %100\"]"
+    },
+    {
+      "name": "b1 (gear-land): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b1 gear (sea-bio): knowing alone fits nothing; a tap orders the equipment, which is worked at and then stands on its module",
+      "ok": true,
+      "detail": "{\"rate0\":\"[\\\"seaRig\\\",\\\"ecoStation\\\",\\\"seaRig\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\",\\\"ecoStation\\\"]\",\"ord\":[[\"greenhouse\",10000,0],[\"greenhouse\",1000,0],[\"greenhouse\",1000,0]],\"have\":{\"fits\":[[\"workshop\",\"seaRig\"],[\"admin\",\"ecoStation\"],[\"admin\",\"seaRig\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"greenhouse\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"greenhouse\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"greenhouse\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"ecoStation\"],[\"ranch\",\"ecoStation\"]],\"left\":0}}"
+    },
+    {
+      "name": "b1 gear (sea-bio): a laboratory turns to another science for its price and time, after a second tap",
+      "ok": true,
+      "detail": "{\"info\":\"Teknik laboratuvar → Biyoloji laboratuvarı: 36 silikat (taş), 9 yapısal alaşım · ~16 sa. Süre boyunca eski işini yapar.\",\"now\":[\"biolab\"]}"
+    },
+    {
+      "name": "b1 gear (sea-bio): the centre lists the laboratories with crew and power",
+      "ok": true,
+      "detail": "[\"1 × Biyoloji laboratuvarıBiyolojik · kadro %100 · enerji %100\"]"
+    },
+    {
+      "name": "b1 (gear-sea): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): at the start the chart holds the star, the home and at most dark moons; nothing else is named, drawn or counted",
+      "ok": true,
+      "detail": "[[{\"id\":1,\"level\":4,\"name\":\"Star Alpha\"},{\"id\":6,\"level\":4,\"name\":\"Home\"}],13]"
+    },
+    {
+      "name": "b2 (640x360): without the technology the screen says which one and leads there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): to the technology in the tree and back to the sky",
+      "ok": true,
+      "detail": "C_OBSERVATION"
+    },
+    {
+      "name": "b2 (640x360): own stock and people alone build an observatory, fit the telescope and find a body",
+      "ok": true,
+      "detail": "{\"now\":453,\"built\":117,\"fitted\":453,\"found\":453}"
+    },
+    {
+      "name": "b2 (640x360): the chart and the list show exactly what was found",
+      "ok": true,
+      "detail": "[[8,220],[1,6,8,220],[]]"
+    },
+    {
+      "name": "b2 (640x360): a tap on a body in the chart opens its card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): the card tells the steps, the last look and how sure the place is, and that deposits and life need a sample",
+      "ok": true,
+      "detail": "Planet 5  gezegen · tespit edildi  Önce bunu gözle ✓ Tespit Yörünge %14 Uzaktan tanıma  Şu an ufkun altında; gezegen dönünce sürer.  Bu adım bir kez verir: +20 uzaysal bilim.  ◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Son gözlem 14 sa önce Konum"
+    },
+    {
+      "name": "b2 (640x360): \"Önce bunu gözle\" is one ordinary order; the button turns into the way back",
+      "ok": true,
+      "detail": "{\"target\":8}"
+    },
+    {
+      "name": "b2 (640x360): the order is taken back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): tracked over days the orbit is measured and drawn",
+      "ok": true,
+      "detail": "{\"now\":817,\"built\":117,\"fitted\":453,\"found\":453,\"orbit\":817}"
+    },
+    {
+      "name": "b2 (640x360): search and tracking switched off: nothing is measured any more",
+      "ok": true,
+      "detail": "[{\"scan\":false,\"track\":false},{\"2\":[0,2370],\"4\":[2,0],\"5\":[0,196],\"8\":[2,19809],\"220\":[3,0]}]"
+    },
+    {
+      "name": "b2 (640x360): switched on again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): two fingers zoom the chart about 2.6 times, one moves it, at 10x with the clock running",
+      "ok": true,
+      "detail": "[1,{\"sel\":null,\"x\":-0.5799956757937652,\"y\":0,\"k\":2.5999999999999996,\"at\":\"translate(-0.5799956757937652 0) scale(2.5999999999999996)\"},{\"sel\":null,\"x\":219.8924452690881,\"y\":94.48818897637796,\"k\":2.5999999999999996,\"at\":\"translate(219.8924452690881 94.48818897637796) scale(2.5999999999999996)\"}]"
+    },
+    {
+      "name": "b2 (640x360): hours of the simulation never move the view",
+      "ok": true,
+      "detail": "52321 -> 52472"
+    },
+    {
+      "name": "b2 (640x360): one tap shows the whole known system again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): 1x runs under the open screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): HUD 70 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":445.40625}"
+    },
+    {
+      "name": "b2 (640x360): HUD 100 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":362}"
+    },
+    {
+      "name": "b2 (640x360): HUD 120 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":323.046875}"
+    },
+    {
+      "name": "b2 (flow-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): at the start the chart holds the star, the home and at most dark moons; nothing else is named, drawn or counted",
+      "ok": true,
+      "detail": "[[{\"id\":1,\"level\":4,\"name\":\"Star Alpha\"},{\"id\":8,\"level\":4,\"name\":\"Home\"},{\"id\":9,\"level\":1,\"name\":\"?\"}],18]"
+    },
+    {
+      "name": "b2 (863x360 sea): without the technology the screen says which one and leads there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): to the technology in the tree and back to the sky",
+      "ok": true,
+      "detail": "C_OBSERVATION"
+    },
+    {
+      "name": "b2 (863x360 sea): own stock and people alone build an observatory, fit the telescope and find a body",
+      "ok": true,
+      "detail": "{\"now\":493,\"built\":157,\"fitted\":493,\"found\":493}"
+    },
+    {
+      "name": "b2 (863x360 sea): the chart and the list show exactly what was found",
+      "ok": true,
+      "detail": "[[9,10,12,13],[1,8,10,12,9,13],[]]"
+    },
+    {
+      "name": "b2 (863x360 sea): a tap on a body in the chart opens its card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): the card tells the steps, the last look and how sure the place is, and that deposits and life need a sample",
+      "ok": true,
+      "detail": "Home I  uydu · tespit edildi  Önce bunu gözle ✓ Tespit Yörünge %86 Uzaktan tanıma  Şu an ufkun altında; gezegen dönünce sürer.  Bu adım bir kez verir: +12 uzaysal bilim.  ◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Son gözlem 23 sa önce Konum beli"
+    },
+    {
+      "name": "b2 (863x360 sea): \"Önce bunu gözle\" is one ordinary order; the button turns into the way back",
+      "ok": true,
+      "detail": "{\"target\":9}"
+    },
+    {
+      "name": "b2 (863x360 sea): the order is taken back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): tracked over days the orbit is measured and drawn",
+      "ok": true,
+      "detail": "{\"now\":512,\"built\":157,\"fitted\":493,\"found\":493,\"orbit\":512}"
+    },
+    {
+      "name": "b2 (863x360 sea): search and tracking switched off: nothing is measured any more",
+      "ok": true,
+      "detail": "[{\"scan\":false,\"track\":false},{\"2\":[0,2903],\"5\":[0,10080],\"9\":[3,0],\"10\":[2,0],\"11\":[0,7100],\"12\":[2,9845],\"13\":[2,0]}]"
+    },
+    {
+      "name": "b2 (863x360 sea): switched on again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): two fingers zoom the chart about 2.6 times, one moves it, at 10x with the clock running",
+      "ok": true,
+      "detail": "[1,{\"sel\":null,\"x\":-0.5799956757937652,\"y\":0,\"k\":2.5999999999999996,\"at\":\"translate(-0.5799956757937652 0) scale(2.5999999999999996)\"},{\"sel\":null,\"x\":219.8924452690881,\"y\":94.48818897637796,\"k\":2.5999999999999996,\"at\":\"translate(219.8924452690881 94.48818897637796) scale(2.5999999999999996)\"}]"
+    },
+    {
+      "name": "b2 (863x360 sea): hours of the simulation never move the view",
+      "ok": true,
+      "detail": "34035 -> 34187"
+    },
+    {
+      "name": "b2 (863x360 sea): one tap shows the whole known system again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): 1x runs under the open screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): HUD 70 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":668.40625}"
+    },
+    {
+      "name": "b2 (863x360 sea): HUD 100 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":585}"
+    },
+    {
+      "name": "b2 (863x360 sea): HUD 120 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":529.40625}"
+    },
+    {
+      "name": "b2 (863x360 sea): \"Haritada göster\" closes the screen and flies to the body",
+      "ok": true,
+      "detail": "[\"body\",9,false]"
+    },
+    {
+      "name": "b2 (flow-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): technology known, no observatory: it says so and offers to build",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): \"İnşa et\" opens the building screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): an asteroid out of reach names the equipment that is missing",
+      "ok": true,
+      "detail": "halt · Gözlemevi çalışmıyor: kadro yok."
+    },
+    {
+      "name": "b2 (640x360): an observatory line tells the sky over it and its equipment",
+      "ok": true,
+      "detail": "Karo 0 · 1 gözlemevi · fırtına: gök kapalı · donanımsız: yalnız yakın gezegen ve büyük uydular"
+    },
+    {
+      "name": "b2 (640x360): without power the line says so and leads to the power screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): the body's card gives the same reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): one tap to the power screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): a technology with an experiment names the equipment it waits for and can only be queued",
+      "ok": true,
+      "detail": "[\"Deney düzeneği: ✗ optik teleskop takılı bir gözlemevi gerekir\",0,1]"
+    },
+    {
+      "name": "b2 (holds): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360): a body that is only being searched for appears nowhere in the page",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "b2 (863x360): on the map a body without a measured orbit stands where it was last seen, not where it is",
+      "ok": true,
+      "detail": "{\"seen\":0,\"now\":null,\"x\":-88.2096744521805,\"y\":-46.936694952247514,\"moved\":129.71268317815802}"
+    },
+    {
+      "name": "b2 (leak): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 863x360: \"Faaliyet\" off: no reach of a mine is drawn",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 863x360: \"Faaliyet\" on: the selected mine shows its tiles, candidates and at most one target",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":6,\"active\":1}"
+    },
+    {
+      "name": "yersecb 863x360: hiding \"Faaliyet\" does not stop the mine",
+      "ok": true,
+      "detail": "362 t"
+    },
+    {
+      "name": "yersecb 863x360: a plan without a mine shows no reach",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 863x360: the ghost of a mine shows three tiles, with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":3,\"active\":0}"
+    },
+    {
+      "name": "yersecb 863x360: the card says the same: reach, candidates, and that the target is chosen when it stands",
+      "ok": true,
+      "detail": "{\"tiles\":\"Erişim: s2 ✓ · s3 ✕ yüzeyi analiz edilmedi · s1 ✓\",\"active\":\"Etkin hedef: yok; kurulunca en çok gereken seçilir, karodan değiştirilebilir.\",\"items\":[\"Al Alüminyum · s2 · ~14.000 t tahmini · ~21 t/sa\",\"C Karbon · s2 · ~2.800 t tahmini · ~19 t/sa\",\"SiOₓ Silikat (taş) · s1 · ~15.000 t tahmini · ~13 t/sa\",\"Fe Demir · s1 · ~4.900 t tahmini · ~13 t/sa\"]}"
+    },
+    {
+      "name": "yersecb 863x360: a tile nobody analysed names no element",
+      "ok": true,
+      "detail": "[\"Al Alüminyum · s2 · ~14.000 t tahmini · ~21 t/sa\",\"C Karbon · s2 · ~2.800 t tahmini · ~19 t/sa\",\"SiOₓ Silikat (taş) · s1 · ~15.000 t tahmini · ~13 t/sa\",\"Fe Demir · s1 · ~4.900 t tahmini · ~13 t/sa\"]"
+    },
+    {
+      "name": "yersecb 863x360: looking spends and orders nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 863x360: moving the plan moves the reach",
+      "ok": true,
+      "detail": "{\"from\":\"Erişim: s2 ✓ · s3 ✕ yüzeyi analiz edilmedi · s1 ✓\",\"to\":\"Erişim: s5 ✕ yüzeyi analiz edilmedi · s6 ✕ yüzeyi analiz edilmedi · s4 ✕ yüzeyi analiz edilmedi\",\"next\":5}"
+    },
+    {
+      "name": "yersecb 863x360: cancelling clears it",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 863x360: ordering clears the ghost",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 863x360: the colony builds it",
+      "ok": true,
+      "detail": "{\"id\":346,\"slot\":1}"
+    },
+    {
+      "name": "yersecb 863x360: standing: the card keeps the target apart from the candidates and says what it does",
+      "ok": true,
+      "detail": "{\"active\":\"Etkin hedef: Karbon · son saat 19 t\",\"tiles\":\"Erişim: s2 ✓ · s3 ✕ yüzeyi analiz edilmedi · s1 ✓\",\"stats\":{\"tiles\":5,\"marks\":2,\"active\":2}}"
+    },
+    {
+      "name": "yersecb 863x360: from afar the marks thin out",
+      "ok": true,
+      "detail": "{\"near\":{\"tiles\":5,\"marks\":2,\"active\":2},\"far\":{\"tiles\":5,\"marks\":2,\"active\":2}}"
+    },
+    {
+      "name": "yersecb 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 640x360: \"Faaliyet\" off: no reach of a mine is drawn",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 640x360: \"Faaliyet\" on: the selected mine shows its tiles, candidates and at most one target",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":5,\"active\":1}"
+    },
+    {
+      "name": "yersecb 640x360: hiding \"Faaliyet\" does not stop the mine",
+      "ok": true,
+      "detail": "378 t"
+    },
+    {
+      "name": "yersecb 640x360: a plan without a mine shows no reach",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 640x360: the ghost of a mine shows three tiles, with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":0,\"active\":0}"
+    },
+    {
+      "name": "yersecb 640x360: the card says the same: reach, candidates, and that the target is chosen when it stands",
+      "ok": true,
+      "detail": "{\"tiles\":\"Erişim: s14 ✕ yüzeyi analiz edilmedi · s15 ✕ yüzeyi analiz edilmedi · s13 ✕ yüzeyi analiz edilmedi\",\"active\":\"Etkin hedef: yok; kurulunca en çok gereken seçilir, karodan değiştirilebilir.\",\"items\":[]}"
+    },
+    {
+      "name": "yersecb 640x360: a tile nobody analysed names no element",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yersecb 640x360: looking spends and orders nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 640x360: moving the plan moves the reach",
+      "ok": true,
+      "detail": "{\"from\":\"Erişim: s14 ✕ yüzeyi analiz edilmedi · s15 ✕ yüzeyi analiz edilmedi · s13 ✕ yüzeyi analiz edilmedi\",\"to\":\"Erişim: s15 ✕ yüzeyi analiz edilmedi · s16 ✕ yüzeyi analiz edilmedi · s14 ✕ yüzeyi analiz edilmedi\",\"next\":15}"
+    },
+    {
+      "name": "yersecb 640x360: cancelling clears it",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 640x360: ordering clears the ghost",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 640x360: the colony builds it",
+      "ok": true,
+      "detail": "{\"id\":344,\"slot\":1}"
+    },
+    {
+      "name": "yersecb 640x360: standing: the card keeps the target apart from the candidates and says what it does",
+      "ok": true,
+      "detail": "{\"active\":\"Etkin hedef: yok (boşta: damar analiz edilmedi (keşif birimiyle numune alın))\",\"tiles\":\"Erişim: s17 ✕ yüzeyi analiz edilmedi · s18 ✕ yüzeyi analiz edilmedi · s16 ✕ yüzeyi analiz edilmedi\",\"stats\":{\"tiles\":4,\"marks\":1,\"active\":1}}"
+    },
+    {
+      "name": "yersecb 640x360: from afar the marks thin out",
+      "ok": true,
+      "detail": "{\"near\":{\"tiles\":4,\"marks\":1,\"active\":1},\"far\":{\"tiles\":4,\"marks\":1,\"active\":1}}"
+    },
+    {
+      "name": "yersecb 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: observation is researched by the own laboratories",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: the ghost of an observatory shows its sky with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"fans\":1,\"targets\":0,\"now\":0}"
+    },
+    {
+      "name": "yersecc 863x360: the card calls it a possible view, with its sky, its reach and only known bodies",
+      "ok": true,
+      "detail": "{\"head\":\"Olası görüş (kurulursa)\",\"now\":\"Göğün ufuktan 10° yukarısı · şimdi gece, hava kapalı · gezegen döndükçe yön değişir\",\"reach\":\"Menzil (Ay boyu cisim): izler ~220 milyon km · yüzünü haritalar ~870 bin km\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): ufkun altında\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"],\"eyes\":[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]}"
+    },
+    {
+      "name": "yersecc 863x360: the plain scope is chosen; instruments that need research are locked",
+      "ok": true,
+      "detail": "[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]"
+    },
+    {
+      "name": "yersecc 863x360: hours later the plan still stands, the planet has turned, and nothing was learnt by looking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: ordering clears the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: the colony builds the observatory",
+      "ok": true,
+      "detail": "{\"id\":356,\"slot\":1}"
+    },
+    {
+      "name": "yersecc 863x360: \"Faaliyet\" on: the selected observatory shows its fan",
+      "ok": true,
+      "detail": "[{\"fans\":1,\"targets\":0,\"now\":0},[{\"kind\":\"building\",\"bodyId\":6,\"sector\":2,\"building\":\"observatory\",\"owner\":20,\"complex\":356},2]]"
+    },
+    {
+      "name": "yersecc 863x360: its card says what it can look at now and why not",
+      "ok": true,
+      "detail": "{\"head\":\"Görüş alanı\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): ufkun altında\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"]}"
+    },
+    {
+      "name": "yersecc 863x360: every body it can look at now is a dot in the fan",
+      "ok": true,
+      "detail": "[0,2]"
+    },
+    {
+      "name": "yersecc 863x360: \"Faaliyet\" off: no fan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: the way of the moon is measured first, and until then none of its ground is known",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yersecc 863x360: its ground opens in parts, with \"Faaliyet\" off as well",
+      "ok": true,
+      "detail": "{\"steps\":[0,0,0,0,0,0,8,8,8,8,9,9,9,9,9,9,9,12,13,13,13,13,13,13,13,13,13],\"total\":32}"
+    },
+    {
+      "name": "yersecc 863x360: when it is up at night, the tiles seen now are marked on it",
+      "ok": true,
+      "detail": "{\"fans\":0,\"targets\":0,\"now\":12}"
+    },
+    {
+      "name": "yersecc 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: observation is researched by the own laboratories",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: the ghost of an observatory shows its sky with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"fans\":1,\"targets\":2,\"now\":0}"
+    },
+    {
+      "name": "yersecc 640x360: the card calls it a possible view, with its sky, its reach and only known bodies",
+      "ok": true,
+      "detail": "{\"head\":\"Olası görüş (kurulursa)\",\"now\":\"Göğün ufuktan 10° yukarısı · şimdi gece, hava kapalı · gezegen döndükçe yön değişir\",\"reach\":\"Menzil (Ay boyu cisim): izler ~220 milyon km · yüzünü haritalar ~870 bin km\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): hava kapalı\",\"– karanlık silüet (yönü yaklaşık): hava kapalı\"],\"eyes\":[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]}"
+    },
+    {
+      "name": "yersecc 640x360: the plain scope is chosen; instruments that need research are locked",
+      "ok": true,
+      "detail": "[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]"
+    },
+    {
+      "name": "yersecc 640x360: hours later the plan still stands, the planet has turned, and nothing was learnt by looking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: ordering clears the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: the colony builds the observatory",
+      "ok": true,
+      "detail": "{\"id\":355,\"slot\":1}"
+    },
+    {
+      "name": "yersecc 640x360: \"Faaliyet\" on: the selected observatory shows its fan",
+      "ok": true,
+      "detail": "[{\"fans\":1,\"targets\":1,\"now\":0},[{\"kind\":\"building\",\"bodyId\":6,\"sector\":14,\"building\":\"observatory\",\"owner\":20,\"complex\":355},14]]"
+    },
+    {
+      "name": "yersecc 640x360: its card says what it can look at now and why not",
+      "ok": true,
+      "detail": "{\"head\":\"Görüş alanı\",\"targets\":[\"✓ karanlık silüet (yönü yaklaşık): şu an gözlenebilir\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"]}"
+    },
+    {
+      "name": "yersecc 640x360: every body it can look at now is a dot in the fan",
+      "ok": true,
+      "detail": "[1,2]"
+    },
+    {
+      "name": "yersecc 640x360: \"Faaliyet\" off: no fan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: the way of the moon is measured first, and until then none of its ground is known",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yersecc 640x360: its ground opens in parts, with \"Faaliyet\" off as well",
+      "ok": true,
+      "detail": "{\"steps\":[0,0,0,0,0,0,0,0,0,0,0,3,11,11,11,11,12,12,12,12,12,12,12,13,14,14,14,14,14,14,14,14,14],\"total\":32}"
+    },
+    {
+      "name": "yersecc 640x360: when it is up at night, the tiles seen now are marked on it",
+      "ok": true,
+      "detail": "{\"fans\":0,\"targets\":0,\"now\":9}"
+    },
+    {
+      "name": "yersecc 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: a building nobody has seen has no mark at all",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecd 863x360: the scout gets there and sees it",
+      "ok": true,
+      "detail": "{\"6\":[{\"sector\":34,\"slot\":0,\"width\":1,\"family\":\"energy\",\"owner\":21,\"tick\":5460}]}"
+    },
+    {
+      "name": "yersecd 863x360: in sight the building itself stands there, without \"?\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: out of sight a \"?\" stays at the place, whatever became of it",
+      "ok": true,
+      "detail": "{\"marks\":1,\"things\":1}"
+    },
+    {
+      "name": "yersecd 863x360: \"Faaliyet\" neither shows nor hides it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: a tap tells kind, owner then and hour, and that the present state is unknown",
+      "ok": true,
+      "detail": "Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s34 Son gözlem: Gün 5 · 02:00 (8 sa önce) Görüş dışında: mevcut durum bilinmiyor. Ayrıntı"
+    },
+    {
+      "name": "yersecd 863x360: nothing hidden in the card: no damage, stock, people or id of the thing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: it is no target: closing and reading on are all the card offers",
+      "ok": true,
+      "detail": "[\"Ayrıntı\"]"
+    },
+    {
+      "name": "yersecd 863x360: the details say no more than the card",
+      "ok": true,
+      "detail": "✕ Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s34 Son gözlem: Gün 5 · 02:00 (8 sa önce) Görüş dışında: mevcut durum bilinmiyor."
+    },
+    {
+      "name": "yersecd 863x360: with the planet a dot there is no mark",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: back in sight of the empty place, the \"?\" is taken off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: a building nobody has seen has no mark at all",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecd 640x360: the scout gets there and sees it",
+      "ok": true,
+      "detail": "{\"6\":[{\"sector\":6,\"slot\":0,\"width\":1,\"family\":\"energy\",\"owner\":21,\"tick\":420}]}"
+    },
+    {
+      "name": "yersecd 640x360: in sight the building itself stands there, without \"?\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: out of sight a \"?\" stays at the place, whatever became of it",
+      "ok": true,
+      "detail": "{\"marks\":1,\"things\":1}"
+    },
+    {
+      "name": "yersecd 640x360: \"Faaliyet\" neither shows nor hides it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: a tap tells kind, owner then and hour, and that the present state is unknown",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: nothing hidden in the card: no damage, stock, people or id of the thing",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: it is no target: closing and reading on are all the card offers",
+      "ok": false,
+      "detail": "[]"
+    },
+    {
+      "name": "yersecd 640x360: the run finishes",
+      "ok": false,
+      "detail": "locator.tap: Error: strict mode violation: locator('#card button').filter({ hasText: 'Ayrıntı' }) resolved to 2 elements:\n    1) <button class=\"tp-fold\" aria-expanded=\"false\" data-role=\"fold-tile-more\" title=\"Karo ayrıntıları: aç\" aria-label=\"Karo ayrıntıları: aç\">▸ Karo ayrıntıları</button> aka getByLabel('Karo ayrıntıları: aç')\n    2) <button title=\"Ayrıntı\" aria-label=\"Ayrıntı\" data-role=\"card-details\">…</button> aka getByLabel('Ayrıntı', { exact: true })\n\nCall log:\n\u001b[2m  - waiting for locator('#card button').filter({ hasText: 'Ayrıntı' })\u001b[22m\n\n    at /workspace/scratch/quality1-ui/e2e/yersec.e2e.mjs:351:64\n    at async cases (/workspace/scratch/quality1-ui/e2e/yersec.e2e.mjs:87:7)\n    a"
+    },
+    {
+      "name": "yersecd 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 863x360: HUD %70: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[633,38,829,324],\"inside\":true,\"over\":0,\"small\":[22,22]}"
+    },
+    {
+      "name": "yersece 863x360: HUD %70: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 863x360: HUD %70: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-52.32939159293052,\"y\":140.30625725577536,\"z\":365.71896063200444},\"b\":{\"x\":-52.43343969546983,\"y\":140.23011414422103,\"z\":365.71896063200444},\"c\":{\"x\":-52.65503910413241,\"y\":140.03426519328517,\"z\":658.2941291376081}}"
+    },
+    {
+      "name": "yersece 863x360: HUD %70: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 863x360: HUD %100: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[549,54,829,308],\"inside\":true,\"over\":0,\"small\":[32,32]}"
+    },
+    {
+      "name": "yersece 863x360: HUD %100: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 863x360: HUD %100: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-52.1881559924508,\"y\":140.39477566440647,\"z\":305.5774907364391},\"b\":{\"x\":-52.311527325951836,\"y\":140.30169931346805,\"z\":305.5774907364391},\"c\":{\"x\":-52.577305972197244,\"y\":140.06794648517626,\"z\":550.0394833255905}}"
+    },
+    {
+      "name": "yersece 863x360: HUD %100: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 863x360: HUD %120: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[486,65,822,298],\"inside\":true,\"over\":0,\"small\":[38,38]}"
+    },
+    {
+      "name": "yersece 863x360: HUD %120: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 863x360: HUD %120: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-52.038694809324426,\"y\":140.48679802587134,\"z\":261.335599655754},\"b\":{\"x\":-52.18154500297627,\"y\":140.3755521249515,\"z\":261.335599655754},\"c\":{\"x\":-52.49299674998235,\"y\":140.10300094632512,\"z\":470.4040793803572}}"
+    },
+    {
+      "name": "yersece 863x360: HUD %120: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 863x360: every layer and distance draws with \"Faaliyet\" on",
+      "ok": true,
+      "detail": "[[\"surface\",0.7,3,0],[\"surface\",0.2,3,0],[\"surface\",0.05,3,0],[\"underground\",0.7,0,0],[\"underground\",0.2,0,0],[\"underground\",0.05,0,0],[\"orbit\",0.7,0,0],[\"orbit\",0.2,0,0],[\"orbit\",0.05,0,0]]"
+    },
+    {
+      "name": "yersece 863x360: a long press on a \"?\" reads its last look",
+      "ok": true,
+      "detail": "[{\"x\":456.0000000000039,\"y\":210.80000000000064,\"bodyId\":6,\"owner\":21,\"fresh\":false,\"list\":[{\"key\":\"s6:35:1\",\"bodyId\":6,\"sector\":35,\"site\":{\"sector\":35,\"slot\":1,\"width\":1,\"family\":\"science\",\"owner\":21,\"tick\":0}}]},\"✕ Araştırma yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s35 Son gözlem: Gün 1 · 00:00 (3 sa önce) Görüş dışında: mevcut durum bilinmiyor.\"]"
+    },
+    {
+      "name": "yersece 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 640x360: HUD %70: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[410,38,606,324],\"inside\":true,\"over\":0,\"small\":[22,22]}"
+    },
+    {
+      "name": "yersece 640x360: HUD %70: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 640x360: HUD %70: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-49.650542016340665,\"y\":151.1824709382268,\"z\":229.43139976355266},\"b\":{\"x\":-49.5983935731654,\"y\":150.98207540803577,\"z\":229.43139976355266},\"c\":{\"x\":-49.49201521486134,\"y\":150.74653462515388,\"z\":412.97651957439484}}"
+    },
+    {
+      "name": "yersece 640x360: HUD %70: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 640x360: HUD %100: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[326,54,606,308],\"inside\":true,\"over\":0,\"small\":[32,32]}"
+    },
+    {
+      "name": "yersece 640x360: HUD %100: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 640x360: HUD %100: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-49.63208938605705,\"y\":151.55221887434917,\"z\":169.2899298679872},\"b\":{\"x\":-49.55180644318031,\"y\":151.28142681448875,\"z\":169.2899298679872},\"c\":{\"x\":-49.41011238627322,\"y\":150.9611017499308,\"z\":304.721873762377}}"
+    },
+    {
+      "name": "yersece 640x360: HUD %100: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 640x360: HUD %120: the card of the plan stays on the screen and nothing runs out of it",
+      "ok": true,
+      "detail": "{\"card\":[318,65,599,298],\"inside\":true,\"over\":0,\"small\":[38,38]}"
+    },
+    {
+      "name": "yersece 640x360: HUD %120: a tap changes the instrument and the reach with it",
+      "ok": true,
+      "detail": "Menzil (Ay boyu cisim): izler ~890 milyon km · yüzünü haritalar ~110 milyon km"
+    },
+    {
+      "name": "yersece 640x360: HUD %120: a finger moves the view, two zoom it, the plan stays",
+      "ok": true,
+      "detail": "{\"a\":{\"x\":-49.59562947545436,\"y\":151.61215296836917,\"z\":158.29868949806092},\"b\":{\"x\":-49.50864533350597,\"y\":151.32296054004848,\"z\":158.29868949806092},\"c\":{\"x\":-49.35776521797728,\"y\":150.98010638509336,\"z\":284.9376410965097}}"
+    },
+    {
+      "name": "yersece 640x360: HUD %120: cancelled, no fan is left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersece 640x360: every layer and distance draws with \"Faaliyet\" on",
+      "ok": true,
+      "detail": "[[\"surface\",0.7,3,0],[\"surface\",0.2,3,0],[\"surface\",0.05,3,0],[\"underground\",0.7,0,0],[\"underground\",0.2,0,0],[\"underground\",0.05,0,0],[\"orbit\",0.7,0,0],[\"orbit\",0.2,0,0],[\"orbit\",0.05,0,0]]"
+    },
+    {
+      "name": "yersece 640x360: a long press on a \"?\" reads its last look",
+      "ok": true,
+      "detail": "[{\"x\":344.49999999999613,\"y\":145.34343650663118,\"bodyId\":6,\"owner\":21,\"fresh\":false,\"list\":[{\"key\":\"s6:0:1\",\"bodyId\":6,\"sector\":0,\"site\":{\"sector\":0,\"slot\":1,\"width\":1,\"family\":\"science\",\"owner\":21,\"tick\":0}}]},\"✕ Araştırma yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s0 Son gözlem: Gün 1 · 00:00 (3 sa önce) Görüş dışında: mevcut durum bilinmiyor.\"]"
+    },
+    {
+      "name": "yersece 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

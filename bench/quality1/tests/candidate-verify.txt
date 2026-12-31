@@ -1,0 +1,73 @@
+
+> genesis@0.0.1 verify
+> npm run lint && npm run typecheck && npm test && npm run build
+
+
+> genesis@0.0.1 lint
+> eslint .
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> genesis@0.0.1 typecheck
+> tsc -p tsconfig.json --noEmit
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> genesis@0.0.1 test
+> vitest run
+
+
+ RUN  v5.1.2 /workspace/genesis-quality-1
+
+
+ Test Files  127 passed (127)
+      Tests  1512 passed (1512)
+   Start at  06:51:18
+   Duration  756.97s (tests 94%, import 5%)
+
+    Isolate  127 workers spawned · ~199ms startup each (spawn + environment, per file)
+             at least ~25.12s faster with isolate: false — reuses workers across files instead of one per file
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> genesis@0.0.1 build
+> tsc -p tsconfig.json --noEmit && vite build && node scripts/stamp-sw.mjs
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 215 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     1.17 kB │ gzip:   0.59 kB
+dist/assets/index-DIkcB5UY.css     60.73 kB │ gzip:  13.78 kB
+dist/assets/index-D9elWtnq.js   1,598.96 kB │ gzip: 572.53 kB │ map: 6,168.50 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.43s
+sw.js cache stamped: genesis-shell-63847eef68c3
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

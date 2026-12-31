@@ -1,0 +1,1194 @@
+{
+  "when": "2026-12-31T06:36:41.821Z",
+  "commit": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "parts": [
+    "k1",
+    "k2",
+    "k21",
+    "k3",
+    "t11"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "k1 (land 863x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
+      "ok": true,
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":8,\"index\":8,\"frac\":0.5000000000000107},\"slots\":[{\"w\":85,\"text\":\"İnşa yuva 1 boş\",\"slot\":0,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[549,54,829,308]}"
+    },
+    {
+      "name": "k1 (land 863x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
+      "ok": true,
+      "detail": "{\"ghost\":1,\"titles\":[\"Yeni kompleks · yuva 3\",\"Yeni kompleks · yuva 3\",\"Yeni kompleks · yuva 3\"],\"at\":{\"bodyId\":8,\"index\":8}}"
+    },
+    {
+      "name": "k1 (land 863x360): one slot takes five modules and not a sixth; wider sizes are locked with the research they need; cost, time, workers and places are listed",
+      "ok": true,
+      "detail": "{\"counts\":[\"2\",\"3\",\"4\",\"5\"],\"widths\":[{\"w\":\"1\",\"off\":false},{\"w\":\"2\",\"off\":true},{\"w\":\"3\",\"off\":true}],\"lock\":\"Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni\",\"cost\":\"Maliyet: 380 silikat (taş)\",\"plan\":\"~139 sa süre 250 işçi ister 5/5 modül\",\"why\":\"\"}"
+    },
+    {
+      "name": "k1 (land 863x360): Onayla (in reach without scrolling) reserves the slot and orders hull + module with their material; the tile card and the map show the site",
+      "ok": true,
+      "detail": "{\"confirm\":true,\"mine\":{\"id\":299,\"family\":\"logistics\",\"slot\":2,\"width\":0,\"want\":[2,1],\"mods\":[]},\"orders\":[{\"id\":300,\"kind\":\"hull\",\"building\":null,\"complex\":299,\"held\":80},{\"id\":302,\"kind\":\"build\",\"building\":\"storage\",\"complex\":299,\"held\":60}],\"slots\":[\"İnşa yuva 1 boş\",\"İnşa yuva 2 boş\",\"Lojistik kuruluyor\"],\"scaffolds\":1,\"why\":\"\"}"
+    },
+    {
+      "name": "k1 (land 863x360): cancelling the hull from the card drops its waiting module, frees the slot and returns the material in full",
+      "ok": true,
+      "detail": "{\"macro\":0,\"orders\":0,\"before\":{\"silicate\":2000,\"iron\":800,\"copper\":100,\"steel\":150,\"wire\":60},\"after\":{\"silicate\":2000,\"iron\":800,\"copper\":100,\"steel\":150,\"wire\":60}}"
+    },
+    {
+      "name": "k1 (land 863x360): the start colony's own crews and stock finish the complex and its module (no state edit)",
+      "ok": true,
+      "detail": "{\"hours\":50,\"built\":{\"id\":304,\"family\":\"logistics\",\"slot\":2,\"width\":1,\"mods\":[\"storage\"]},\"orders\":[]}"
+    },
+    {
+      "name": "k1 (land 863x360): a tap on the drawn complex opens exactly that complex in the card (modules, staff, actions)",
+      "ok": true,
+      "detail": "{\"sb\":{\"kind\":\"building\",\"bodyId\":8,\"sector\":8,\"building\":\"storage\",\"owner\":20,\"complex\":304},\"head\":\"Lojistik kompleksi Faal\"}"
+    },
+    {
+      "name": "k1 (land 863x360): modules are added from the card (1 + 4 = 5) and finished by the crews; a full complex offers no sixth",
+      "ok": true,
+      "detail": "{\"four\":{\"id\":304,\"family\":\"logistics\",\"slot\":2,\"width\":1,\"mods\":[\"storage\",\"storage\",\"storage\",\"storage\",\"storage\"]},\"why\":\"modül yeri dolu (5/5): kompleksi büyütün veya yeni kompleks kurun\"}"
+    },
+    {
+      "name": "k1 (land 863x360): Büyüt previews and builds the second slot; the tile shows one merged card (2 slots, 10 places) and one building",
+      "ok": true,
+      "detail": "{\"others\":0,\"ghost\":1,\"big\":{\"id\":304,\"family\":\"logistics\",\"slot\":1,\"width\":2,\"mods\":5},\"slots\":[{\"w\":85,\"text\":\"İnşa yuva 1 boş\",\"slot\":0,\"full\":false,\"locked\":false},{\"w\":173,\"text\":\"Lojistik 5/10\",\"slot\":1,\"full\":true,\"locked\":false}]}"
+    },
+    {
+      "name": "k1 (land 863x360): one module is taken out (two taps, 5 → 4), then the whole complex (two taps); its slots are free again",
+      "ok": true,
+      "detail": "{\"after\":4,\"info\":\"Lojistik kompleksi (Gelişmiş): 4 modül yıkılır · iade 220 silikat (taş), 20 yapısal alaşım, 5 i̇letken tel\",\"macro\":[]}"
+    },
+    {
+      "name": "k1 (land 863x360): Mega (3 slots, 15 places) ghost covers the tile and is built as one complex, or the card says why this tile cannot take it",
+      "ok": true,
+      "detail": "{\"tile\":8,\"free\":3,\"can\":true,\"plan\":\"~204 sa süre 50 işçi ister 1/15 modül\",\"why\":\"\",\"mega\":{\"id\":828,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
+    },
+    {
+      "name": "k1 (land 863x360): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
+      "ok": true,
+      "detail": "{\"70\":{\"z\":\"0.7\",\"under\":4,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":450,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"under\":6,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":579,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"under\":7,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":629,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
+    },
+    {
+      "name": "k1 (land 863x360): the queue tab lists the colony's complexes; a row opens that complex in the tile card",
+      "ok": true,
+      "detail": "{\"id\":244,\"open\":{\"sel\":{\"kind\":\"building\",\"bodyId\":8,\"sector\":0,\"building\":null,\"owner\":20,\"complex\":244},\"det\":\"244\"}}"
+    },
+    {
+      "name": "k1 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k1 (land 640x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
+      "ok": true,
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":30,\"frac\":0.5},\"slots\":[{\"w\":85,\"text\":\"Yaşam 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,59,606,308]}"
+    },
+    {
+      "name": "k1 (land 640x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
+      "ok": true,
+      "detail": "{\"ghost\":1,\"titles\":[\"Yeni kompleks · yuva 3\",\"Yeni kompleks · yuva 3\",\"Yeni kompleks · yuva 3\"],\"at\":{\"bodyId\":6,\"index\":30}}"
+    },
+    {
+      "name": "k1 (land 640x360): one slot takes five modules and not a sixth; wider sizes are locked with the research they need; cost, time, workers and places are listed",
+      "ok": true,
+      "detail": "{\"counts\":[\"2\",\"3\",\"4\",\"5\"],\"widths\":[{\"w\":\"1\",\"off\":false},{\"w\":\"2\",\"off\":true},{\"w\":\"3\",\"off\":true}],\"lock\":\"Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni\",\"cost\":\"Maliyet: 380 silikat (taş)\",\"plan\":\"~143 sa süre 250 işçi ister 5/5 modül\",\"why\":\"\"}"
+    },
+    {
+      "name": "k1 (land 640x360): Onayla (in reach without scrolling) reserves the slot and orders hull + module with their material; the tile card and the map show the site",
+      "ok": true,
+      "detail": "{\"confirm\":true,\"mine\":{\"id\":257,\"family\":\"logistics\",\"slot\":2,\"width\":0,\"want\":[2,1],\"mods\":[]},\"orders\":[{\"id\":258,\"kind\":\"hull\",\"building\":null,\"complex\":257,\"held\":80},{\"id\":260,\"kind\":\"build\",\"building\":\"storage\",\"complex\":257,\"held\":60}],\"slots\":[\"Yaşam 1/5\",\"İnşa yuva 2 boş\",\"Lojistik kuruluyor\"],\"scaffolds\":1,\"why\":\"\"}"
+    },
+    {
+      "name": "k1 (land 640x360): cancelling the hull from the card drops its waiting module, frees the slot and returns the material in full",
+      "ok": true,
+      "detail": "{\"macro\":1,\"orders\":0,\"before\":{\"silicate\":2000,\"iron\":800,\"copper\":100,\"steel\":150,\"wire\":60},\"after\":{\"silicate\":2000,\"iron\":800,\"copper\":100,\"steel\":150,\"wire\":60}}"
+    },
+    {
+      "name": "k1 (land 640x360): the start colony's own crews and stock finish the complex and its module (no state edit)",
+      "ok": true,
+      "detail": "{\"hours\":46,\"built\":{\"id\":262,\"family\":\"logistics\",\"slot\":2,\"width\":1,\"mods\":[\"storage\"]},\"orders\":[]}"
+    },
+    {
+      "name": "k1 (land 640x360): a tap on the drawn complex opens exactly that complex in the card (modules, staff, actions)",
+      "ok": true,
+      "detail": "{\"sb\":{\"kind\":\"building\",\"bodyId\":6,\"sector\":30,\"building\":\"storage\",\"owner\":17,\"complex\":262},\"head\":\"Lojistik kompleksi Faal\"}"
+    },
+    {
+      "name": "k1 (land 640x360): modules are added from the card (1 + 4 = 5) and finished by the crews; a full complex offers no sixth",
+      "ok": true,
+      "detail": "{\"four\":{\"id\":262,\"family\":\"logistics\",\"slot\":2,\"width\":1,\"mods\":[\"storage\",\"storage\",\"storage\",\"storage\",\"storage\"]},\"why\":\"modül yeri dolu (5/5): kompleksi büyütün veya yeni kompleks kurun\"}"
+    },
+    {
+      "name": "k1 (land 640x360): Büyüt previews and builds the second slot; the tile shows one merged card (2 slots, 10 places) and one building",
+      "ok": true,
+      "detail": "{\"others\":1,\"ghost\":1,\"big\":{\"id\":262,\"family\":\"logistics\",\"slot\":1,\"width\":2,\"mods\":5},\"slots\":[{\"w\":85,\"text\":\"Yaşam 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":173,\"text\":\"Lojistik 5/10\",\"slot\":1,\"full\":true,\"locked\":false}]}"
+    },
+    {
+      "name": "k1 (land 640x360): one module is taken out (two taps, 5 → 4), then the whole complex (two taps); its slots are free again",
+      "ok": true,
+      "detail": "{\"after\":4,\"info\":\"Lojistik kompleksi (Gelişmiş): 4 modül yıkılır · iade 220 silikat (taş), 20 yapısal alaşım, 5 i̇letken tel\",\"macro\":[{\"id\":233,\"family\":\"life\",\"slot\":0,\"width\":1,\"mods\":[\"housing\"]}]}"
+    },
+    {
+      "name": "k1 (land 640x360): Mega (3 slots, 15 places) ghost covers the tile and is built as one complex, or the card says why this tile cannot take it",
+      "ok": true,
+      "detail": "{\"tile\":31,\"free\":3,\"can\":true,\"plan\":\"~209 sa süre 50 işçi ister 1/15 modül\",\"why\":\"\",\"mega\":{\"id\":706,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
+    },
+    {
+      "name": "k1 (land 640x360): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
+      "ok": true,
+      "detail": "{\"70\":{\"z\":\"0.7\",\"under\":4,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":450,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"under\":6,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":579,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"under\":7,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":684,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
+    },
+    {
+      "name": "k1 (land 640x360): the queue tab lists the colony's complexes; a row opens that complex in the tile card",
+      "ok": true,
+      "detail": "{\"id\":195,\"open\":{\"sel\":{\"kind\":\"building\",\"bodyId\":6,\"sector\":24,\"building\":null,\"owner\":17,\"complex\":195},\"det\":\"195\"}}"
+    },
+    {
+      "name": "k1 (land 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k1 (subsea 863x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
+      "ok": true,
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":9,\"frac\":0.5000000000000071},\"slots\":[{\"w\":85,\"text\":\"Lojistik 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[549,59,829,308]}"
+    },
+    {
+      "name": "k1 (subsea 863x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
+      "ok": true,
+      "detail": "{\"ghost\":1,\"titles\":[\"Yeni kompleks · yuva 3\",\"Yeni kompleks · yuva 3\",\"Yeni kompleks · yuva 3\"],\"at\":{\"bodyId\":6,\"index\":9}}"
+    },
+    {
+      "name": "k1 (subsea 863x360): one slot takes five modules and not a sixth; wider sizes are locked with the research they need; cost, time, workers and places are listed",
+      "ok": true,
+      "detail": "{\"counts\":[\"2\",\"3\",\"4\",\"5\"],\"widths\":[{\"w\":\"1\",\"off\":false},{\"w\":\"2\",\"off\":true},{\"w\":\"3\",\"off\":true}],\"lock\":\"Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni\",\"cost\":\"Maliyet: 380 silikat (taş)\",\"plan\":\"~137 sa süre 250 işçi ister 5/5 modül\",\"why\":\"\"}"
+    },
+    {
+      "name": "k1 (subsea 863x360): Onayla (in reach without scrolling) reserves the slot and orders hull + module with their material; the tile card and the map show the site",
+      "ok": true,
+      "detail": "{\"confirm\":true,\"mine\":{\"id\":290,\"family\":\"logistics\",\"slot\":2,\"width\":0,\"want\":[2,1],\"mods\":[]},\"orders\":[{\"id\":291,\"kind\":\"hull\",\"building\":null,\"complex\":290,\"held\":80},{\"id\":293,\"kind\":\"build\",\"building\":\"storage\",\"complex\":290,\"held\":60}],\"slots\":[\"Lojistik 1/5\",\"İnşa yuva 2 boş\",\"Lojistik kuruluyor\"],\"scaffolds\":1,\"why\":\"\"}"
+    },
+    {
+      "name": "k1 (subsea 863x360): cancelling the hull from the card drops its waiting module, frees the slot and returns the material in full",
+      "ok": true,
+      "detail": "{\"macro\":1,\"orders\":0,\"before\":{\"silicate\":2000,\"iron\":800,\"copper\":100,\"steel\":150,\"wire\":60},\"after\":{\"silicate\":2000,\"iron\":800,\"copper\":100,\"steel\":150,\"wire\":60}}"
+    },
+    {
+      "name": "k1 (subsea 863x360): the start colony's own crews and stock finish the complex and its module (no state edit)",
+      "ok": true,
+      "detail": "{\"hours\":52,\"built\":{\"id\":295,\"family\":\"logistics\",\"slot\":2,\"width\":1,\"mods\":[\"storage\"]},\"orders\":[]}"
+    },
+    {
+      "name": "k1 (subsea 863x360): a tap on the drawn complex opens exactly that complex in the card (modules, staff, actions)",
+      "ok": true,
+      "detail": "{\"sb\":{\"kind\":\"building\",\"bodyId\":6,\"sector\":9,\"building\":\"storage\",\"owner\":19,\"complex\":295},\"head\":\"Lojistik kompleksi Faal\"}"
+    },
+    {
+      "name": "k1 (subsea 863x360): modules are added from the card (1 + 4 = 5) and finished by the crews; a full complex offers no sixth",
+      "ok": true,
+      "detail": "{\"four\":{\"id\":295,\"family\":\"logistics\",\"slot\":2,\"width\":1,\"mods\":[\"storage\",\"storage\",\"storage\",\"storage\",\"storage\"]},\"why\":\"modül yeri dolu (5/5): kompleksi büyütün veya yeni kompleks kurun\"}"
+    },
+    {
+      "name": "k1 (subsea 863x360): Büyüt previews and builds the second slot; the tile shows one merged card (2 slots, 10 places) and one building",
+      "ok": true,
+      "detail": "{\"others\":1,\"ghost\":1,\"big\":{\"id\":295,\"family\":\"logistics\",\"slot\":1,\"width\":2,\"mods\":5},\"slots\":[{\"w\":85,\"text\":\"Lojistik 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":173,\"text\":\"Lojistik 5/10\",\"slot\":1,\"full\":true,\"locked\":false}]}"
+    },
+    {
+      "name": "k1 (subsea 863x360): one module is taken out (two taps, 5 → 4), then the whole complex (two taps); its slots are free again",
+      "ok": true,
+      "detail": "{\"after\":4,\"info\":\"Lojistik kompleksi (Gelişmiş): 4 modül yıkılır · iade 220 silikat (taş), 20 yapısal alaşım, 5 i̇letken tel\",\"macro\":[{\"id\":282,\"family\":\"logistics\",\"slot\":0,\"width\":1,\"mods\":[\"storage\"]}]}"
+    },
+    {
+      "name": "k1 (subsea 863x360): Mega (3 slots, 15 places) ghost covers the tile and is built as one complex, or the card says why this tile cannot take it",
+      "ok": true,
+      "detail": "{\"tile\":8,\"free\":3,\"can\":true,\"plan\":\"~204 sa süre 50 işçi ister 1/15 modül\",\"why\":\"\",\"mega\":{\"id\":785,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
+    },
+    {
+      "name": "k1 (subsea 863x360): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
+      "ok": true,
+      "detail": "{\"70\":{\"z\":\"0.7\",\"under\":4,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":450,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"under\":6,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":579,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"under\":7,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":629,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
+    },
+    {
+      "name": "k1 (subsea 863x360): the queue tab lists the colony's complexes; a row opens that complex in the tile card",
+      "ok": true,
+      "detail": "{\"id\":240,\"open\":{\"sel\":{\"kind\":\"building\",\"bodyId\":6,\"sector\":0,\"building\":null,\"owner\":19,\"complex\":240},\"det\":\"240\"}}"
+    },
+    {
+      "name": "k1 (subsea 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k1 (subsea 640x360): a tap on the ground opens the tile card with its three macro slots (free ones offer İnşa, a standing complex shows its modules); the card stays on screen without side scroll",
+      "ok": true,
+      "detail": "{\"sel\":{\"kind\":\"sector\",\"bodyId\":6,\"index\":9,\"frac\":0.5000000000000142},\"slots\":[{\"w\":85,\"text\":\"Lojistik 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 2 boş\",\"slot\":1,\"full\":false,\"locked\":false},{\"w\":85,\"text\":\"İnşa yuva 3 boş\",\"slot\":2,\"full\":false,\"locked\":false}],\"box\":[326,59,606,308]}"
+    },
+    {
+      "name": "k1 (subsea 640x360): İnşa draws the ghost over the real footprint; a real tap on the map moves the place to the tapped tile and slot and back",
+      "ok": true,
+      "detail": "{\"ghost\":1,\"titles\":[\"Yeni kompleks · yuva 3\",\"Yeni kompleks · yuva 3\",\"Yeni kompleks · yuva 3\"],\"at\":{\"bodyId\":6,\"index\":9}}"
+    },
+    {
+      "name": "k1 (subsea 640x360): one slot takes five modules and not a sixth; wider sizes are locked with the research they need; cost, time, workers and places are listed",
+      "ok": true,
+      "detail": "{\"counts\":[\"2\",\"3\",\"4\",\"5\"],\"widths\":[{\"w\":\"1\",\"off\":false},{\"w\":\"2\",\"off\":true},{\"w\":\"3\",\"off\":true}],\"lock\":\"Gelişmiş kompleks (2 yuva) için araştırma gerekli: Depo ve stok düzeni\",\"cost\":\"Maliyet: 380 silikat (taş)\",\"plan\":\"~137 sa süre 250 işçi ister 5/5 modül\",\"why\":\"\"}"
+    },
+    {
+      "name": "k1 (subsea 640x360): Onayla (in reach without scrolling) reserves the slot and orders hull + module with their material; the tile card and the map show the site",
+      "ok": true,
+      "detail": "{\"confirm\":true,\"mine\":{\"id\":290,\"family\":\"logistics\",\"slot\":2,\"width\":0,\"want\":[2,1],\"mods\":[]},\"orders\":[{\"id\":291,\"kind\":\"hull\",\"building\":null,\"complex\":290,\"held\":80},{\"id\":293,\"kind\":\"build\",\"building\":\"storage\",\"complex\":290,\"held\":60}],\"slots\":[\"Lojistik 1/5\",\"İnşa yuva 2 boş\",\"Lojistik kuruluyor\"],\"scaffolds\":1,\"why\":\"\"}"
+    },
+    {
+      "name": "k1 (subsea 640x360): cancelling the hull from the card drops its waiting module, frees the slot and returns the material in full",
+      "ok": true,
+      "detail": "{\"macro\":1,\"orders\":0,\"before\":{\"silicate\":2000,\"iron\":800,\"copper\":100,\"steel\":150,\"wire\":60},\"after\":{\"silicate\":2000,\"iron\":800,\"copper\":100,\"steel\":150,\"wire\":60}}"
+    },
+    {
+      "name": "k1 (subsea 640x360): the start colony's own crews and stock finish the complex and its module (no state edit)",
+      "ok": true,
+      "detail": "{\"hours\":52,\"built\":{\"id\":295,\"family\":\"logistics\",\"slot\":2,\"width\":1,\"mods\":[\"storage\"]},\"orders\":[]}"
+    },
+    {
+      "name": "k1 (subsea 640x360): a tap on the drawn complex opens exactly that complex in the card (modules, staff, actions)",
+      "ok": true,
+      "detail": "{\"sb\":{\"kind\":\"building\",\"bodyId\":6,\"sector\":9,\"building\":\"storage\",\"owner\":19,\"complex\":295},\"head\":\"Lojistik kompleksi Faal\"}"
+    },
+    {
+      "name": "k1 (subsea 640x360): modules are added from the card (1 + 4 = 5) and finished by the crews; a full complex offers no sixth",
+      "ok": true,
+      "detail": "{\"four\":{\"id\":295,\"family\":\"logistics\",\"slot\":2,\"width\":1,\"mods\":[\"storage\",\"storage\",\"storage\",\"storage\",\"storage\"]},\"why\":\"modül yeri dolu (5/5): kompleksi büyütün veya yeni kompleks kurun\"}"
+    },
+    {
+      "name": "k1 (subsea 640x360): Büyüt previews and builds the second slot; the tile shows one merged card (2 slots, 10 places) and one building",
+      "ok": true,
+      "detail": "{\"others\":1,\"ghost\":1,\"big\":{\"id\":295,\"family\":\"logistics\",\"slot\":1,\"width\":2,\"mods\":5},\"slots\":[{\"w\":85,\"text\":\"Lojistik 1/5\",\"slot\":0,\"full\":true,\"locked\":false},{\"w\":173,\"text\":\"Lojistik 5/10\",\"slot\":1,\"full\":true,\"locked\":false}]}"
+    },
+    {
+      "name": "k1 (subsea 640x360): one module is taken out (two taps, 5 → 4), then the whole complex (two taps); its slots are free again",
+      "ok": true,
+      "detail": "{\"after\":4,\"info\":\"Lojistik kompleksi (Gelişmiş): 4 modül yıkılır · iade 220 silikat (taş), 20 yapısal alaşım, 5 i̇letken tel\",\"macro\":[{\"id\":282,\"family\":\"logistics\",\"slot\":0,\"width\":1,\"mods\":[\"storage\"]}]}"
+    },
+    {
+      "name": "k1 (subsea 640x360): Mega (3 slots, 15 places) ghost covers the tile and is built as one complex, or the card says why this tile cannot take it",
+      "ok": true,
+      "detail": "{\"tile\":8,\"free\":3,\"can\":true,\"plan\":\"~204 sa süre 50 işçi ister 1/15 modül\",\"why\":\"\",\"mega\":{\"id\":785,\"family\":\"logistics\",\"slot\":0,\"width\":3,\"mods\":[\"storage\"]}}"
+    },
+    {
+      "name": "k1 (subsea 640x360): at HUD 70/100/120 % the placer stays on screen below the top bar without side scroll, resource values stay in their buttons, Onayla/Vazgeç are reachable, a finger drag scrolls the card (not the map) and 10x play keeps the place",
+      "ok": true,
+      "detail": "{\"70\":{\"z\":\"0.7\",\"under\":4,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":92.85714721679688,\"max\":450,\"keep\":92.85714721679688,\"sameCam\":true,\"open\":true},\"100\":{\"z\":\"1\",\"under\":6,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":65,\"max\":579,\"keep\":65,\"sameCam\":true,\"open\":true},\"120\":{\"z\":\"1.2\",\"under\":7,\"spill\":[],\"inside\":true,\"h\":0,\"confirm\":true,\"cancel\":true,\"scrolled\":54.166664123535156,\"max\":684,\"keep\":54.166664123535156,\"sameCam\":true,\"open\":true}}"
+    },
+    {
+      "name": "k1 (subsea 640x360): the queue tab lists the colony's complexes; a row opens that complex in the tile card",
+      "ok": true,
+      "detail": "{\"id\":240,\"open\":{\"sel\":{\"kind\":\"building\",\"bodyId\":6,\"sector\":0,\"building\":null,\"owner\":19,\"complex\":240},\"det\":\"240\"}}"
+    },
+    {
+      "name": "k1 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "t11 (land 863x360): the scout of a land species stands on the ground, nobody is drawn as a swimmer",
+      "ok": true,
+      "detail": "{\"w0\":{\"x\":456.0000000000001,\"y\":215.80000000000143,\"r\":5299.1728748981395,\"solid\":5290.172874898141,\"top\":5290.172874898141},\"swimmers\":0}"
+    },
+    {
+      "name": "t11 (land 863x360): a real tap on the drawn scout selects a unit there",
+      "ok": true,
+      "detail": "{\"kind\":\"unit\",\"unitId\":20}"
+    },
+    {
+      "name": "t11 (land 863x360): on its way (45-tick steps, then 10x with zoom and pan) the scout stays on the ground",
+      "ok": true,
+      "detail": "{\"sent\":{\"to\":2,\"status\":\"moving\"},\"bad\":[],\"n\":10}"
+    },
+    {
+      "name": "t11 (land 863x360): Normal, Gelişmiş and Mega are founded on valid ground by real taps: ghost, order, crews, standing complex of that width",
+      "ok": true,
+      "detail": "[{\"w\":1,\"at\":{\"bodyId\":7,\"sector\":18,\"slot\":2},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 3 \",\"hours\":110,\"mine\":{\"id\":307,\"slot\":2,\"width\":1,\"mods\":1}},{\"w\":2,\"at\":{\"bodyId\":7,\"sector\":19,\"slot\":1},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 2–3 \",\"hours\":165,\"mine\":{\"id\":480,\"slot\":1,\"width\":2,\"mods\":1}},{\"w\":3,\"at\":{\"bodyId\":7,\"sector\":22,\"slot\":0},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 1–3 \",\"hours\":244,\"mine\":{\"id\":928,\"slot\":0,\"width\":3,\"mods\":1}}]"
+    },
+    {
+      "name": "t11 (land 863x360): the card of a mountain locks all three places with the metres, names the landform and offers the nearest suitable place",
+      "ok": true,
+      "detail": "{\"mt\":{\"bodyId\":7,\"i\":21,\"given\":false},\"m0\":{\"inside\":true,\"side\":0,\"slots\":[{\"text\":\"Kilitli dağ: zemin fazla engebeli (2335 m fark, en çok 160 m)\",\"locked\":true},{\"text\":\"Kilitli dağ: zemin fazla engebeli (862 m fark, en çok 160 m)\",\"locked\":true},{\"text\":\"Kilitli dağ: zemin fazla engebeli (1135 m fark, en çok 160 m)\",\"locked\":true}],\"ground\":\"Arazi: dağ. Kurulabilecek boş yuva yok: zemin fazla engebeli (2335 m fark, en çok 160 m).\",\"suggest\":\"En yakın uygun yer: sektör 23, yuva 1\",\"why\":\"\",\"title\":\"\"}}"
+    },
+    {
+      "name": "t11 (land 863x360): the same card stays on screen without side scroll at HUD 70/100/120 %",
+      "ok": true,
+      "detail": "{\"70\":{\"inside\":true,\"side\":0},\"100\":{\"inside\":true,\"side\":0},\"120\":{\"inside\":true,\"side\":0}}"
+    },
+    {
+      "name": "t11 (land 863x360): the suggestion opens a place that can be ordered; the ghost tapped back onto the mountain is refused with the reason, and so is the command",
+      "ok": true,
+      "detail": "{\"at\":{\"bodyId\":7,\"index\":23},\"okHere\":true,\"offMt\":true,\"why\":\"yuva 2 kilitli: dağ: zemin fazla engebeli (862 m fark, en çok 160 m)\",\"again\":\"En yakın uygun yer: sektör 23, yuva 1\",\"cmd\":0}"
+    },
+    {
+      "name": "t11 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "t11 (land 640x360): the scout of a land species stands on the ground, nobody is drawn as a swimmer",
+      "ok": true,
+      "detail": "{\"w0\":{\"x\":344.5,\"y\":215.7999999999957,\"r\":3849.899470595578,\"solid\":3840.8994705955793,\"top\":3840.8994705955793},\"swimmers\":0}"
+    },
+    {
+      "name": "t11 (land 640x360): a real tap on the drawn scout selects a unit there",
+      "ok": true,
+      "detail": "{\"kind\":\"unit\",\"unitId\":20}"
+    },
+    {
+      "name": "t11 (land 640x360): on its way (45-tick steps, then 10x with zoom and pan) the scout stays on the ground",
+      "ok": true,
+      "detail": "{\"sent\":{\"to\":2,\"status\":\"moving\"},\"bad\":[],\"n\":10}"
+    },
+    {
+      "name": "t11 (land 640x360): Normal, Gelişmiş and Mega are founded on valid ground by real taps: ghost, order, crews, standing complex of that width",
+      "ok": true,
+      "detail": "[{\"w\":1,\"at\":{\"bodyId\":7,\"sector\":18,\"slot\":2},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 3 \",\"hours\":110,\"mine\":{\"id\":307,\"slot\":2,\"width\":1,\"mods\":1}},{\"w\":2,\"at\":{\"bodyId\":7,\"sector\":19,\"slot\":1},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 2–3 \",\"hours\":165,\"mine\":{\"id\":480,\"slot\":1,\"width\":2,\"mods\":1}},{\"w\":3,\"at\":{\"bodyId\":7,\"sector\":22,\"slot\":0},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 1–3 \",\"hours\":244,\"mine\":{\"id\":928,\"slot\":0,\"width\":3,\"mods\":1}}]"
+    },
+    {
+      "name": "t11 (land 640x360): the card of a mountain locks all three places with the metres, names the landform and offers the nearest suitable place",
+      "ok": true,
+      "detail": "{\"mt\":{\"bodyId\":7,\"i\":21,\"given\":false},\"m0\":{\"inside\":true,\"side\":0,\"slots\":[{\"text\":\"Kilitli dağ: zemin fazla engebeli (2335 m fark, en çok 160 m)\",\"locked\":true},{\"text\":\"Kilitli dağ: zemin fazla engebeli (862 m fark, en çok 160 m)\",\"locked\":true},{\"text\":\"Kilitli dağ: zemin fazla engebeli (1135 m fark, en çok 160 m)\",\"locked\":true}],\"ground\":\"Arazi: dağ. Kurulabilecek boş yuva yok: zemin fazla engebeli (2335 m fark, en çok 160 m).\",\"suggest\":\"En yakın uygun yer: sektör 23, yuva 1\",\"why\":\"\",\"title\":\"\"}}"
+    },
+    {
+      "name": "t11 (land 640x360): the same card stays on screen without side scroll at HUD 70/100/120 %",
+      "ok": true,
+      "detail": "{\"70\":{\"inside\":true,\"side\":0},\"100\":{\"inside\":true,\"side\":0},\"120\":{\"inside\":true,\"side\":0}}"
+    },
+    {
+      "name": "t11 (land 640x360): the suggestion opens a place that can be ordered; the ghost tapped back onto the mountain is refused with the reason, and so is the command",
+      "ok": true,
+      "detail": "{\"at\":{\"bodyId\":7,\"index\":23},\"okHere\":true,\"offMt\":true,\"why\":\"yuva 2 kilitli: dağ: zemin fazla engebeli (862 m fark, en çok 160 m)\",\"again\":\"En yakın uygun yer: sektör 23, yuva 1\",\"cmd\":0}"
+    },
+    {
+      "name": "t11 (land 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "t11 (subsea 863x360): the scout and the people are drawn inside the water, between the seabed and the surface",
+      "ok": true,
+      "detail": "{\"w0\":{\"x\":456.00000000001125,\"y\":142.5781900830321,\"r\":4892.579739272261,\"solid\":4810.357929355293,\"top\":4974.801549189227},\"swimmers\":7}"
+    },
+    {
+      "name": "t11 (subsea 863x360): a real tap on the drawn scout selects a unit there",
+      "ok": true,
+      "detail": "{\"kind\":\"unit\",\"unitId\":21}"
+    },
+    {
+      "name": "t11 (subsea 863x360): on its way (45-tick steps, then 10x with zoom and pan) the scout stays inside the water",
+      "ok": true,
+      "detail": "{\"sent\":{\"to\":2,\"status\":\"moving\"},\"bad\":[],\"n\":10}"
+    },
+    {
+      "name": "t11 (subsea 863x360): Normal, Gelişmiş and Mega are founded on valid ground by real taps: ghost, order, crews, standing complex of that width",
+      "ok": true,
+      "detail": "[{\"w\":1,\"at\":{\"bodyId\":7,\"sector\":20,\"slot\":1},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 2 \",\"hours\":110,\"mine\":{\"id\":275,\"slot\":1,\"width\":1,\"mods\":1}},{\"w\":2,\"at\":{\"bodyId\":7,\"sector\":21,\"slot\":1},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 2–3 \",\"hours\":163,\"mine\":{\"id\":452,\"slot\":1,\"width\":2,\"mods\":1}},{\"w\":3,\"at\":{\"bodyId\":7,\"sector\":26,\"slot\":0},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 1–3 \",\"hours\":239,\"mine\":{\"id\":1049,\"slot\":0,\"width\":3,\"mods\":1}}]"
+    },
+    {
+      "name": "t11 (subsea 863x360): the card of a mountain locks all three places with the metres, names the landform and offers the nearest suitable place",
+      "ok": true,
+      "detail": "{\"mt\":{\"bodyId\":7,\"i\":22,\"given\":false},\"m0\":{\"inside\":true,\"side\":0,\"slots\":[{\"text\":\"Kilitli deniz sırtı: zemin fazla engebeli (1556 m fark, en çok 160 m)\",\"locked\":true},{\"text\":\"Kilitli deniz sırtı: zemin fazla engebeli (387 m fark, en çok 160 m)\",\"locked\":true},{\"text\":\"Kilitli deniz sırtı: zemin fazla engebeli (652 m fark, en çok 160 m)\",\"locked\":true}],\"ground\":\"Arazi: deniz sırtı. Kurulabilecek boş yuva yok: zemin fazla engebeli (1556 m fark, en çok 160 m).\",\"suggest\":\"En yakın uygun yer: sektör 24, yuva 2\",\"why\":\"\",\"title\":\"\"}}"
+    },
+    {
+      "name": "t11 (subsea 863x360): the same card stays on screen without side scroll at HUD 70/100/120 %",
+      "ok": true,
+      "detail": "{\"70\":{\"inside\":true,\"side\":0},\"100\":{\"inside\":true,\"side\":0},\"120\":{\"inside\":true,\"side\":0}}"
+    },
+    {
+      "name": "t11 (subsea 863x360): the suggestion opens a place that can be ordered; the ghost tapped back onto the mountain is refused with the reason, and so is the command",
+      "ok": true,
+      "detail": "{\"at\":{\"bodyId\":7,\"index\":24},\"okHere\":true,\"offMt\":true,\"why\":\"yuva 2 kilitli: deniz sırtı: zemin fazla engebeli (387 m fark, en çok 160 m)\",\"again\":\"En yakın uygun yer: sektör 24, yuva 2\",\"cmd\":0}"
+    },
+    {
+      "name": "t11 (subsea 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "t11 (subsea 640x360): the scout and the people are drawn inside the water, between the seabed and the surface",
+      "ok": true,
+      "detail": "{\"w0\":{\"x\":344.4999999999977,\"y\":165.1033296548789,\"r\":3552.2292701595893,\"solid\":3492.5325998144694,\"top\":3611.925940504709},\"swimmers\":8}"
+    },
+    {
+      "name": "t11 (subsea 640x360): a real tap on the drawn scout selects a unit there",
+      "ok": true,
+      "detail": "{\"kind\":\"unit\",\"unitId\":21}"
+    },
+    {
+      "name": "t11 (subsea 640x360): on its way (45-tick steps, then 10x with zoom and pan) the scout stays inside the water",
+      "ok": true,
+      "detail": "{\"sent\":{\"to\":2,\"status\":\"moving\"},\"bad\":[],\"n\":10}"
+    },
+    {
+      "name": "t11 (subsea 640x360): Normal, Gelişmiş and Mega are founded on valid ground by real taps: ghost, order, crews, standing complex of that width",
+      "ok": true,
+      "detail": "[{\"w\":1,\"at\":{\"bodyId\":7,\"sector\":20,\"slot\":1},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 2 \",\"hours\":110,\"mine\":{\"id\":275,\"slot\":1,\"width\":1,\"mods\":1}},{\"w\":2,\"at\":{\"bodyId\":7,\"sector\":21,\"slot\":1},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 2–3 \",\"hours\":163,\"mine\":{\"id\":452,\"slot\":1,\"width\":2,\"mods\":1}},{\"w\":3,\"at\":{\"bodyId\":7,\"sector\":26,\"slot\":0},\"ghost\":1,\"off\":false,\"why\":\"\",\"title\":\"Yeni kompleks · yuva 1–3 \",\"hours\":239,\"mine\":{\"id\":1049,\"slot\":0,\"width\":3,\"mods\":1}}]"
+    },
+    {
+      "name": "t11 (subsea 640x360): the card of a mountain locks all three places with the metres, names the landform and offers the nearest suitable place",
+      "ok": true,
+      "detail": "{\"mt\":{\"bodyId\":7,\"i\":22,\"given\":false},\"m0\":{\"inside\":true,\"side\":0,\"slots\":[{\"text\":\"Kilitli deniz sırtı: zemin fazla engebeli (1556 m fark, en çok 160 m)\",\"locked\":true},{\"text\":\"Kilitli deniz sırtı: zemin fazla engebeli (387 m fark, en çok 160 m)\",\"locked\":true},{\"text\":\"Kilitli deniz sırtı: zemin fazla engebeli (652 m fark, en çok 160 m)\",\"locked\":true}],\"ground\":\"Arazi: deniz sırtı. Kurulabilecek boş yuva yok: zemin fazla engebeli (1556 m fark, en çok 160 m).\",\"suggest\":\"En yakın uygun yer: sektör 24, yuva 2\",\"why\":\"\",\"title\":\"\"}}"
+    },
+    {
+      "name": "t11 (subsea 640x360): the same card stays on screen without side scroll at HUD 70/100/120 %",
+      "ok": true,
+      "detail": "{\"70\":{\"inside\":true,\"side\":0},\"100\":{\"inside\":true,\"side\":0},\"120\":{\"inside\":true,\"side\":0}}"
+    },
+    {
+      "name": "t11 (subsea 640x360): the suggestion opens a place that can be ordered; the ghost tapped back onto the mountain is refused with the reason, and so is the command",
+      "ok": true,
+      "detail": "{\"at\":{\"bodyId\":7,\"index\":24},\"okHere\":true,\"offMt\":true,\"why\":\"yuva 2 kilitli: deniz sırtı: zemin fazla engebeli (387 m fark, en çok 160 m)\",\"again\":\"En yakın uygun yer: sektör 24, yuva 2\",\"cmd\":0}"
+    },
+    {
+      "name": "t11 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k2 (land 863x360): the known ground starts as hatched \"?\" signals; elements are named only on analysed tiles, and no notice is shown for what was known from the start",
+      "ok": true,
+      "detail": "{\"signals\":8,\"named\":[0,1,2],\"assayed\":[0,1,2],\"shown\":0}"
+    },
+    {
+      "name": "k2 (land 863x360): one tap on \"Otomatik keşif\" sends the team on its own way to unknown ground",
+      "ok": true,
+      "detail": "{\"autoText\":\"Otomatik keşif · ekip #24 → s62 ~7 sa\",\"sent\":{\"id\":24,\"kind\":\"scout\",\"status\":\"moving\",\"kmh\":208}}"
+    },
+    {
+      "name": "k2 (land 863x360): the first analysis of a new element shows its own card (square symbol in the element's colour, name, place) inside the screen",
+      "ok": true,
+      "detail": "{\"hour\":115,\"fresh\":[\"silicon\"],\"note\":{\"text\":\"Si YENİ ELEMENT KEŞFEDİLDİ Silisyum — Si Home · karo 45 · yüzey Yatağa git\",\"tiles\":[[\"Si\",\"#d3cbe0\"]],\"inside\":true},\"shown\":1}"
+    },
+    {
+      "name": "k2 (land 863x360): \"Yatağa git\" opens that tile; its veins are named and coloured now, no longer hatched",
+      "ok": true,
+      "detail": "{\"find\":45,\"sel\":45,\"items\":[\"silicon\"],\"signal\":0}"
+    },
+    {
+      "name": "k2 (land 863x360): two days and 4 analyses later there was one card per find and none twice",
+      "ok": true,
+      "detail": "{\"shown\":1,\"found\":{\"silicate\":-1,\"carbon\":-1,\"iron\":-1,\"copper\":-1,\"aluminum\":-1,\"silicon\":113},\"known\":[34,61],\"assayed\":[3,16]}"
+    },
+    {
+      "name": "k2 (land 863x360): only known tiles beside the own land offer an outpost; every other one gives its reason or no offer, and no foreign ground offers building",
+      "ok": true,
+      "detail": "{\"can\":[32,63],\"refused\":[{\"i\":36,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":37,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":38,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0}],\"none\":3}"
+    },
+    {
+      "name": "k2 (land 863x360): a tap on the tile and on \"Karakol kur\" orders the outpost with its material; cancelling returns it",
+      "ok": true,
+      "detail": "{\"goal\":32,\"info\":\"120 silikat (taş), 20 yapısal alaşım · ~36 sa · yapı yeri yok (dağ)\",\"job\":{\"id\":775,\"kind\":\"claim\",\"sector\":32,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~4 saİptal\",\"silicate\":[2874,2773,2893]}"
+    },
+    {
+      "name": "k2 (land 863x360): the finished outpost makes the tile own land (drawn as an outpost); its card has the three building places now",
+      "ok": true,
+      "detail": "{\"hour\":239,\"own\":[32,33],\"outposts\":1,\"slotsNow\":[{\"t\":\"Kilitli dağ: zemin fazla engebeli (4389 m fark, en çok 160 m)\",\"off\":true},{\"t\":\"Kilitli dağ: zemin fazla engebeli (1583 m fark, en çok 160 m)\",\"off\":true},{\"t\":\"Kilitli dağ: zemin fazla engebeli (1027 m fark, en çok 160 m)\",\"off\":true}]}"
+    },
+    {
+      "name": "k2 (land 863x360): the panel accepts a mine complex on own analysed ground with the colony's own stock",
+      "ok": true,
+      "detail": "{\"goal\":32,\"site\":2,\"hour\":245,\"tried\":[[2,true,\"Erişimde: Al ~13k t · C ~2400 t · SiOₓ ~13k t · Fe ~4100 t\"]]}"
+    },
+    {
+      "name": "k2 (land 863x360): the card says what a mine would reach, or warns that nothing analysed is in reach",
+      "ok": true,
+      "detail": "[[2,true,\"Erişimde: Al ~13k t · C ~2400 t · SiOₓ ~13k t · Fe ~4100 t\"]]"
+    },
+    {
+      "name": "k2 (land 863x360): the build panel shows the function at a glance: art, what it does and its real output without scrolling; cost, time, workers and power below",
+      "ok": true,
+      "detail": "{\"pick\":{\"text\":\"Maden Erişimde: Al ~13k t · C ~2400 t · SiOₓ ~13k t · Fe ~4100 t Yataktan element çıkarır +20 t/sa maden · −50 kW − 1 +\",\"art\":true,\"top\":226,\"seen\":true},\"cost\":[\"Maliyet: 100 silikat (taş)30 yapısal alaşım\",\"~74 sa süre 200 işçi ister 50 kW ister 1/5 modül\",\"+20 t/sa maden −50 kW\"]}"
+    },
+    {
+      "name": "k2 (land 863x360): a tap on the finished building opens it: state, two to four numbers, and its reachable elements as square tiles with their tonnes",
+      "ok": true,
+      "detail": "{\"what\":{\"head\":\"Maden kompleksi Çalışıyor\",\"fx\":\"200/200 işçi 50/50 kW alıyor\"},\"list\":[{\"res\":\"aluminum\",\"off\":false,\"text\":\"Al ~13k t\"},{\"res\":\"carbon\",\"off\":false,\"text\":\"C ~2200 t\"},{\"res\":\"silicate\",\"off\":false,\"text\":\"SiOₓ ~13k t\"},{\"res\":\"iron\",\"off\":false,\"text\":\"Fe ~3900 t\"}]}"
+    },
+    {
+      "name": "k2 (land 863x360): a tap on an element makes it the one target; the card tells the last hour's real tonnes from the reserve and the most it can dig",
+      "ok": true,
+      "detail": "{\"want\":\"iron\",\"full\":[],\"dug\":{\"target\":{\"res\":\"iron\"},\"hours\":1,\"ground\":13,\"mined\":25},\"real\":{\"text\":\"13 t/sa son saat\",\"name\":\"Demir\",\"info\":\"◆ sonlu yatak · ~3.800 t kalan (tahmini) · en çok 13 t/sa · komşu karodan · verim %70\",\"why\":\"\"},\"a\":315}"
+    },
+    {
+      "name": "k2 (land 863x360): a refinery module added to the industry complex turns the dug ore into metal; the whole chain ran on start stock and start technology",
+      "ok": true,
+      "detail": "{\"plant\":0,\"refinery\":1,\"hour\":376,\"gross\":{\"mined\":6360,\"made\":52,\"firstMined\":60,\"firstMade\":240,\"refined\":17,\"firstRefined\":22440},\"tech\":[4,4]}"
+    },
+    {
+      "name": "k2 (land 863x360): opened sections and the scroll place stay through 10x play, closed ones stay closed",
+      "ok": true,
+      "detail": "{\"open\":{\"top\":617,\"details\":true,\"tile\":true},\"kept\":{\"top\":614,\"details\":true,\"tile\":true}}"
+    },
+    {
+      "name": "k2 (land 863x360): at HUD 70/100/120 % the panel stays on screen, over no other control, without side scroll, its main numbers visible without scrolling",
+      "ok": true,
+      "detail": "{\"70\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true},\"100\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true},\"120\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true}}"
+    },
+    {
+      "name": "k2 (land 863x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
+      "ok": true,
+      "detail": "{\"c0\":{\"z\":497.4801549189228,\"x\":{\"x\":1381.6206442543871,\"y\":221.8518833885974},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1066}\"},\"c1\":{\"z\":497.4801549189228,\"x\":{\"x\":1341.620644254382,\"y\":221.8518833886155},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1066}\"},\"c2\":{\"z\":1243.7003872973069,\"x\":{\"x\":2939.811605142755,\"y\":329.62970847146835},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1066}\"}}"
+    },
+    {
+      "name": "k2 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k2 (land 640x360): the known ground starts as hatched \"?\" signals; elements are named only on analysed tiles, and no notice is shown for what was known from the start",
+      "ok": true,
+      "detail": "{\"signals\":8,\"named\":[0,1,2],\"assayed\":[0,1,2],\"shown\":0}"
+    },
+    {
+      "name": "k2 (land 640x360): one tap on \"Otomatik keşif\" sends the team on its own way to unknown ground",
+      "ok": true,
+      "detail": "{\"autoText\":\"Otomatik keşif · ekip #24 → s62 ~7 sa\",\"sent\":{\"id\":24,\"kind\":\"scout\",\"status\":\"moving\",\"kmh\":208}}"
+    },
+    {
+      "name": "k2 (land 640x360): the first analysis of a new element shows its own card (square symbol in the element's colour, name, place) inside the screen",
+      "ok": true,
+      "detail": "{\"hour\":115,\"fresh\":[\"silicon\"],\"note\":{\"text\":\"Si YENİ ELEMENT KEŞFEDİLDİ Silisyum — Si Home · karo 45 · yüzey Yatağa git\",\"tiles\":[[\"Si\",\"#d3cbe0\"]],\"inside\":true},\"shown\":1}"
+    },
+    {
+      "name": "k2 (land 640x360): \"Yatağa git\" opens that tile; its veins are named and coloured now, no longer hatched",
+      "ok": true,
+      "detail": "{\"find\":45,\"sel\":45,\"items\":[\"silicon\"],\"signal\":0}"
+    },
+    {
+      "name": "k2 (land 640x360): two days and 4 analyses later there was one card per find and none twice",
+      "ok": true,
+      "detail": "{\"shown\":1,\"found\":{\"silicate\":-1,\"carbon\":-1,\"iron\":-1,\"copper\":-1,\"aluminum\":-1,\"silicon\":113},\"known\":[34,61],\"assayed\":[3,16]}"
+    },
+    {
+      "name": "k2 (land 640x360): only known tiles beside the own land offer an outpost; every other one gives its reason or no offer, and no foreign ground offers building",
+      "ok": true,
+      "detail": "{\"can\":[32,63],\"refused\":[{\"i\":36,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":37,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":38,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0}],\"none\":3}"
+    },
+    {
+      "name": "k2 (land 640x360): a tap on the tile and on \"Karakol kur\" orders the outpost with its material; cancelling returns it",
+      "ok": true,
+      "detail": "{\"goal\":32,\"info\":\"120 silikat (taş), 20 yapısal alaşım · ~36 sa · yapı yeri yok (dağ)\",\"job\":{\"id\":775,\"kind\":\"claim\",\"sector\":32,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~4 saİptal\",\"silicate\":[2874,2773,2893]}"
+    },
+    {
+      "name": "k2 (land 640x360): the finished outpost makes the tile own land (drawn as an outpost); its card has the three building places now",
+      "ok": true,
+      "detail": "{\"hour\":239,\"own\":[32,33],\"outposts\":1,\"slotsNow\":[{\"t\":\"Kilitli dağ: zemin fazla engebeli (4389 m fark, en çok 160 m)\",\"off\":true},{\"t\":\"Kilitli dağ: zemin fazla engebeli (1583 m fark, en çok 160 m)\",\"off\":true},{\"t\":\"Kilitli dağ: zemin fazla engebeli (1027 m fark, en çok 160 m)\",\"off\":true}]}"
+    },
+    {
+      "name": "k2 (land 640x360): the panel accepts a mine complex on own analysed ground with the colony's own stock",
+      "ok": true,
+      "detail": "{\"goal\":32,\"site\":2,\"hour\":245,\"tried\":[[2,true,\"Erişimde: Al ~13k t · C ~2400 t · SiOₓ ~13k t · Fe ~4100 t\"]]}"
+    },
+    {
+      "name": "k2 (land 640x360): the card says what a mine would reach, or warns that nothing analysed is in reach",
+      "ok": true,
+      "detail": "[[2,true,\"Erişimde: Al ~13k t · C ~2400 t · SiOₓ ~13k t · Fe ~4100 t\"]]"
+    },
+    {
+      "name": "k2 (land 640x360): the build panel shows the function at a glance: art, what it does and its real output without scrolling; cost, time, workers and power below",
+      "ok": true,
+      "detail": "{\"pick\":{\"text\":\"Maden Erişimde: Al ~13k t · C ~2400 t · SiOₓ ~13k t · Fe ~4100 t Yataktan element çıkarır +20 t/sa maden · −50 kW − 1 +\",\"art\":true,\"top\":226,\"seen\":true},\"cost\":[\"Maliyet: 100 silikat (taş)30 yapısal alaşım\",\"~74 sa süre 200 işçi ister 50 kW ister 1/5 modül\",\"+20 t/sa maden −50 kW\"]}"
+    },
+    {
+      "name": "k2 (land 640x360): a tap on the finished building opens it: state, two to four numbers, and its reachable elements as square tiles with their tonnes",
+      "ok": true,
+      "detail": "{\"what\":{\"head\":\"Maden kompleksi Çalışıyor\",\"fx\":\"200/200 işçi 50/50 kW alıyor\"},\"list\":[{\"res\":\"aluminum\",\"off\":false,\"text\":\"Al ~13k t\"},{\"res\":\"carbon\",\"off\":false,\"text\":\"C ~2200 t\"},{\"res\":\"silicate\",\"off\":false,\"text\":\"SiOₓ ~13k t\"},{\"res\":\"iron\",\"off\":false,\"text\":\"Fe ~3900 t\"}]}"
+    },
+    {
+      "name": "k2 (land 640x360): a tap on an element makes it the one target; the card tells the last hour's real tonnes from the reserve and the most it can dig",
+      "ok": true,
+      "detail": "{\"want\":\"iron\",\"full\":[],\"dug\":{\"target\":{\"res\":\"iron\"},\"hours\":1,\"ground\":13,\"mined\":25},\"real\":{\"text\":\"13 t/sa son saat\",\"name\":\"Demir\",\"info\":\"◆ sonlu yatak · ~3.800 t kalan (tahmini) · en çok 13 t/sa · komşu karodan · verim %70\",\"why\":\"\"},\"a\":315}"
+    },
+    {
+      "name": "k2 (land 640x360): a refinery module added to the industry complex turns the dug ore into metal; the whole chain ran on start stock and start technology",
+      "ok": true,
+      "detail": "{\"plant\":0,\"refinery\":1,\"hour\":376,\"gross\":{\"mined\":6360,\"made\":52,\"firstMined\":60,\"firstMade\":240,\"refined\":17,\"firstRefined\":22440},\"tech\":[4,4]}"
+    },
+    {
+      "name": "k2 (land 640x360): opened sections and the scroll place stay through 10x play, closed ones stay closed",
+      "ok": true,
+      "detail": "{\"open\":{\"top\":617,\"details\":true,\"tile\":true},\"kept\":{\"top\":614,\"details\":true,\"tile\":true}}"
+    },
+    {
+      "name": "k2 (land 640x360): at HUD 70/100/120 % the panel stays on screen, over no other control, without side scroll, its main numbers visible without scrolling",
+      "ok": true,
+      "detail": "{\"70\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true},\"100\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true},\"120\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true}}"
+    },
+    {
+      "name": "k2 (land 640x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
+      "ok": true,
+      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":1116.440054918402,\"y\":231.41029086928853},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1066}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":1076.4400549184113,\"y\":231.4102908692945},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1066}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":2383.900132718407,\"y\":353.5257271732069},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":2,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":1066}\"}}"
+    },
+    {
+      "name": "k2 (land 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k2 (subsea 863x360): the known ground starts as hatched \"?\" signals; elements are named only on analysed tiles, and no notice is shown for what was known from the start",
+      "ok": true,
+      "detail": "{\"signals\":3,\"named\":[9,10,11],\"assayed\":[9,10,11],\"shown\":0}"
+    },
+    {
+      "name": "k2 (subsea 863x360): one tap on \"Otomatik keşif\" sends the team on its own way to unknown ground",
+      "ok": true,
+      "detail": "{\"autoText\":\"Otomatik keşif · ekip #24 → s8 ~4 sa\",\"sent\":{\"id\":24,\"kind\":\"scout\",\"status\":\"moving\",\"kmh\":208}}"
+    },
+    {
+      "name": "k2 (subsea 863x360): the first analysis of a new element shows its own card (square symbol in the element's colour, name, place) inside the screen",
+      "ok": true,
+      "detail": "{\"hour\":13,\"fresh\":[\"magnesium\"],\"note\":{\"text\":\"Mg YENİ ELEMENT KEŞFEDİLDİ Magnezyum — Mg Home · karo 8 · yüzey Yatağa git\",\"tiles\":[[\"Mg\",\"#9fb58a\"]],\"inside\":true},\"shown\":1}"
+    },
+    {
+      "name": "k2 (subsea 863x360): the run finishes",
+      "ok": false,
+      "detail": "TimeoutError: locator.tap: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.discovery [data-role=\"discovery-go\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button data-role=\"discovery-go\" aria-label=\"Yatağa git: Home · karo 8 · yüzey\">Yatağa git</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b"
+    },
+    {
+      "name": "k2 (subsea 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k2 (subsea 640x360): the known ground starts as hatched \"?\" signals; elements are named only on analysed tiles, and no notice is shown for what was known from the start",
+      "ok": true,
+      "detail": "{\"signals\":3,\"named\":[9,10,11],\"assayed\":[9,10,11],\"shown\":0}"
+    },
+    {
+      "name": "k2 (subsea 640x360): one tap on \"Otomatik keşif\" sends the team on its own way to unknown ground",
+      "ok": true,
+      "detail": "{\"autoText\":\"Otomatik keşif · ekip #24 → s8 ~4 sa\",\"sent\":{\"id\":24,\"kind\":\"scout\",\"status\":\"moving\",\"kmh\":208}}"
+    },
+    {
+      "name": "k2 (subsea 640x360): the first analysis of a new element shows its own card (square symbol in the element's colour, name, place) inside the screen",
+      "ok": true,
+      "detail": "{\"hour\":13,\"fresh\":[\"magnesium\"],\"note\":{\"text\":\"Mg YENİ ELEMENT KEŞFEDİLDİ Magnezyum — Mg Home · karo 8 · yüzey Yatağa git\",\"tiles\":[[\"Mg\",\"#9fb58a\"]],\"inside\":true},\"shown\":1}"
+    },
+    {
+      "name": "k2 (subsea 640x360): \"Yatağa git\" opens that tile; its veins are named and coloured now, no longer hatched",
+      "ok": true,
+      "detail": "{\"find\":8,\"sel\":8,\"items\":[\"magnesium\"],\"signal\":0}"
+    },
+    {
+      "name": "k2 (subsea 640x360): two days and 4 analyses later there was one card per find and none twice",
+      "ok": true,
+      "detail": "{\"shown\":2,\"found\":{\"silicate\":-1,\"carbon\":-1,\"iron\":-1,\"copper\":-1,\"aluminum\":52,\"silicon\":-1,\"magnesium\":10,\"rareEarth\":-1},\"known\":[15,24],\"assayed\":[3,8]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): only known tiles beside the own land offer an outpost; every other one gives its reason or no offer, and no foreign ground offers building",
+      "ok": true,
+      "detail": "{\"can\":[8,22],\"refused\":[{\"i\":0,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":1,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0},{\"i\":2,\"side\":false,\"go\":false,\"why\":\"toprağınıza komşu değil\",\"slots\":0}],\"none\":40}"
+    },
+    {
+      "name": "k2 (subsea 640x360): a tap on the tile and on \"Karakol kur\" orders the outpost with its material; cancelling returns it",
+      "ok": true,
+      "detail": "{\"goal\":8,\"info\":\"120 silikat (taş), 20 yapısal alaşım · ~33 sa · 2 yapı yeri · tanımlı yatak\",\"job\":{\"id\":400,\"kind\":\"claim\",\"sector\":8,\"held\":140},\"running\":\"Karakol: %0 · ekip yolda ~1 saİptal\",\"silicate\":[2266,2165,2285]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): the finished outpost makes the tile own land (drawn as an outpost); its card has the three building places now",
+      "ok": true,
+      "detail": "{\"hour\":95,\"own\":[13,14],\"outposts\":1,\"slotsNow\":[{\"t\":\"İnşa yuva 1 boş\",\"off\":false},{\"t\":\"İnşa yuva 2 boş\",\"off\":false},{\"t\":\"Kilitli zemin fazla engebeli (1279 m fark, en çok 160 m)\",\"off\":true}]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): the panel accepts a mine complex on own analysed ground with the colony's own stock",
+      "ok": true,
+      "detail": "{\"goal\":8,\"site\":8,\"hour\":101,\"tried\":[[8,true,\"Erişimde: Mg ~2800 t · Cu ~2800 t (kilitli: NT)\"]]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): the card says what a mine would reach, or warns that nothing analysed is in reach",
+      "ok": true,
+      "detail": "[[8,true,\"Erişimde: Mg ~2800 t · Cu ~2800 t (kilitli: NT)\"]]"
+    },
+    {
+      "name": "k2 (subsea 640x360): the build panel shows the function at a glance: art, what it does and its real output without scrolling; cost, time, workers and power below",
+      "ok": true,
+      "detail": "{\"pick\":{\"text\":\"Maden Erişimde: Mg ~2800 t · Cu ~2800 t (kilitli: NT) Yataktan element çıkarır +20 t/sa maden · −50 kW − 1 +\",\"art\":true,\"top\":226,\"seen\":true},\"cost\":[\"Maliyet: 100 silikat (taş)30 yapısal alaşım\",\"~73 sa süre 200 işçi ister 50 kW ister 1/5 modül\",\"+20 t/sa maden −50 kW\"]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): a tap on the finished building opens it: state, two to four numbers, and its reachable elements as square tiles with their tonnes",
+      "ok": true,
+      "detail": "{\"what\":{\"head\":\"Maden kompleksi Çalışıyor\",\"fx\":\"200/200 işçi 50/50 kW alıyor\"},\"list\":[{\"res\":\"magnesium\",\"off\":false,\"text\":\"Mg ~2800 t\"},{\"res\":\"copper\",\"off\":false,\"text\":\"Cu ~2600 t\"},{\"res\":\"rareEarth\",\"off\":true,\"text\":\"NT kilitli\"}]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): a tap on an element makes it the one target; the card tells the last hour's real tonnes from the reserve and the most it can dig",
+      "ok": true,
+      "detail": "{\"want\":\"copper\",\"full\":[],\"dug\":{\"target\":{\"res\":\"copper\"},\"hours\":1,\"ground\":13,\"mined\":32},\"real\":{\"text\":\"13 t/sa son saat\",\"name\":\"Bakır\",\"info\":\"◆ sonlu yatak · ~2.600 t kalan (tahmini) · en çok 13 t/sa · komşu karodan · verim %70\",\"why\":\"\"},\"a\":171}"
+    },
+    {
+      "name": "k2 (subsea 640x360): a refinery module added to the industry complex turns the dug ore into metal; the whole chain ran on start stock and start technology",
+      "ok": true,
+      "detail": "{\"plant\":9,\"refinery\":1,\"hour\":232,\"gross\":{\"mined\":4442,\"made\":50,\"firstMined\":60,\"firstMade\":240,\"refined\":17,\"firstRefined\":13800},\"tech\":[4,4]}"
+    },
+    {
+      "name": "k2 (subsea 640x360): opened sections and the scroll place stay through 10x play, closed ones stay closed",
+      "ok": true,
+      "detail": "{\"open\":{\"top\":685,\"details\":true,\"tile\":true},\"kept\":{\"top\":685,\"details\":true,\"tile\":true}}"
+    },
+    {
+      "name": "k2 (subsea 640x360): at HUD 70/100/120 % the panel stays on screen, over no other control, without side scroll, its main numbers visible without scrolling",
+      "ok": true,
+      "detail": "{\"70\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true},\"100\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true},\"120\":{\"inside\":true,\"side\":0,\"small\":0,\"over\":0,\"fx\":true}}"
+    },
+    {
+      "name": "k2 (subsea 640x360): with the panel open one finger pans and two fingers zoom the map; the opened complex stays selected",
+      "ok": true,
+      "detail": "{\"c0\":{\"z\":361.1925940504709,\"x\":{\"x\":-989.3943677111397,\"y\":260.6197547989842},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":551}\"},\"c1\":{\"z\":361.1925940504709,\"x\":{\"x\":-1029.3943677111222,\"y\":260.6197547989833},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":551}\"},\"c2\":{\"z\":902.9814851261771,\"x\":{\"x\":-2880.6859238553907,\"y\":426.5493869973782},\"sel\":\"{\\\"kind\\\":\\\"building\\\",\\\"bodyId\\\":6,\\\"sector\\\":8,\\\"building\\\":\\\"mine\\\",\\\"owner\\\":20,\\\"complex\\\":551}\"}}"
+    },
+    {
+      "name": "k2 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k21 (legacy v1-f0): \"Devam Et\" opens the old world with its own player, home in view, old ground kept, no page errors",
+      "ok": true,
+      "detail": "{\"player\":8,\"schema\":32,\"geology\":null,\"lock\":4,\"home\":4,\"mine\":0,\"lead\":8,\"errors\":[]}"
+    },
+    {
+      "name": "k21 (legacy v8-f41-species): \"Devam Et\" opens the old world with its own player, home in view, old ground kept, no page errors",
+      "ok": true,
+      "detail": "{\"player\":19,\"schema\":32,\"geology\":null,\"lock\":6,\"home\":6,\"mine\":4,\"lead\":19,\"errors\":[]}"
+    },
+    {
+      "name": "k21 (legacy v11-f62-species): \"Devam Et\" opens the old world with its own player, home in view, old ground kept, no page errors",
+      "ok": true,
+      "detail": "{\"player\":16,\"schema\":32,\"geology\":null,\"lock\":7,\"home\":7,\"mine\":0,\"lead\":16,\"errors\":[]}"
+    },
+    {
+      "name": "k21 (legacy v14-k2-species): \"Devam Et\" opens the old world with its own player, home in view, old ground kept, no page errors",
+      "ok": true,
+      "detail": "{\"player\":7,\"schema\":32,\"geology\":null,\"lock\":3,\"home\":3,\"mine\":2,\"lead\":7,\"errors\":[]}"
+    },
+    {
+      "name": "k21 (land 863x360): \"Maden bolluğu\" starts at %100, moves by real taps to %200 and %50, stops there and fits the screen",
+      "ok": true,
+      "detail": "{\"v0\":\"%100 · normal\",\"v1\":[\"%200 · çok bol\",true],\"v2\":[\"%50 · kıt\",true],\"box\":{\"inside\":true,\"tap\":36}}"
+    },
+    {
+      "name": "k21 (land 863x360): one tap on the map only opens the tile card, also on a busy device: no second click on what the card puts under the finger",
+      "ok": true,
+      "detail": "{\"cards\":6,\"panels\":0,\"under\":0,\"n\":6,\"stray\":[]}"
+    },
+    {
+      "name": "k21 (land 863x360): the normal scene carries no element symbol, near or at middle distance",
+      "ok": true,
+      "detail": "{\"marks\":0,\"items\":14}"
+    },
+    {
+      "name": "k21 (land 863x360): the mineral layer names each known deposit once, with small symbols that do not overlap; unanalysed ground shows only \"?\"",
+      "ok": true,
+      "detail": "[\"SiOₓ16@451,243\",\"Fe16@335,241\",\"Cu15@219,249\",\"Cu17@719,205\"]"
+    },
+    {
+      "name": "k21 (land 863x360): zooming out never grows a symbol; far away each element is named at most once",
+      "ok": true,
+      "detail": "[{\"z\":0.4,\"size\":[17],\"count\":7,\"kinds\":5,\"over\":false},{\"z\":0.12,\"size\":[17],\"count\":6,\"kinds\":6,\"over\":false}]"
+    },
+    {
+      "name": "k21 (land 863x360): a tap 10 px off the middle of the 17px symbol opens its tile; tonnes stand in the card, not on the map",
+      "ok": true,
+      "detail": "{\"goal\":{\"sector\":15,\"layer\":\"surface\",\"symbol\":\"Fe\",\"x\":146.19388298311952,\"y\":248.58544032383907,\"size\":17,\"vein\":\"v90\"},\"sel\":15,\"card\":\"Home · s15 Yüzey: Fe ~6.000 t, Cu ~3.200 t Fe tenör ~%50 · yan bileşen: ölçüm gerekir Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 5/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok\"}"
+    },
+    {
+      "name": "k21 (land 863x360): the filter leaves only the chosen element (and unanalysed \"?\")",
+      "ok": true,
+      "detail": "[\"Fe\",\"Fe\"]"
+    },
+    {
+      "name": "k21 (land 863x360): symbols keep their size and stay apart at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"size\":[17],\"n\":6,\"over\":false},{\"k\":120,\"size\":[17],\"n\":6,\"over\":false},{\"k\":100,\"size\":[17],\"n\":6,\"over\":false}]"
+    },
+    {
+      "name": "k21 (land 863x360): the underground is dark before any deep scan: no symbol, no rock, no hint, although the surface is analysed",
+      "ok": true,
+      "detail": "{\"reach\":[],\"marks\":0}"
+    },
+    {
+      "name": "k21 (land 863x360): technology alone lights nothing; after real deep scans exactly the scanned tiles show rock, and every buried deposit shown lies in them",
+      "ok": true,
+      "detail": "{\"day\":19,\"scanned\":[16,17,18,19,15],\"reach\":[15,16,17,18,19],\"under\":[\"copper18\",\"iron19\"],\"below\":[16,17,19],\"marks\":[\"Fe19\"]}"
+    },
+    {
+      "name": "k21 (land 863x360): saving and loading gives the same deposits, shapes and depths",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k21 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k21 (land 640x360): \"Maden bolluğu\" starts at %100, moves by real taps to %200 and %50, stops there and fits the screen",
+      "ok": true,
+      "detail": "{\"v0\":\"%100 · normal\",\"v1\":[\"%200 · çok bol\",true],\"v2\":[\"%50 · kıt\",true],\"box\":{\"inside\":true,\"tap\":36}}"
+    },
+    {
+      "name": "k21 (land 640x360): one tap on the map only opens the tile card, also on a busy device: no second click on what the card puts under the finger",
+      "ok": true,
+      "detail": "{\"cards\":6,\"panels\":0,\"under\":6,\"n\":6,\"stray\":[]}"
+    },
+    {
+      "name": "k21 (land 640x360): the normal scene carries no element symbol, near or at middle distance",
+      "ok": true,
+      "detail": "{\"marks\":0,\"items\":14}"
+    },
+    {
+      "name": "k21 (land 640x360): the mineral layer names each known deposit once, with small symbols that do not overlap; unanalysed ground shows only \"?\"",
+      "ok": true,
+      "detail": "[\"SiOₓ16@341,244\",\"Fe16@257,240\",\"Cu15@173,247\",\"Cu17@535,214\"]"
+    },
+    {
+      "name": "k21 (land 640x360): zooming out never grows a symbol; far away each element is named at most once",
+      "ok": true,
+      "detail": "[{\"z\":0.4,\"size\":[16],\"count\":7,\"kinds\":5,\"over\":false},{\"z\":0.12,\"size\":[16],\"count\":6,\"kinds\":6,\"over\":false}]"
+    },
+    {
+      "name": "k21 (land 640x360): a tap 10 px off the middle of the 16px symbol opens its tile; tonnes stand in the card, not on the map",
+      "ok": true,
+      "detail": "{\"goal\":{\"sector\":15,\"layer\":\"surface\",\"symbol\":\"Fe\",\"x\":118.55367286975095,\"y\":246.29327952818062,\"size\":16,\"vein\":\"v90\"},\"sel\":15,\"card\":\"Home · s15 Yüzey: Fe ~6.000 t, Cu ~3.200 t Fe tenör ~%50 · yan bileşen: ölçüm gerekir Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 5/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok\"}"
+    },
+    {
+      "name": "k21 (land 640x360): the filter leaves only the chosen element (and unanalysed \"?\")",
+      "ok": true,
+      "detail": "[\"Fe\",\"Fe\"]"
+    },
+    {
+      "name": "k21 (land 640x360): symbols keep their size and stay apart at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"size\":[16],\"n\":6,\"over\":false},{\"k\":120,\"size\":[16],\"n\":6,\"over\":false},{\"k\":100,\"size\":[16],\"n\":6,\"over\":false}]"
+    },
+    {
+      "name": "k21 (land 640x360): the underground is dark before any deep scan: no symbol, no rock, no hint, although the surface is analysed",
+      "ok": true,
+      "detail": "{\"reach\":[],\"marks\":0}"
+    },
+    {
+      "name": "k21 (land 640x360): technology alone lights nothing; after real deep scans exactly the scanned tiles show rock, and every buried deposit shown lies in them",
+      "ok": true,
+      "detail": "{\"day\":19,\"scanned\":[16,17,18,19,15],\"reach\":[15,16,17,18,19],\"under\":[\"copper18\",\"iron19\"],\"below\":[16,17,19],\"marks\":[\"Fe19\"]}"
+    },
+    {
+      "name": "k21 (land 640x360): saving and loading gives the same deposits, shapes and depths",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k21 (land 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k21 (subsea 863x360): \"Maden bolluğu\" starts at %100, moves by real taps to %200 and %50, stops there and fits the screen",
+      "ok": true,
+      "detail": "{\"v0\":\"%100 · normal\",\"v1\":[\"%200 · çok bol\",true],\"v2\":[\"%50 · kıt\",true],\"box\":{\"inside\":true,\"tap\":36}}"
+    },
+    {
+      "name": "k21 (subsea 863x360): one tap on the map only opens the tile card, also on a busy device: no second click on what the card puts under the finger",
+      "ok": true,
+      "detail": "{\"cards\":6,\"panels\":0,\"under\":0,\"n\":6,\"stray\":[]}"
+    },
+    {
+      "name": "k21 (subsea 863x360): the normal scene carries no element symbol, near or at middle distance",
+      "ok": true,
+      "detail": "{\"marks\":0,\"items\":11}"
+    },
+    {
+      "name": "k21 (subsea 863x360): the mineral layer names each known deposit once, with small symbols that do not overlap; unanalysed ground shows only \"?\"",
+      "ok": true,
+      "detail": "[\"SiOₓ3@382,247\",\"Fe3@547,240\",\"Cu2@138,258\",\"C4@753,253\"]"
+    },
+    {
+      "name": "k21 (subsea 863x360): zooming out never grows a symbol; far away each element is named at most once",
+      "ok": true,
+      "detail": "[{\"z\":0.4,\"size\":[17],\"count\":5,\"kinds\":5,\"over\":false},{\"z\":0.12,\"size\":[17],\"count\":1,\"kinds\":1,\"over\":false}]"
+    },
+    {
+      "name": "k21 (subsea 863x360): a tap 10 px off the middle of the 17px symbol opens its tile; tonnes stand in the card, not on the map",
+      "ok": true,
+      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":226.29690810497036,\"y\":239.3774352680557,\"size\":17,\"vein\":\"v195\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 2/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Yerel depo: 4935/11000 t · gelen 40 Ka\"}"
+    },
+    {
+      "name": "k21 (subsea 863x360): the filter leaves only the chosen element (and unanalysed \"?\")",
+      "ok": true,
+      "detail": "[\"Fe\"]"
+    },
+    {
+      "name": "k21 (subsea 863x360): symbols keep their size and stay apart at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"size\":[17],\"n\":4,\"over\":false},{\"k\":120,\"size\":[17],\"n\":4,\"over\":false},{\"k\":100,\"size\":[17],\"n\":4,\"over\":false}]"
+    },
+    {
+      "name": "k21 (subsea 863x360): the underground is dark before any deep scan: no symbol, no rock, no hint, although the surface is analysed",
+      "ok": true,
+      "detail": "{\"reach\":[],\"marks\":0}"
+    },
+    {
+      "name": "k21 (subsea 863x360): technology alone lights nothing; after real deep scans exactly the scanned tiles show rock, and every buried deposit shown lies in them",
+      "ok": true,
+      "detail": "{\"day\":17,\"scanned\":[6,3],\"reach\":[3,6],\"under\":[],\"below\":[6],\"marks\":[]}"
+    },
+    {
+      "name": "k21 (subsea 863x360): saving and loading gives the same deposits, shapes and depths",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k21 (subsea 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k21 (subsea 640x360): \"Maden bolluğu\" starts at %100, moves by real taps to %200 and %50, stops there and fits the screen",
+      "ok": true,
+      "detail": "{\"v0\":\"%100 · normal\",\"v1\":[\"%200 · çok bol\",true],\"v2\":[\"%50 · kıt\",true],\"box\":{\"inside\":true,\"tap\":36}}"
+    },
+    {
+      "name": "k21 (subsea 640x360): one tap on the map only opens the tile card, also on a busy device: no second click on what the card puts under the finger",
+      "ok": true,
+      "detail": "{\"cards\":6,\"panels\":0,\"under\":6,\"n\":6,\"stray\":[]}"
+    },
+    {
+      "name": "k21 (subsea 640x360): the normal scene carries no element symbol, near or at middle distance",
+      "ok": true,
+      "detail": "{\"marks\":0,\"items\":11}"
+    },
+    {
+      "name": "k21 (subsea 640x360): the mineral layer names each known deposit once, with small symbols that do not overlap; unanalysed ground shows only \"?\"",
+      "ok": true,
+      "detail": "[\"SiOₓ3@291,248\",\"Fe3@410,241\",\"Cu2@114,254\",\"C4@559,250\"]"
+    },
+    {
+      "name": "k21 (subsea 640x360): zooming out never grows a symbol; far away each element is named at most once",
+      "ok": true,
+      "detail": "[{\"z\":0.4,\"size\":[16],\"count\":5,\"kinds\":5,\"over\":false},{\"z\":0.12,\"size\":[16],\"count\":1,\"kinds\":1,\"over\":false}]"
+    },
+    {
+      "name": "k21 (subsea 640x360): a tap 10 px off the middle of the 16px symbol opens its tile; tonnes stand in the card, not on the map",
+      "ok": true,
+      "detail": "{\"goal\":{\"sector\":2,\"layer\":\"surface\",\"symbol\":\"Cu\",\"x\":175.6997957760785,\"y\":231.5834096975102,\"size\":16,\"vein\":\"v195\"},\"sel\":2,\"card\":\"Home · s2 Yüzey: Cu ~2.700 t Cu tenör ~%1 · yan bileşen: ölçüm gerekir Enerji 2/5 Endüstri 1/5 Lojistik 2/5 Keşfe gönder Keşif: uygun birim yok: ekip 24: görevde Yerel depo: 4935/11000 t · gelen 40 Ka\"}"
+    },
+    {
+      "name": "k21 (subsea 640x360): the filter leaves only the chosen element (and unanalysed \"?\")",
+      "ok": true,
+      "detail": "[\"Fe\"]"
+    },
+    {
+      "name": "k21 (subsea 640x360): symbols keep their size and stay apart at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"size\":[16],\"n\":4,\"over\":false},{\"k\":120,\"size\":[16],\"n\":4,\"over\":false},{\"k\":100,\"size\":[16],\"n\":4,\"over\":false}]"
+    },
+    {
+      "name": "k21 (subsea 640x360): the underground is dark before any deep scan: no symbol, no rock, no hint, although the surface is analysed",
+      "ok": true,
+      "detail": "{\"reach\":[],\"marks\":0}"
+    },
+    {
+      "name": "k21 (subsea 640x360): technology alone lights nothing; after real deep scans exactly the scanned tiles show rock, and every buried deposit shown lies in them",
+      "ok": true,
+      "detail": "{\"day\":17,\"scanned\":[6,3],\"reach\":[3,6],\"under\":[],\"below\":[6],\"marks\":[]}"
+    },
+    {
+      "name": "k21 (subsea 640x360): saving and loading gives the same deposits, shapes and depths",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k21 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k3 (legacy v15): \"Devam Et\" opens a KOMPLEKS-2.1 save: the current schema 32, the same modules, one race mark, every form drawn, no page errors",
+      "ok": true,
+      "detail": "{\"schema\":32,\"n\":77,\"was\":77,\"a\":{\"base\":\"boron\",\"craft\":\"organic\",\"mark\":14631254,\"style\":\"strata\"},\"errors\":[]}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): the architecture is chosen by a tap, shown as chosen, fits the screen and says that function and economy stay the same",
+      "ok": true,
+      "detail": "{\"text\":\"Üretim ve mimari Mekanik Biyo-organik Yapılar makine gibi kurulur: panel, kafes, sondaj kulesi, reaktör. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar — Mekanik: atölyede yapısal alaşım, bileşen ve iletken telle hızlı montaj; batarya, çözücü veya sentetik yakıt; çevreye dayanıklı modüller. \",\"inside\":true,\"on\":[\"Mekanik\"],\"cfg\":\"mechanical\"}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): every building carries its people's craft, base element and one race mark; complexes draw a form, not dots",
+      "ok": true,
+      "detail": "{\"a0\":{\"base\":\"carbon\",\"mark\":14221650,\"style\":\"lattice\"},\"lit\":[218,215,224,236,253,216,218,262,250,218,225,218,214,218,216]}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): native growth and buildings are drawn near and at middle distance; a still picture makes no new sprites at any distance",
+      "ok": true,
+      "detail": "[{\"k\":\"near\",\"r\":2764,\"flora\":36,\"groups\":6,\"forms\":6,\"anew\":0},{\"k\":\"mid\",\"r\":829,\"flora\":24,\"groups\":13,\"forms\":13,\"anew\":0},{\"k\":\"far\",\"r\":221,\"flora\":0,\"groups\":18,\"anew\":0}]"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): HUD 70, 100 and 120 % stay on the screen; the role symbols stay over the new buildings",
+      "ok": true,
+      "detail": "[{\"k\":70,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":18},{\"k\":120,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":18},{\"k\":100,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":18}]"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): one full-automation zone set by taps works 20 days with the colony's own stock and crews: inside its tiles and its budget, never razing",
+      "ok": true,
+      "detail": "{\"zone\":{\"id\":299,\"from\":0,\"to\":0,\"auto\":\"full\",\"spent\":0,\"budget\":500},\"log\":{\"out\":0,\"open\":1,\"razed\":0},\"modules\":[30,32]}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): one complex grown from the card has 1, 3, 5, 10 and 15 modules in 1, 1, 1, 2 and 3 slots, and its drawn body grows at every step",
+      "ok": true,
+      "detail": "[{\"k\":1,\"n\":1,\"w\":1,\"lit\":216,\"hash\":974122542},{\"k\":3,\"n\":3,\"w\":1,\"lit\":243,\"hash\":151014395},{\"k\":5,\"n\":5,\"w\":1,\"lit\":276,\"hash\":1808242353},{\"k\":10,\"n\":10,\"w\":2,\"lit\":450,\"hash\":338376127},{\"k\":15,\"n\":15,\"w\":3,\"lit\":564,\"hash\":-914487685}]"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): taking one module off changes the form, adding it again gives the very same picture",
+      "ok": true,
+      "detail": "{\"last\":2406,\"less\":[14,1556985877],\"again\":[15,-914487685],\"full\":-914487685}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): saving and loading keeps the identity, the modules and every drawn form",
+      "ok": true,
+      "detail": "{\"n\":16,\"art\":[{\"base\":\"carbon\",\"mark\":14221650,\"style\":\"lattice\"},{\"base\":\"carbon\",\"mark\":14221650,\"style\":\"lattice\"}],\"other\":[]}"
+    },
+    {
+      "name": "k3 (land mechanical 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): the architecture is chosen by a tap, shown as chosen, fits the screen and says that function and economy stay the same",
+      "ok": true,
+      "detail": "{\"text\":\"Üretim ve mimari Mekanik Biyo-organik Yapılar büyütülür: kabuk, zar, damar, kök sondajı, enerji kesesi. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar — Biyo-organik: biyolaboratuvarda endüstriyel biyokütleden (besin + çözücü + karbon) büyütülür; az mineral, limanda kendini onarır. Karşılığı\",\"inside\":true,\"on\":[\"Biyo-organik\"],\"cfg\":\"biological\"}"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): every building carries its people's craft, base element and one race mark; complexes draw a form, not dots",
+      "ok": true,
+      "detail": "{\"a0\":{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":14221650,\"style\":\"lattice\"},\"lit\":[217,215,226,231,258,212,217,256,248,217,224,217,215,217,217]}"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): native growth and buildings are drawn near and at middle distance; a still picture makes no new sprites at any distance",
+      "ok": true,
+      "detail": "[{\"k\":\"near\",\"r\":2007,\"flora\":32,\"groups\":6,\"forms\":6,\"anew\":0},{\"k\":\"mid\",\"r\":602,\"flora\":19,\"groups\":13,\"forms\":13,\"anew\":0},{\"k\":\"far\",\"r\":161,\"flora\":0,\"groups\":10,\"anew\":0}]"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): HUD 70, 100 and 120 % stay on the screen; the role symbols stay over the new buildings",
+      "ok": true,
+      "detail": "[{\"k\":70,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10},{\"k\":120,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10},{\"k\":100,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10}]"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): one full-automation zone set by taps works 20 days with the colony's own stock and crews: inside its tiles and its budget, never razing",
+      "ok": true,
+      "detail": "{\"zone\":{\"id\":299,\"from\":0,\"to\":0,\"auto\":\"full\",\"spent\":0,\"budget\":500},\"log\":{\"out\":0,\"open\":1,\"razed\":0},\"modules\":[30,32]}"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): one complex grown from the card has 1, 3, 5, 10 and 15 modules in 1, 1, 1, 2 and 3 slots, and its drawn body grows at every step",
+      "ok": true,
+      "detail": "[{\"k\":1,\"n\":1,\"w\":1,\"lit\":217,\"hash\":-1607092566},{\"k\":3,\"n\":3,\"w\":1,\"lit\":246,\"hash\":236647051},{\"k\":5,\"n\":5,\"w\":1,\"lit\":277,\"hash\":-1320548386},{\"k\":10,\"n\":10,\"w\":2,\"lit\":454,\"hash\":-628762397},{\"k\":15,\"n\":15,\"w\":3,\"lit\":567,\"hash\":1859605571}]"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): taking one module off changes the form, adding it again gives the very same picture",
+      "ok": true,
+      "detail": "{\"last\":2406,\"less\":[14,-1108018959],\"again\":[15,1859605571],\"full\":1859605571}"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): saving and loading keeps the identity, the modules and every drawn form",
+      "ok": true,
+      "detail": "{\"n\":16,\"art\":[{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":14221650,\"style\":\"lattice\"},{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":14221650,\"style\":\"lattice\"}],\"other\":[]}"
+    },
+    {
+      "name": "k3 (land bio-organic 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): the architecture is chosen by a tap, shown as chosen, fits the screen and says that function and economy stay the same",
+      "ok": true,
+      "detail": "{\"text\":\"Üretim ve mimari Mekanik Biyo-organik Yapılar büyütülür: kabuk, zar, damar, kök sondajı, enerji kesesi. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar — Biyo-organik: biyolaboratuvarda endüstriyel biyokütleden (besin + çözücü + karbon) büyütülür; az mineral, limanda kendini onarır. Karşılığı\",\"inside\":true,\"on\":[\"Biyo-organik\"],\"cfg\":\"biological\"}"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): every building carries its people's craft, base element and one race mark; complexes draw a form, not dots",
+      "ok": true,
+      "detail": "{\"a0\":{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":13042034,\"style\":\"shell\"},\"lit\":[213,214,223,233,261,210,213,255,213,249,213,249,213,213]}"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): native growth and buildings are drawn near and at middle distance; a still picture makes no new sprites at any distance",
+      "ok": true,
+      "detail": "[{\"k\":\"near\",\"r\":2764,\"flora\":28,\"groups\":6,\"forms\":6,\"anew\":0},{\"k\":\"mid\",\"r\":829,\"flora\":15,\"groups\":13,\"forms\":13,\"anew\":0},{\"k\":\"far\",\"r\":221,\"flora\":0,\"groups\":17,\"anew\":0}]"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): HUD 70, 100 and 120 % stay on the screen; the role symbols stay over the new buildings",
+      "ok": true,
+      "detail": "[{\"k\":70,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":17},{\"k\":120,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":17},{\"k\":100,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":17}]"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): one full-automation zone set by taps works 20 days with the colony's own stock and crews: inside its tiles and its budget, never razing",
+      "ok": true,
+      "detail": "{\"zone\":{\"id\":290,\"from\":0,\"to\":0,\"auto\":\"full\",\"spent\":0,\"budget\":500},\"log\":{\"out\":0,\"open\":1,\"razed\":0},\"modules\":[30,32]}"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): one complex grown from the card has 1, 3, 5, 10 and 15 modules in 1, 1, 1, 2 and 3 slots, and its drawn body grows at every step",
+      "ok": true,
+      "detail": "[{\"k\":1,\"n\":1,\"w\":1,\"lit\":213,\"hash\":-1185552179},{\"k\":3,\"n\":3,\"w\":1,\"lit\":246,\"hash\":-70890421},{\"k\":5,\"n\":5,\"w\":1,\"lit\":281,\"hash\":235142025},{\"k\":10,\"n\":10,\"w\":2,\"lit\":459,\"hash\":-206563846},{\"k\":15,\"n\":15,\"w\":3,\"lit\":581,\"hash\":745247816}]"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): taking one module off changes the form, adding it again gives the very same picture",
+      "ok": true,
+      "detail": "{\"last\":2017,\"less\":[14,-665973055],\"again\":[15,745247816],\"full\":745247816}"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): saving and loading keeps the identity, the modules and every drawn form",
+      "ok": true,
+      "detail": "{\"n\":15,\"art\":[{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":13042034,\"style\":\"shell\"},{\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":13042034,\"style\":\"shell\"}],\"other\":[]}"
+    },
+    {
+      "name": "k3 (subsea bio-organic 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): the architecture is chosen by a tap, shown as chosen, fits the screen and says that function and economy stay the same",
+      "ok": true,
+      "detail": "{\"text\":\"Üretim ve mimari Mekanik Biyo-organik Yapılar makine gibi kurulur: panel, kafes, sondaj kulesi, reaktör. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar — Mekanik: atölyede yapısal alaşım, bileşen ve iletken telle hızlı montaj; batarya, çözücü veya sentetik yakıt; çevreye dayanıklı modüller. \",\"inside\":true,\"on\":[\"Mekanik\"],\"cfg\":\"mechanical\"}"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): every building carries its people's craft, base element and one race mark; complexes draw a form, not dots",
+      "ok": true,
+      "detail": "{\"a0\":{\"base\":\"carbon\",\"mark\":13042034,\"style\":\"shell\"},\"lit\":[215,216,225,235,259,216,218,254,218,252,218,252,218,216]}"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): native growth and buildings are drawn near and at middle distance; a still picture makes no new sprites at any distance",
+      "ok": true,
+      "detail": "[{\"k\":\"near\",\"r\":2007,\"flora\":25,\"groups\":6,\"forms\":6,\"anew\":0},{\"k\":\"mid\",\"r\":602,\"flora\":13,\"groups\":13,\"forms\":13,\"anew\":0},{\"k\":\"far\",\"r\":161,\"flora\":0,\"groups\":10,\"anew\":0}]"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): HUD 70, 100 and 120 % stay on the screen; the role symbols stay over the new buildings",
+      "ok": true,
+      "detail": "[{\"k\":70,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10},{\"k\":120,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10},{\"k\":100,\"boxes\":2,\"inside\":true,\"side\":0,\"icons\":2,\"groups\":10}]"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): one full-automation zone set by taps works 20 days with the colony's own stock and crews: inside its tiles and its budget, never razing",
+      "ok": true,
+      "detail": "{\"zone\":{\"id\":290,\"from\":0,\"to\":0,\"auto\":\"full\",\"spent\":0,\"budget\":500},\"log\":{\"out\":0,\"open\":1,\"razed\":0},\"modules\":[30,32]}"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): one complex grown from the card has 1, 3, 5, 10 and 15 modules in 1, 1, 1, 2 and 3 slots, and its drawn body grows at every step",
+      "ok": true,
+      "detail": "[{\"k\":1,\"n\":1,\"w\":1,\"lit\":216,\"hash\":-737629739},{\"k\":3,\"n\":3,\"w\":1,\"lit\":246,\"hash\":-524595258},{\"k\":5,\"n\":5,\"w\":1,\"lit\":283,\"hash\":-647422035},{\"k\":10,\"n\":10,\"w\":2,\"lit\":461,\"hash\":629345357},{\"k\":15,\"n\":15,\"w\":3,\"lit\":583,\"hash\":470629612}]"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): taking one module off changes the form, adding it again gives the very same picture",
+      "ok": true,
+      "detail": "{\"last\":2017,\"less\":[14,-1354303918],\"again\":[15,470629612],\"full\":470629612}"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): saving and loading keeps the identity, the modules and every drawn form",
+      "ok": true,
+      "detail": "{\"n\":15,\"art\":[{\"base\":\"carbon\",\"mark\":13042034,\"style\":\"shell\"},{\"base\":\"carbon\",\"mark\":13042034,\"style\":\"shell\"}],\"other\":[]}"
+    },
+    {
+      "name": "k3 (subsea mechanical 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

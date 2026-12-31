@@ -1,0 +1,130 @@
+{
+  "when": "2026-12-31T11:17:50.691Z",
+  "commit": "e3c3142dd71e77d68dcfc6bced50e334ef0e7f58",
+  "parts": [
+    "yersecd"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "yersecd 863x360: a building nobody has seen has no mark at all",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecd 863x360: the scout gets there and sees it",
+      "ok": true,
+      "detail": "{\"6\":[{\"sector\":34,\"slot\":0,\"width\":1,\"family\":\"energy\",\"owner\":21,\"tick\":5460}]}"
+    },
+    {
+      "name": "yersecd 863x360: in sight the building itself stands there, without \"?\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: out of sight a \"?\" stays at the place, whatever became of it",
+      "ok": true,
+      "detail": "{\"marks\":1,\"things\":1}"
+    },
+    {
+      "name": "yersecd 863x360: \"Faaliyet\" neither shows nor hides it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: a tap tells kind, owner then and hour, and that the present state is unknown",
+      "ok": true,
+      "detail": "Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s34 Son gözlem: Gün 5 · 02:00 (8 sa önce) Görüş dışında: mevcut durum bilinmiyor. Ayrıntı"
+    },
+    {
+      "name": "yersecd 863x360: nothing hidden in the card: no damage, stock, people or id of the thing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: it is no target: closing and reading on are all the card offers",
+      "ok": true,
+      "detail": "[\"Ayrıntı\"]"
+    },
+    {
+      "name": "yersecd 863x360: the details say no more than the card",
+      "ok": true,
+      "detail": "✕ Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s34 Son gözlem: Gün 5 · 02:00 (8 sa önce) Görüş dışında: mevcut durum bilinmiyor."
+    },
+    {
+      "name": "yersecd 863x360: with the planet a dot there is no mark",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: back in sight of the empty place, the \"?\" is taken off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: a building nobody has seen has no mark at all",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecd 640x360: the scout gets there and sees it",
+      "ok": true,
+      "detail": "{\"6\":[{\"sector\":6,\"slot\":0,\"width\":1,\"family\":\"energy\",\"owner\":21,\"tick\":420}]}"
+    },
+    {
+      "name": "yersecd 640x360: in sight the building itself stands there, without \"?\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: out of sight a \"?\" stays at the place, whatever became of it",
+      "ok": true,
+      "detail": "{\"marks\":1,\"things\":1}"
+    },
+    {
+      "name": "yersecd 640x360: \"Faaliyet\" neither shows nor hides it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: a tap tells kind, owner then and hour, and that the present state is unknown",
+      "ok": true,
+      "detail": "Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s6 Son gözlem: Gün 1 · 11:00 (11 sa önce) Görüş dışında: mevcut durum bilinmiyor. Ayrıntı"
+    },
+    {
+      "name": "yersecd 640x360: nothing hidden in the card: no damage, stock, people or id of the thing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: it is no target: closing and reading on are all the card offers",
+      "ok": true,
+      "detail": "[\"Ayrıntı\"]"
+    },
+    {
+      "name": "yersecd 640x360: the details say no more than the card",
+      "ok": true,
+      "detail": "✕ Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s6 Son gözlem: Gün 1 · 11:00 (11 sa önce) Görüş dışında: mevcut durum bilinmiyor."
+    },
+    {
+      "name": "yersecd 640x360: with the planet a dot there is no mark",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: back in sight of the empty place, the \"?\" is taken off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecd 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

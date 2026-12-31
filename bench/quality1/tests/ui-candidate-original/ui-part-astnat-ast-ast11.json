@@ -1,0 +1,577 @@
+{
+  "when": "2026-12-31T06:59:29.404Z",
+  "commit": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "parts": [
+    "astnat",
+    "ast",
+    "ast11"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "astnat 863x360 sucul mekanik: an ordinary start: no craft, no run, no research for it, the stone not measured",
+      "ok": true,
+      "detail": "{\"craft\":0,\"stone\":0,\"tech\":false,\"runs\":0}"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: an ordinary start: no craft, no run, no research for it, the stone not measured",
+      "ok": true,
+      "detail": "{\"craft\":0,\"stone\":0,\"tech\":false,\"runs\":0}"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the colony has an observatory of its own",
+      "ok": true,
+      "detail": "{\"now\":123,\"first\":50,\"observation\":56,\"observatory\":123}"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the colony has an observatory of its own",
+      "ok": true,
+      "detail": "{\"now\":230,\"first\":190,\"observation\":196,\"observatory\":230}"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: its orbit is measured; the card tells what it is and leads to the mining screen",
+      "ok": true,
+      "detail": "PU-263 yakalanmış asteroit · yörüngesi ölçüldü Önce bunu gözle ✓ Tespit ✓ Yörünge Uzaktan tanıma %0 Uzay bilimi araştırılmalı. Uzay bilimi › ◉ Sonda gönder 🔒 Yörünge prensibi araştırılmalı Araştır › ⤓ Yüzeye iniş 🔒 Yörünge prensibi araştırılmalı Araştır › ⛏ "
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: and says that ore is not read from here",
+      "ok": true,
+      "detail": "Yapısı ancak sınıf olarak okunur: hangi karoda ne kadar cevher olduğunu yerinde tarama söyler."
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the way there opens the form with this stone chosen",
+      "ok": true,
+      "detail": "yakalanmış asteroit · yarıçap 7 km · yanı başınızda: 326.772 km"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: nothing is told of its ground",
+      "ok": true,
+      "detail": "Zemini okunmadı: cevheri belirsiz. Giden araç önce yörüngeden tarar, belirti olan karoya tutunur, yerinde okur, sonra kazar."
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the ready miner was flown there and back: it brings tonnes home",
+      "ok": true,
+      "detail": "Asteroit madencisi ✓ varış ~3,7 gün · dönüş ~4,1 gün · eve 6 t Bunu kullan ›"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: its orbit is measured; the card tells what it is and leads to the mining screen",
+      "ok": true,
+      "detail": "TT-197 yakalanmış asteroit · yörüngesi ölçüldü Hedefi bırak ✓ Tespit ✓ Yörünge Uzaktan tanıma %0 Uzay bilimi araştırılmalı. Uzay bilimi › ◉ Sonda gönder yörüngeye girer, yüzünü haritalar (0/12 karo) ⤓ Yüzeye iniş tutunur, zemini yerinde okur; dönmez ⛏ Cevher g"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: and says that ore is not read from here",
+      "ok": true,
+      "detail": "Yapısı ancak sınıf olarak okunur: hangi karoda ne kadar cevher olduğunu yerinde tarama söyler."
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the way there opens the form with this stone chosen",
+      "ok": true,
+      "detail": "yakalanmış asteroit · yarıçap 21 km · yanı başınızda: 189.115 km"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: nothing is told of its ground",
+      "ok": true,
+      "detail": "Zemini okunmadı: cevheri belirsiz. Giden araç önce yörüngeden tarar, belirti olan karoya tutunur, yerinde okur, sonra kazar."
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the ready miner was flown there and back: it brings tonnes home",
+      "ok": true,
+      "detail": "Asteroit madencisi ✓ varış ~37 sa · dönüş ~47 sa · eve 1 t Kompozit gövde ve depo daha hafiftir, daha çok yük bırakabilir (henüz denenmedi): Kaburgalı kabuk gövde: malzeme için araştırma gerekli: Malzeme fiziği⌬ Malzeme fiziği Bunu kullan ›"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: it is built from the own stock and there is a pad",
+      "ok": true,
+      "detail": "{\"now\":867,\"first\":50,\"observation\":56,\"observatory\":123,\"measured\":375,\"research\":414,\"built\":867,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\"]}"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the way is flown beforehand: there, back, and the load",
+      "ok": true,
+      "detail": "✓ varış ~3,7 gün · dönüş ~4,3 gün · eve en çok 6 t getirir. Kazı süresi tenöre ve enerjiye bağlıdır."
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the run stands",
+      "ok": true,
+      "detail": "{\"to\":442,\"craft\":2897,\"minT\":2,\"repeat\":true}"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: it is built from the own stock and there is a pad",
+      "ok": true,
+      "detail": "{\"now\":796,\"first\":190,\"observation\":196,\"observatory\":230,\"measured\":488,\"shotFound\":1,\"research\":488,\"design\":512,\"built\":796,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\",\"malzeme bekliyor: 2 kalem eksik\"]}"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the way is flown beforehand: there, back, and the load",
+      "ok": true,
+      "detail": "✓ varış ~42 sa · dönüş ~2,1 gün · eve en çok 1 t getirir. Kazı süresi tenöre ve enerjiye bağlıdır."
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the run stands",
+      "ok": true,
+      "detail": "{\"to\":466,\"craft\":2798,\"minT\":1,\"repeat\":true}"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: it holds on to the stone with its anchor",
+      "ok": true,
+      "detail": "{\"on\":442,\"sector\":6,\"angle\":0.5416812483888003,\"speedMs\":0.400060745566151,\"held\":true}"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: its card tells the ground, the hold and what it does",
+      "ok": true,
+      "detail": "PU-263 · s6 zeminine tutunuyor · temas hızı 0,4 m/s | Kazıyor: alüminyum · son saatte 68 kg · sıradaki tonun 68 kg'ı hazır | Alüminyum ≈ 9.000 t · tenör ~%20 · ~84 kg/sakazılıyor"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the card fits the screen",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[599,54,829,308],\"scroll\":0}"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: it holds on to the stone with its anchor",
+      "ok": true,
+      "detail": "{\"on\":466,\"sector\":3,\"angle\":0.29171362980756443,\"speedMs\":0.40006025531743844,\"held\":true}"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: its card tells the ground, the hold and what it does",
+      "ok": true,
+      "detail": "TT-197 · s3 zeminine tutunuyor · temas hızı 0,4 m/s | Kazıyor: demir · son saatte 181 kg · sıradaki tonun 181 kg'ı hazır | Demir ≈ 3.700 t · tenör ~%50 · ~170 kg/sakazılıyor"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the ore came home into a store; what left the stone is what was delivered",
+      "ok": true,
+      "detail": "{\"dug\":{\"aluminum\":6},\"trips\":1,\"t\":6,\"held\":{},\"log\":{\"now\":1190,\"first\":1190,\"observation\":56,\"observatory\":123,\"measured\":375,\"research\":414,\"built\":867,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\"],\"launched\":873,\"anchored\":966,\"digging\":973}}"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the card fits the screen",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[376,54,606,308],\"scroll\":0}"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: the craft is in the yard: its card on the map is gone, not left empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the ore came home into a store; what left the stone is what was delivered",
+      "ok": true,
+      "detail": "{\"dug\":{\"iron\":2},\"trips\":1,\"t\":2,\"held\":{},\"log\":{\"now\":1033,\"first\":1033,\"observation\":196,\"observatory\":230,\"measured\":488,\"shotFound\":1,\"research\":488,\"design\":512,\"built\":796,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\",\"malzeme bekliyor: 2 kalem eksik\"],\"launched\":897,\"anchored\":947,\"digging\":954}}"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: the craft is in the yard: its card on the map is gone, not left empty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: without another order it flew again and delivered again",
+      "ok": true,
+      "detail": "Depoya giren: 2 sefer, 12 t {\"now\":1517,\"first\":1190,\"observation\":56,\"observatory\":123,\"measured\":375,\"research\":414,\"built\":867,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\"],\"launched\":873,\"anchored\":966,\"digging\":973,\"second\":1517}"
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: nobody lives on the stone, no store below zero, no crisis",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "astnat 863x360 sucul mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: without another order it flew again and delivered again",
+      "ok": true,
+      "detail": "Depoya giren: 2 sefer, 4 t {\"now\":1274,\"first\":1033,\"observation\":196,\"observatory\":230,\"measured\":488,\"shotFound\":1,\"research\":488,\"design\":512,\"built\":796,\"waits\":[\"malzeme bekliyor: 1 kalem eksik\",\"malzeme bekliyor: 2 kalem eksik\"],\"launched\":897,\"anchored\":947,\"digging\":954,\"second\":1274}"
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: nobody lives on the stone, no store below zero, no crisis",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "astnat 640x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ast 640x360: no sign of a stone nobody has found",
+      "ok": true,
+      "detail": "{\"hidden\":9,\"stones\":null}"
+    },
+    {
+      "name": "ast 640x360: the mining screen names none of them",
+      "ok": true,
+      "detail": "Araçlar Tasarım Üretim Filo (0) Uzay ‹ Uzay Asteroit maden görevleri Kilitli: küçük bir gövdede tutunup kazmak ayrı bir araştırmadır. ⌬ Asteroit madenciliği 1 · Hedef asteroit Bilinen bir asteroit yok. Gözlemevi bulur ve"
+    },
+    {
+      "name": "ast 863x360: no sign of a stone nobody has found",
+      "ok": true,
+      "detail": "{\"hidden\":9,\"stones\":null}"
+    },
+    {
+      "name": "ast 640x360: nor does the sky screen, or anything else on the page",
+      "ok": true,
+      "detail": "YEREL +378 kW 3,3k t 1,5M 500.000 0 Gün 1 · 00:03 1× 🔓 ⌂ Yüzey Yeraltı Yörünge ✂ Kesit Faaliyet Simgeler ‹ Harita ARAŞTIRMA 0 +1/sa 0 +1/sa 0 +1/sa ‹ Bilim ağa"
+    },
+    {
+      "name": "ast 863x360: the mining screen names none of them",
+      "ok": true,
+      "detail": "Araçlar Tasarım Üretim Filo (0) Uzay ‹ Uzay Asteroit maden görevleri Kilitli: küçük bir gövdede tutunup kazmak ayrı bir araştırmadır. ⌬ Asteroit madenciliği 1 · Hedef asteroit Bilinen bir asteroit yok. Gözlemevi bulur ve"
+    },
+    {
+      "name": "ast 640x360: HUD 70%: mining form fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 120%: mining form fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: nor does the sky screen, or anything else on the page",
+      "ok": true,
+      "detail": "YEREL +378 kW 3,3k t 1,5M 500.000 0 Gün 1 · 00:04 1× 🔓 ⌂ Yüzey Yeraltı Yörünge ✂ Kesit Faaliyet Simgeler ‹ Harita ARAŞTIRMA Biyolojik 0 +1/sa Teknik 0 +1/sa Uz"
+    },
+    {
+      "name": "ast 640x360: HUD 100%: mining form fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 70%: mining form fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 120%: mining form fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 100%: mining form fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: one tap starts the run",
+      "ok": true,
+      "detail": "PU-263 · Asteroit madencisi #455 ▸ başlıyor cevher: en çok eksik olan · asgari 1 t · boşaltma: yer olan karo · tekrarlı Depoya giren: 0 sefer, 0 t Duraklat Tekrar: açık Görevi bırak Asteroit ›"
+    },
+    {
+      "name": "ast 640x360: HUD 70%: run card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 120%: run card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 100%: run card fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: one tap starts the run",
+      "ok": true,
+      "detail": "PU-263 · Asteroit madencisi #455 ▸ başlıyor cevher: en çok eksik olan · asgari 1 t · boşaltma: yer olan karo · tekrarlı Depoya giren: 0 sefer, 0 t Duraklat Tekrar: açık Görevi bırak Asteroit ›"
+    },
+    {
+      "name": "ast 640x360: paused: a day later nothing was started",
+      "ok": true,
+      "detail": "❚❚ Duraklatıldı"
+    },
+    {
+      "name": "ast 863x360: HUD 70%: run card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: resumed, and told to fly once only",
+      "ok": true,
+      "detail": "cevher: en çok eksik olan · asgari 1 t · boşaltma: yer olan karo · tek sefer"
+    },
+    {
+      "name": "ast 863x360: HUD 120%: run card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 100%: run card fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: paused: a day later nothing was started",
+      "ok": true,
+      "detail": "❚❚ Duraklatıldı"
+    },
+    {
+      "name": "ast 863x360: resumed, and told to fly once only",
+      "ok": true,
+      "detail": "cevher: en çok eksik olan · asgari 1 t · boşaltma: yer olan karo · tek sefer"
+    },
+    {
+      "name": "ast 640x360: in orbit its card tells how far the look from above has come",
+      "ok": true,
+      "detail": "Yörüngeden tarıyor: 3/12 karo | "
+    },
+    {
+      "name": "ast 863x360: in orbit its card tells how far the look from above has come",
+      "ok": true,
+      "detail": "Yörüngeden tarıyor: 3/12 karo | "
+    },
+    {
+      "name": "ast 640x360: HUD 70%: craft card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[445,38,606,324],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 120%: craft card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[356,65,599,298],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 100%: craft card fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[376,54,606,308],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 70%: craft card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[668,38,829,324],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 120%: craft card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[546,65,822,298],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 100%: craft card fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[599,54,829,308],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: a tap on its ground chooses that tile",
+      "ok": true,
+      "detail": "{\"kind\":\"sector\",\"bodyId\":442,\"index\":9,\"frac\":0.4999999999999982}"
+    },
+    {
+      "name": "ast 640x360: its card tells of no air, sea or people",
+      "ok": true,
+      "detail": "PU-263 · s9 Görüş dışı (harita) Yörüngeden belirti: s5 yüzeyde orta · s6 derinde orta · s7 derinde orta · s8 derinde orta. Türü ve miktarı yerinde okunur. Kapalı habitatla yaşanır Yüzey: ova Eğim: %0,1 Cevher: bilinmiyor Asteroit madencisi › yüzeyde, s6 ◉ Yörü"
+    },
+    {
+      "name": "ast 863x360: a tap on its ground chooses that tile",
+      "ok": true,
+      "detail": "{\"kind\":\"sector\",\"bodyId\":442,\"index\":9,\"frac\":0.4999999999999982}"
+    },
+    {
+      "name": "ast 863x360: its card tells of no air, sea or people",
+      "ok": true,
+      "detail": "PU-263 · s9 Görüş dışı (harita) Yörüngeden belirti: s5 yüzeyde orta · s6 derinde orta · s7 derinde orta · s8 derinde orta. Türü ve miktarı yerinde okunur. Kapalı habitatla yaşanır Yüzey: ova Eğim: %0,1 Cevher: bilinmiyor Asteroit madencisi › yüzeyde, s6 ◉ Yörü"
+    },
+    {
+      "name": "ast 640x360: and leads to the mining screen of this stone",
+      "ok": true,
+      "detail": "PU-263"
+    },
+    {
+      "name": "ast 863x360: and leads to the mining screen of this stone",
+      "ok": true,
+      "detail": "PU-263"
+    },
+    {
+      "name": "ast 640x360: two fingers zoom in on it",
+      "ok": true,
+      "detail": "[67.5,157.5]"
+    },
+    {
+      "name": "ast 640x360: one finger turns the followed stone under the view",
+      "ok": true,
+      "detail": "[{\"x\":320,\"y\":180,\"r\":252,\"rot\":-11.238132880381123},{\"x\":320,\"y\":180,\"r\":252,\"rot\":-10.748175554127394}]"
+    },
+    {
+      "name": "ast 863x360: two fingers zoom in on it",
+      "ok": true,
+      "detail": "[67.5,157.5]"
+    },
+    {
+      "name": "ast 640x360: a long press opens what lies there",
+      "ok": true,
+      "detail": "{\"kind\":\"sector\",\"bodyId\":442,\"index\":8,\"frac\":0.5642504354715658}"
+    },
+    {
+      "name": "ast 863x360: one finger turns the followed stone under the view",
+      "ok": true,
+      "detail": "[{\"x\":431.5,\"y\":180,\"r\":252,\"rot\":-5.344263708426091},{\"x\":431.5,\"y\":180,\"r\":252,\"rot\":-4.854306382172363}]"
+    },
+    {
+      "name": "ast 863x360: a long press opens what lies there",
+      "ok": true,
+      "detail": "{\"kind\":\"sector\",\"bodyId\":442,\"index\":8,\"frac\":0.5642504354715676}"
+    },
+    {
+      "name": "ast 640x360: the run has its sign at the stone, with the activity layer only",
+      "ok": true,
+      "detail": "{\"off\":{\"signs\":1,\"joined\":0,\"pebbles\":0,\"runs\":0,\"tails\":0},\"on\":{\"signs\":1,\"joined\":0,\"pebbles\":0,\"runs\":1,\"tails\":0}}"
+    },
+    {
+      "name": "ast 640x360: given up, the run is gone and the craft stays where it holds on",
+      "ok": true,
+      "detail": "{\"id\":934,\"sector\":6}"
+    },
+    {
+      "name": "ast 863x360: the run has its sign at the stone, with the activity layer only",
+      "ok": true,
+      "detail": "{\"off\":{\"signs\":1,\"joined\":0,\"pebbles\":0,\"runs\":0,\"tails\":0},\"on\":{\"signs\":1,\"joined\":0,\"pebbles\":0,\"runs\":1,\"tails\":0}}"
+    },
+    {
+      "name": "ast 863x360: given up, the run is gone and the craft stays where it holds on",
+      "ok": true,
+      "detail": "{\"id\":934,\"sector\":6}"
+    },
+    {
+      "name": "ast 640x360: two hundred stones: far off their signs join into a few with a count",
+      "ok": true,
+      "detail": "{\"known\":200,\"signs\":3,\"joined\":197,\"pebbles\":0,\"runs\":0,\"tails\":0}"
+    },
+    {
+      "name": "ast 863x360: two hundred stones: far off their signs join into a few with a count",
+      "ok": true,
+      "detail": "{\"known\":200,\"signs\":3,\"joined\":197,\"pebbles\":0,\"runs\":0,\"tails\":0}"
+    },
+    {
+      "name": "ast 640x360: closer, they come apart",
+      "ok": true,
+      "detail": "{\"signs\":48,\"joined\":122,\"pebbles\":0,\"runs\":0,\"tails\":0}"
+    },
+    {
+      "name": "ast 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ast 863x360: closer, they come apart",
+      "ok": true,
+      "detail": "{\"signs\":58,\"joined\":142,\"pebbles\":0,\"runs\":0,\"tails\":0}"
+    },
+    {
+      "name": "ast 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: a light load: the lighter craft and what it asks for are named, with the way there",
+      "ok": true,
+      "detail": "Kompozit gövde ve depo daha hafiftir, daha çok yük bırakabilir (henüz denenmedi): Kaburgalı kabuk gövde: malzeme için araştırma gerekli: Malzeme fiziği⌬ Malzeme fiziği"
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: unread ground: it says so, and names no ore, grade or amount of the stone",
+      "ok": true,
+      "detail": "Orada: cevher henüz belirsiz; ilk sefer keşiftir ve boş dönebilir. Bir sefer (tahmin): 184 t sentetik yakıt + yeni kalkış kademesi (5 t yapısal alaşım, 2 t bileşen; 390 iş). Rampa kalkışta 100 kW ister; kazının elektriği araçtandır. Tekrar: zemin okunana kadar tek sefer önerilir."
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: the trip is told in tonnes and marked an estimate, no price and no score",
+      "ok": true,
+      "detail": "Bir sefer (tahmin): 184 t sentetik yakıt + yeni kalkış kademesi (5 t yapısal alaşım, 2 t bileşen; 390 iş). Rampa kalkışta 100 kW ister; kazının elektriği araçtandır. Tekrar: zemin okunana kadar tek sefer önerilir."
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: an ore home does not have: said as read, with grade and time there",
+      "ok": true,
+      "detail": "Evde: titanyum okunan hiçbir karoda yok. Orada: titanyum 1.963 t, tenör %23,2; 6 t için ~9,4 gün kazı (ışık matkabı zamanın %27 kadarında besler). Bir sefer (tahmin): 184 t sentetik yakıt + yeni kalkış kademesi (5 t yapısal alaşım, 2 t bileşen; 390 iş). Rampa kalkışta 100 kW ister; kazının elektriği araçtandır. Tekrar: uygun; bu cevher olmadan bazı malzemeler hiç yapılamıyor."
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: after the trial the cost is told to the tonne that comes home",
+      "ok": true,
+      "detail": "{\"load\":4,\"flown\":\"Evde: titanyum okunan hiçbir karoda yok. Orada: titanyum 1.963 t, tenör %23,2; 4 t için ~6,2 gün kazı (ışık matkabı zamanın %27 kadarında besler). Bir sefer (tahmin): 184 t sentetik yakıt + yeni kalkış kademesi (5 t yapısal alaşım, 2 t bileşen; 390 iş) → eve gelen ton başına ~46 t itici. Rampa kalkışta 100 kW ister; kazının elektriği araçtandır. Tekrar: uygun; bu cevher olmadan bazı malzemeler hiç yapılamıyor, yatak ~490 sefere yeter.\"}"
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: HUD 70%: the comparison is reached by scrolling and nothing is cut",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"over\":0,\"seen\":true,\"px\":10.8333,\"small\":[]}"
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: HUD 120%: the comparison is reached by scrolling and nothing is cut",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"over\":0,\"seen\":true,\"px\":10.8333,\"small\":[]}"
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: HUD 100%: the comparison is reached by scrolling and nothing is cut",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"over\":0,\"seen\":true,\"px\":10.8333,\"small\":[]}"
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: the button to start stays within reach under it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: an ore home has: the mine at home is named as the cheaper way, a repeat is not advised",
+      "ok": true,
+      "detail": "Evde: titanyum okundu, ~9.000 t kendi karonuzda. Gezegen madeni saatte tonlarla kazar: bu cevher için asteroit pahalı yoldur. Orada: titanyum 1.963 t, tenör %23,2; 4 t için ~6,2 gün kazı (ışık matkabı zamanın %27 kadarında besler). Bir sefer (tahmin): 184 t sentetik yakıt + yeni kalkış kademesi (5 t yapısal alaşım, 2 t bileşen; 390 iş) → eve gelen ton başına ~46 t itici. Rampa kalkışta 100 kW ister; kazının elektriği araçtandır. Tekrar: önerilmez; bu cevher evde var."
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: the player may start all the same",
+      "ok": true,
+      "detail": "{\"load\":4}"
+    },
+    {
+      "name": "ast11 640x360 sucul mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: unread ground: it says so, and names no ore, grade or amount of the stone",
+      "ok": true,
+      "detail": "Orada: cevher henüz belirsiz; ilk sefer keşiftir ve boş dönebilir. Bir sefer (tahmin): 200 t endüstriyel biyokütle + yeni kalkış kademesi (14 t endüstriyel biyokütle, 2 t silikat (taş), 1 t karbon; 450 iş). Rampa kalkışta 100 kW ister; kazının elektriği araçtandır. Tekrar: zemin okunana kadar tek sefer önerilir."
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: the trip is told in tonnes and marked an estimate, no price and no score",
+      "ok": true,
+      "detail": "Bir sefer (tahmin): 200 t endüstriyel biyokütle + yeni kalkış kademesi (14 t endüstriyel biyokütle, 2 t silikat (taş), 1 t karbon; 450 iş). Rampa kalkışta 100 kW ister; kazının elektriği araçtandır. Tekrar: zemin okunana kadar tek sefer önerilir."
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: an ore home does not have: said as read, with grade and time there",
+      "ok": true,
+      "detail": "Evde: titanyum okunan hiçbir karoda yok. Orada: titanyum 1.963 t, tenör %23,2; 5 t için ~10,6 gün kazı (ışık matkabı zamanın %25 kadarında besler). Bir sefer (tahmin): 200 t endüstriyel biyokütle + yeni kalkış kademesi (14 t endüstriyel biyokütle, 2 t silikat (taş), 1 t karbon; 450 iş). Rampa kalkışta 100 kW ister; kazının elektriği araçtandır. Tekrar: uygun; bu cevher olmadan bazı malzemeler hiç yapılamıyor."
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: after the trial the cost is told to the tonne that comes home",
+      "ok": true,
+      "detail": "{\"load\":0,\"flown\":\"Evde: titanyum okunan hiçbir karoda yok. Orada: titanyum 1.963 t, tenör %23,2; 5 t için ~10,6 gün kazı (ışık matkabı zamanın %25 kadarında besler). Bir sefer (tahmin): 200 t endüstriyel biyokütle + yeni kalkış kademesi (14 t endüstriyel biyokütle, 2 t silikat (taş), 1 t karbon; 450 iş). Rampa kalkışta 100 kW ister; kazının elektriği araçtandır. Tekrar: uygun; bu cevher olmadan bazı malzemeler hiç yapılamıyor.\"}"
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: HUD 70%: the comparison is reached by scrolling and nothing is cut",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"over\":0,\"seen\":true,\"px\":10.8333,\"small\":[]}"
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: HUD 120%: the comparison is reached by scrolling and nothing is cut",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"over\":0,\"seen\":true,\"px\":10.8333,\"small\":[]}"
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: HUD 100%: the comparison is reached by scrolling and nothing is cut",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"over\":0,\"seen\":true,\"px\":10.8333,\"small\":[]}"
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: the button to start stays within reach under it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: an ore home has: the mine at home is named as the cheaper way, a repeat is not advised",
+      "ok": true,
+      "detail": "Evde: titanyum okundu, ~9.000 t kendi karonuzda. Gezegen madeni saatte tonlarla kazar: bu cevher için asteroit pahalı yoldur. Orada: titanyum 1.963 t, tenör %23,2; 5 t için ~10,6 gün kazı (ışık matkabı zamanın %25 kadarında besler). Bir sefer (tahmin): 200 t endüstriyel biyokütle + yeni kalkış kademesi (14 t endüstriyel biyokütle, 2 t silikat (taş), 1 t karbon; 450 iş). Rampa kalkışta 100 kW ister; kazının elektriği araçtandır. Tekrar: önerilmez; bu cevher evde var."
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: the player may start all the same",
+      "ok": true,
+      "detail": "{\"load\":0}"
+    },
+    {
+      "name": "ast11 863x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

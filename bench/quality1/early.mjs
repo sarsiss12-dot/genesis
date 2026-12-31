@@ -7,7 +7,8 @@ const paced = process.argv.includes('--paced');
 const guided = process.argv.includes('--guided');
 const cancel = process.argv.includes('--cancel');
 const shortage = process.argv.includes('--shortage');
-const name = shortage ? 'fixture-shortage' : cancel ? 'cancel' : guided ? 'guided' : paced ? 'paced' : 'early';
+const doubleTap = process.argv.includes('--double');
+const name = shortage ? 'fixture-shortage' : doubleTap ? 'double' : cancel ? 'cancel' : guided ? 'guided' : paced ? 'paced' : 'early';
 const root = new URL('../../docs/screenshots/GENESIS-QUALITY-1/' + (base?'before':'after') + '/', import.meta.url);
 const origin = process.env.Q1_URL ?? 'http://127.0.0.1:' + (base?4194:4195) + '/';
 const browser = await chromium.launch({ executablePath: process.env.Q1_CHROMIUM });
@@ -115,9 +116,9 @@ async function mine(p,tap,log) {
 }
 
 try {
-  for (const spec of (paced||cancel||shortage?cases.slice(0,1):cases)) {
+  for (const spec of (paced||cancel||shortage||doubleTap?cases.slice(0,1):cases)) {
     const {width}=spec;
-    const log={...spec,fixture:shortage,start:performance.now(),taps:0,attempts:0,actions:[],steps:[],errors:[]};
+    const log={...spec,fixture:shortage,doubleTap,start:performance.now(),taps:0,attempts:0,actions:[],steps:[],errors:[]};
     const p=await browser.newPage({viewport:{width,height:width===1280?720:360},isMobile:width<1280,deviceScaleFactor:width<1280?2:1,hasTouch:true});
     p.setDefaultTimeout(9000);
     p.on('pageerror',err=>log.errors.push({ message:err.message, stack:err.stack, stage:log.steps.at(-1)?.stage??'enter' }));
@@ -161,13 +162,30 @@ try {
         assert.deepEqual(solved.commands,[]);
         assert.deepEqual(solved.orders,[]);
       } else if(await go.count() && await go.isEnabled()) {
-        await tap(go,'Siparişi ver');
+        if (doubleTap) {
+          await go.scrollIntoViewIfNeeded();
+          const point=await go.boundingBox();
+          assert(point);
+          const x=point.x+point.width/2, y=point.y+point.height/2;
+          log.confirmHits=[];
+          for (let i=0;i<2;i++) {
+            log.confirmHits.push(await p.evaluate(({x,y})=>{
+              const hit=document.elementFromPoint(x,y);
+              const button=hit?.closest('button');
+              return {x,y,surface:hit?.closest('#economy-panel,#card,#life-panel')?.id,role:button?.dataset.role,label:button?.getAttribute('aria-label'),text:button?.textContent};
+            },{x,y}));
+            log.attempts++;
+            await p.touchscreen.tap(x,y);
+            log.taps++;
+            log.actions.push(['Aynı onay noktasına dokunuş '+(i+1),Math.round(performance.now()-log.start)]);
+          }
+        } else await tap(go,'Siparişi ver');
         await normalTicks(p,1);
         const ordered=await inspect(p,log,'ordered');
         assert.equal(ordered.commands.filter(c=>c.type==='build').length,1);
         assert(ordered.orders.length && ordered.status);
         const work=p.locator('[data-role="q1-follow"] [data-role="q1-order-link"]');
-        if (await work.isVisible()) {
+        if (!doubleTap && await work.isVisible()) {
           await tap(work,'İşgücünü göster');
           await p.locator('#life-panel').waitFor();
           await inspect(p,log,'work-link');
@@ -176,7 +194,9 @@ try {
           assert.equal(returned.status,ordered.status);
           assert.deepEqual(returned.commands,ordered.commands);
         }
-        if (cancel) {
+        if (doubleTap) {
+          assert.equal(ordered.orders.filter(o=>o.building===ordered.orders[0].building).length,1);
+        } else if (cancel) {
           await tap('[data-role="q1-cancel"]','Bu işi iptal et');
           await normalTicks(p,1);
           const cancelled=await inspect(p,log,'cancelled');

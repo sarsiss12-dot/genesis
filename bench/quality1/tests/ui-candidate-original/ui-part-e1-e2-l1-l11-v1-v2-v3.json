@@ -1,0 +1,1711 @@
+{
+  "when": "2026-12-31T06:48:30.946Z",
+  "commit": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "parts": [
+    "e1",
+    "e2",
+    "l1",
+    "l11",
+    "v1",
+    "v2",
+    "v3"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "e1 (land 863x360): an analysed ore shows its name, method, an estimated grade and that the rest is not told apart, and no hint of its components",
+      "ok": true,
+      "detail": "Demir cevheri · açık ocak · 0–100 mTenör ~%50 · cevher ~22.000 tYan bileşenler ayırt edilmedi: İleri jeoloji (ölçüm) araştırması gerekir"
+    },
+    {
+      "name": "e1 (land 863x360): the precise survey names the components with share and mass (traces in g/t, small masses in kg or t) and what separating them takes",
+      "ok": true,
+      "detail": "{\"parts\":[[\"titanium\",\"Ti%3 · 649 t\"],[\"gold\",\"Au40 g/t · 866 kg\"]],\"lock\":\"Yan ürün kilitli: Yan ürün ayrıştırma araştırması gerekir (şimdi artıkta kalır)\",\"grade\":\"Tenör %50 · cevher 21.662 t\"}"
+    },
+    {
+      "name": "e1 (land 863x360): the ore block fits the card at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"screen\":true,\"h\":72},{\"k\":120,\"out\":0,\"screen\":true,\"h\":123},{\"k\":100,\"out\":0,\"screen\":true,\"h\":103}]"
+    },
+    {
+      "name": "e1 (land 863x360): with the technology and a refinery the by-product arrives in the stock and stands in the card",
+      "ok": true,
+      "detail": "{\"before\":{\"titanium\":0,\"found\":false},\"d\":{\"ti\":74,\"by\":\"Yan ürün (son saat): Titanyum +2 t\",\"lock\":\"Yan ürün: çalışan rafineri ayırır\",\"found\":540}}"
+    },
+    {
+      "name": "e1 (land 863x360): the filter by a component keeps the ores known to hold it, and only them",
+      "ok": true,
+      "detail": "{\"marks\":[\"Fe\",\"?\",\"?\"],\"items\":[[16,\"iron\"]]}"
+    },
+    {
+      "name": "e1 (land 863x360): the tile card tells grade and components of what was read",
+      "ok": true,
+      "detail": "SiOₓ tenör %90 · tek bileşenli | Fe tenör %50 · +Ti %3 +Au 40 g/t | Cu tenör %1,1 · tek bileşenli"
+    },
+    {
+      "name": "e1 (land 863x360): deposits are marked at far, middle and near zoom, in one size, never over each other",
+      "ok": true,
+      "detail": "[{\"k\":\"far\",\"n\":1,\"size\":[17],\"over\":false},{\"k\":\"mid\",\"n\":10,\"size\":[17],\"over\":false},{\"k\":\"near\",\"n\":6,\"size\":[17],\"over\":false}]"
+    },
+    {
+      "name": "e1 (land 863x360): saved and loaded, the ore and what was won from it are the same",
+      "ok": true,
+      "detail": "{\"ore\":{\"g\":500000,\"with\":[[\"titanium\",30000],[\"gold\",40]]},\"dug\":1237}"
+    },
+    {
+      "name": "e1 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e1 (land 640x360): an analysed ore shows its name, method, an estimated grade and that the rest is not told apart, and no hint of its components",
+      "ok": true,
+      "detail": "Demir cevheri · açık ocak · 0–100 mTenör ~%50 · cevher ~22.000 tYan bileşenler ayırt edilmedi: İleri jeoloji (ölçüm) araştırması gerekir"
+    },
+    {
+      "name": "e1 (land 640x360): the precise survey names the components with share and mass (traces in g/t, small masses in kg or t) and what separating them takes",
+      "ok": true,
+      "detail": "{\"parts\":[[\"titanium\",\"Ti%3 · 649 t\"],[\"gold\",\"Au40 g/t · 866 kg\"]],\"lock\":\"Yan ürün kilitli: Yan ürün ayrıştırma araştırması gerekir (şimdi artıkta kalır)\",\"grade\":\"Tenör %50 · cevher 21.662 t\"}"
+    },
+    {
+      "name": "e1 (land 640x360): the ore block fits the card at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"screen\":true,\"h\":72},{\"k\":120,\"out\":0,\"screen\":true,\"h\":143},{\"k\":100,\"out\":0,\"screen\":true,\"h\":103}]"
+    },
+    {
+      "name": "e1 (land 640x360): with the technology and a refinery the by-product arrives in the stock and stands in the card",
+      "ok": true,
+      "detail": "{\"before\":{\"titanium\":0,\"found\":false},\"d\":{\"ti\":74,\"by\":\"Yan ürün (son saat): Titanyum +2 t\",\"lock\":\"Yan ürün: çalışan rafineri ayırır\",\"found\":540}}"
+    },
+    {
+      "name": "e1 (land 640x360): the filter by a component keeps the ores known to hold it, and only them",
+      "ok": true,
+      "detail": "{\"marks\":[\"Fe\",\"?\",\"?\"],\"items\":[[16,\"iron\"]]}"
+    },
+    {
+      "name": "e1 (land 640x360): the tile card tells grade and components of what was read",
+      "ok": true,
+      "detail": "SiOₓ tenör %90 · tek bileşenli | Fe tenör %50 · +Ti %3 +Au 40 g/t | Cu tenör %1,1 · tek bileşenli"
+    },
+    {
+      "name": "e1 (land 640x360): deposits are marked at far, middle and near zoom, in one size, never over each other",
+      "ok": true,
+      "detail": "[{\"k\":\"far\",\"n\":1,\"size\":[16],\"over\":false},{\"k\":\"mid\",\"n\":10,\"size\":[16],\"over\":false},{\"k\":\"near\",\"n\":6,\"size\":[16],\"over\":false}]"
+    },
+    {
+      "name": "e1 (land 640x360): saved and loaded, the ore and what was won from it are the same",
+      "ok": true,
+      "detail": "{\"ore\":{\"g\":500000,\"with\":[[\"titanium\",30000],[\"gold\",40]]},\"dug\":1237}"
+    },
+    {
+      "name": "e1 (land 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e1 (subsea 863x360): an analysed ore shows its name, method, an estimated grade and that the rest is not told apart, and no hint of its components",
+      "ok": true,
+      "detail": "Demir cevheri · deniz tabanı madeni · 0–100 mTenör ~%50 · cevher ~9.800 tYan bileşenler ayırt edilmedi: İleri jeoloji (ölçüm) araştırması gerekir"
+    },
+    {
+      "name": "e1 (subsea 863x360): the precise survey names the components with share and mass (traces in g/t, small masses in kg or t) and what separating them takes",
+      "ok": true,
+      "detail": "{\"parts\":[[\"titanium\",\"Ti%3 · 292 t\"],[\"gold\",\"Au40 g/t · 389 kg\"]],\"lock\":\"Yan ürün kilitli: Yan ürün ayrıştırma araştırması gerekir (şimdi artıkta kalır)\",\"grade\":\"Tenör %50 · cevher 9.734 t\"}"
+    },
+    {
+      "name": "e1 (subsea 863x360): the ore block fits the card at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"screen\":true,\"h\":83},{\"k\":120,\"out\":0,\"screen\":true,\"h\":143},{\"k\":100,\"out\":0,\"screen\":true,\"h\":119}]"
+    },
+    {
+      "name": "e1 (subsea 863x360): with the technology and a refinery the by-product arrives in the stock and stands in the card",
+      "ok": true,
+      "detail": "{\"before\":{\"titanium\":0,\"found\":false},\"d\":{\"ti\":74,\"by\":\"Yan ürün (son saat): Titanyum +2 t\",\"lock\":\"Yan ürün: çalışan rafineri ayırır\",\"found\":540}}"
+    },
+    {
+      "name": "e1 (subsea 863x360): the filter by a component keeps the ores known to hold it, and only them",
+      "ok": true,
+      "detail": "{\"marks\":[\"Fe\"],\"items\":[[3,\"iron\"]]}"
+    },
+    {
+      "name": "e1 (subsea 863x360): the tile card tells grade and components of what was read",
+      "ok": true,
+      "detail": "SiOₓ tenör %90 · tek bileşenli | Fe tenör %50 · +Ti %3 +Au 40 g/t"
+    },
+    {
+      "name": "e1 (subsea 863x360): deposits are marked at far, middle and near zoom, in one size, never over each other",
+      "ok": true,
+      "detail": "[{\"k\":\"far\",\"n\":1,\"size\":[17],\"over\":false},{\"k\":\"mid\",\"n\":5,\"size\":[17],\"over\":false},{\"k\":\"near\",\"n\":4,\"size\":[17],\"over\":false}]"
+    },
+    {
+      "name": "e1 (subsea 863x360): saved and loaded, the ore and what was won from it are the same",
+      "ok": true,
+      "detail": "{\"ore\":{\"g\":500000,\"with\":[[\"titanium\",30000],[\"gold\",40]]},\"dug\":1237}"
+    },
+    {
+      "name": "e1 (subsea 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e1 (subsea 640x360): an analysed ore shows its name, method, an estimated grade and that the rest is not told apart, and no hint of its components",
+      "ok": true,
+      "detail": "Demir cevheri · deniz tabanı madeni · 0–100 mTenör ~%50 · cevher ~9.800 tYan bileşenler ayırt edilmedi: İleri jeoloji (ölçüm) araştırması gerekir"
+    },
+    {
+      "name": "e1 (subsea 640x360): the precise survey names the components with share and mass (traces in g/t, small masses in kg or t) and what separating them takes",
+      "ok": true,
+      "detail": "{\"parts\":[[\"titanium\",\"Ti%3 · 292 t\"],[\"gold\",\"Au40 g/t · 389 kg\"]],\"lock\":\"Yan ürün kilitli: Yan ürün ayrıştırma araştırması gerekir (şimdi artıkta kalır)\",\"grade\":\"Tenör %50 · cevher 9.734 t\"}"
+    },
+    {
+      "name": "e1 (subsea 640x360): the ore block fits the card at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"screen\":true,\"h\":83},{\"k\":120,\"out\":0,\"screen\":true,\"h\":162},{\"k\":100,\"out\":0,\"screen\":true,\"h\":119}]"
+    },
+    {
+      "name": "e1 (subsea 640x360): with the technology and a refinery the by-product arrives in the stock and stands in the card",
+      "ok": true,
+      "detail": "{\"before\":{\"titanium\":0,\"found\":false},\"d\":{\"ti\":74,\"by\":\"Yan ürün (son saat): Titanyum +2 t\",\"lock\":\"Yan ürün: çalışan rafineri ayırır\",\"found\":540}}"
+    },
+    {
+      "name": "e1 (subsea 640x360): the filter by a component keeps the ores known to hold it, and only them",
+      "ok": true,
+      "detail": "{\"marks\":[\"Fe\"],\"items\":[[3,\"iron\"]]}"
+    },
+    {
+      "name": "e1 (subsea 640x360): the tile card tells grade and components of what was read",
+      "ok": true,
+      "detail": "SiOₓ tenör %90 · tek bileşenli | Fe tenör %50 · +Ti %3 +Au 40 g/t"
+    },
+    {
+      "name": "e1 (subsea 640x360): deposits are marked at far, middle and near zoom, in one size, never over each other",
+      "ok": true,
+      "detail": "[{\"k\":\"far\",\"n\":1,\"size\":[16],\"over\":false},{\"k\":\"mid\",\"n\":5,\"size\":[16],\"over\":false},{\"k\":\"near\",\"n\":4,\"size\":[16],\"over\":false}]"
+    },
+    {
+      "name": "e1 (subsea 640x360): saved and loaded, the ore and what was won from it are the same",
+      "ok": true,
+      "detail": "{\"ore\":{\"g\":500000,\"with\":[[\"titanium\",30000],[\"gold\",40]]},\"dug\":1237}"
+    },
+    {
+      "name": "e1 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e1 (v15 save): an old world opens with its own geology, every deposit one plain component, and the card says so",
+      "ok": true,
+      "detail": "{\"schema\":32,\"plain\":true,\"geology\":2,\"card\":\"Taş (silikat) · açık ocak · 0–97 mTenör %90 · cevher 16.413 tYan bileşen yok\"}"
+    },
+    {
+      "name": "e1 (v15 save): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (land 863x360): the abundance setting says that it changes deposits only",
+      "ok": true,
+      "detail": "üretim hızı veya tükenme hızı değildir. Yalnız ◆ sonlu yatakları etkiler; ∞ çevresel ve ↻ yenilenebilir kaynaklar gezegenin kendisinden gelir ve değişmez. En düşük ayarda da ilk üretim zinciri vardır."
+    },
+    {
+      "name": "e2 (land 863x360): the card offers the tile's own sources with regime mark, yield and suitability, and names what the tile does not have",
+      "ok": true,
+      "detail": "{\"offers\":[[\"stone\",\"SiOₓ∞ 15\",\"Yüzey taşı (çevresel (tükenmez, düşük verim)): Silikat (taş), verim %39,9, çok uygun\"],[\"flora\",\"↻ 5,5\",\"Yabani biyokütle (yenilenebilir (yerel stok)): Endüstriyel biyokütle, verim %14,5, uygun\"],[\"sand\",\"Si∞ 4,5\",\"Silisli kum (çevresel (tükenmez, düşük verim)): Silisyum, verim %11,9, uygun\"],[\"rust\",\"Fe∞ 3,9\",\"Demirli kum (çevresel (tükenmez, düşük verim)): Demir, verim %10,3, uygun\"],[\"clay\",\"Al∞ 3\",\"Alüminyumlu kil (çevresel (tükenmez, düşük verim)): Alüminyum, verim %7,8, uygun\"],[\"organic\",\"C∞ 2,7\",\"Organik çökel (çevresel (tükenmez, düşük verim)): Karbon, verim %7,2, uygun\"],[\"air\",\"C∞ 0,1\",\"Havadan karbon (çevresel (tükenmez, düşük verim)): Karbon, verim %0,3, çok zayıf\"]],\"none\":\"Bu karoda yok: Borlu tuz kabuğu, Tuzdan magnezyum, Tuzdan lityum\"}"
+    },
+    {
+      "name": "e2 (land 863x360): the mine beside it is marked as a finite deposit with its reserve",
+      "ok": true,
+      "detail": "◆ sonlu yatak · ~7.200 t kalan (tahmini) · en çok 16 t/sa · verim %88"
+    },
+    {
+      "name": "e2 (land 863x360): tapped, the chosen source is worked: output, energy per tonne, cost against a deposit, and an open flow that is never a number without end",
+      "ok": true,
+      "detail": "{\"env\":232,\"real\":\"16 t/sason saat\",\"name\":\"∞ Yüzey taşı\",\"info\":\"Verim %39,9 (çok uygun) · en çok 16 t/sa · 6 kWh/t · yatağın 2,5 katı emek ve enerji\",\"regime\":\"∞ Çevresel: tükenmez açık akış, yatak rezervinden düşmez\",\"all\":\"SiOₓ∞ Yüzey taşıseçtiğiniz kaynak · Silikat (taş)16 t/sason saatVerim %39,9 (çok uygun) · en çok 16 t/sa · 6 kWh/t · yatağın 2,5 katı emek ve enerji∞ Çevresel: tükenmez açık"
+    },
+    {
+      "name": "e2 (land 863x360): the card fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land 863x360): with the mineral layer the selected tile shows its surroundings with ∞ or ↻ apart from the square deposits, not over each other",
+      "ok": true,
+      "detail": "[{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\"],\"over\":false}]"
+    },
+    {
+      "name": "e2 (land 863x360): the stock list filters raw, processed and short",
+      "ok": true,
+      "detail": "{\"raw\":[\"silicate\",\"carbon\",\"iron\",\"nickel\",\"copper\",\"aluminum\",\"titanium\",\"silicon\"],\"made\":[\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"short\":[\"silicate\",\"nickel\",\"titanium\",\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"all\":32}"
+    },
+    {
+      "name": "e2 (land 863x360): four real structural alloys side by side: inputs, waste, energy, labour, cost, properties; the one without its input says so",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği2 demir + 1 karbon → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4Yalnız bunu kullan\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 5dayanım %95 · ısı %110eksik girdi: nikel 0/1 tYalnız bunu kullan\",\"steel.silicon\":\"Demir-silisyum alaşımı2 demir + 1 silisyum → 2 t + 1 t artıkRafineri · tesis başına 22,5 dk/parti · 28,1 kWh/t · 46,9 kişi-sa/t · maliyet 5kütle %97 · dayanım %85Yalnız bunu kullan\",\"steel.aluminum\":\"Alüminyum taşıyıcı profil5 alüminyum → 2 t + 3 t artıkRafineri · tesis başına 30 dk/parti · 37,5 kWh/t · 62,5 kişi"
+    },
+    {
+      "name": "e2 (land 863x360): the comparison fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land 863x360): the wish for a light alloy is followed and the stock tells its mixed quality",
+      "ok": true,
+      "detail": "{\"prefer\":\"light\",\"quality\":[600,700,500,1000],\"line\":\"Stok niteliği (ağırlıklı ortalama): kütle %86 · dayanım %90 · ısı %82\",\"on\":\"true\"}"
+    },
+    {
+      "name": "e2 (land 863x360): digging leaves a heap; its contents are read only with the survey, then won back and the rock filled back",
+      "ok": true,
+      "detail": "{\"h0\":{\"t\":5304,\"parts\":0,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 2 karoda 5.304 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h1\":{\"t\":95704,\"parts\":400,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 2 karoda 95.704 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h2\":{\"t\":90615,\"parts\":328,\"back\":5209,\"rework\":72,\"way\":\"fill\",\"text\":\"Artık yığınları: 2 karoda 90.615 t · geri kazanılan 72 tAyrılmamış: Ti 328 tOtomatikBekletHep geri doldurKaya hemen geri doldurulur (maden işi −%10); boş kalan rafineri işi bileşenleri geri kazanır.\"}}"
+    },
+    {
+      "name": "e2 (land 863x360): the flow of the last hour names what was dug, won back and made, with its input and waste",
+      "ok": true,
+      "detail": "Üretim akışı (son saat)◆ Maden: silikat (taş) +20 tÇevre: ∞ silikat (taş) +21 tArtıktan: titanyum +3 tRafineri · Alüminyum taşıyıcı profil: −5 alüminyum → +2 yapısal alaşım (3 t artık)"
+    },
+    {
+      "name": "e2 (land 863x360): tailings and flow fit at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land 863x360): saved and loaded, source, wish and quality are the same",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the card offers the tile's own sources with regime mark, yield and suitability, and names what the tile does not have",
+      "ok": true,
+      "detail": "{\"offers\":[[\"stone\",\"SiOₓ∞ 9,5\",\"Yüzey taşı (çevresel (tükenmez, düşük verim)): Silikat (taş), verim %24,8, çok uygun\"],[\"flora\",\"↻ 5,3\",\"Yabani biyokütle (yenilenebilir (yerel stok)): Endüstriyel biyokütle, verim %13,8, uygun\"],[\"sand\",\"Si∞ 4,6\",\"Silisli kum (çevresel (tükenmez, düşük verim)): Silisyum, verim %12,2, uygun\"],[\"clay\",\"Al∞ 2,6\",\"Alüminyumlu kil (çevresel (tükenmez, düşük verim)): Alüminyum, verim %6,9, uygun\"],[\"organic\",\"C∞ 2,6\",\"Organik çökel (çevresel (tükenmez, düşük verim)): Karbon, verim %6,8, uygun\"],[\"rust\",\"Fe∞ 1,9\",\"Demirli kum (çevresel (tükenmez, düşük verim)): Demir, verim %5, zayıf\"],[\"borate\",\"B∞ 1,2\",\"Borlu tuz kabuğu (çevresel (tükenmez, düşük verim)): Bor, verim %3,3, zayıf\"],[\"brine\",\"Mgkilitli\",\"Tuzdan magnezyum (yenilenebilir (yerel stok)): Magnezyum, verim %0,8, çok zayıf\"],[\"air\",\"C∞ 0,1\",\"Havadan karbon (çevresel (tükenmez, düşük verim)): Karbon, verim %0,3, çok zayıf\"],[\"brineLi\",\"Likilitli\",\"Tuzdan lityum (yenilenebilir (yerel stok)): Lityum, verim %0,1, çok zayıf\"]],\"none\":\"\"}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the mine beside it is marked as a finite deposit with its reserve",
+      "ok": true,
+      "detail": "◆ sonlu yatak · ~5.000 t kalan (tahmini) · en çok 19 t/sa"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): tapped, the chosen source is worked: output, energy per tonne, cost against a deposit, and an open flow that is never a number without end",
+      "ok": true,
+      "detail": "{\"env\":116,\"real\":\"9,7 t/sason saat\",\"name\":\"∞ Yüzey taşı\",\"info\":\"Verim %24,8 (çok uygun) · en çok 9,7 t/sa · 10 kWh/t · yatağın 4 katı emek ve enerji\",\"regime\":\"∞ Çevresel: tükenmez açık akış, yatak rezervinden düşmez\",\"all\":\"SiOₓ∞ Yüzey taşıseçtiğiniz kaynak · Silikat (taş)9,7 t/sason saatVerim %24,8 (çok uygun) · en çok 9,7 t/sa · 10 kWh/t · yatağın 4 katı emek ve enerji∞ Çevresel: tükenmez aç"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the card fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): with the mineral layer the selected tile shows its surroundings with ∞ or ↻ apart from the square deposits, not over each other",
+      "ok": true,
+      "detail": "[{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Al\",\"∞ C\",\"∞ Fe\",\"∞ B\",\"↻ Mg\",\"↻ Li\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Al\",\"∞ C\",\"∞ Fe\",\"∞ B\",\"↻ Mg\",\"↻ Li\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"∞ Si\",\"∞ C\",\"∞ B\"],\"over\":false}]"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the stock list filters raw, processed and short",
+      "ok": true,
+      "detail": "{\"raw\":[\"silicate\",\"carbon\",\"iron\",\"nickel\",\"copper\",\"aluminum\",\"titanium\",\"silicon\"],\"made\":[\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"biomass\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"short\":[\"silicate\",\"nickel\",\"titanium\",\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"all\":32}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): four real structural alloys side by side: inputs, waste, energy, labour, cost, properties; the one without its input says so",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği2 demir + 1 karbon → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4Yalnız bunu kullan\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 5dayanım %95 · ısı %110eksik girdi: nikel 0/1 tYalnız bunu kullan\",\"steel.silicon\":\"Demir-silisyum alaşımı2 demir + 1 silisyum → 2 t + 1 t artıkRafineri · tesis başına 22,5 dk/parti · 28,1 kWh/t · 46,9 kişi-sa/t · maliyet 5kütle %97 · dayanım %85Yalnız bunu kullan\",\"steel.aluminum\":\"Alüminyum taşıyıcı profil5 alüminyum → 2 t + 3 t artıkRafineri · tesis başına 30 dk/parti · 37,5 kWh/t · 62,5 kişi"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the comparison fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the wish for a light alloy is followed and the stock tells its mixed quality",
+      "ok": true,
+      "detail": "{\"prefer\":\"light\",\"quality\":[954,965,942,1000],\"line\":\"Stok niteliği (ağırlıklı ortalama): kütle %98 · dayanım %99 · ısı %98\",\"on\":\"true\"}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): digging leaves a heap; its contents are read only with the survey, then won back and the rock filled back",
+      "ok": true,
+      "detail": "{\"h0\":{\"t\":2554,\"parts\":0,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 2.554 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h1\":{\"t\":92954,\"parts\":400,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 92.954 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h2\":{\"t\":57031,\"parts\":352,\"back\":36000,\"rework\":48,\"way\":\"fill\",\"text\":\"Artık yığınları: 1 karoda 57.031 t · geri kazanılan 48 tAyrılmamış: Ti 352 tOtomatikBekletHep geri doldurKaya hemen geri doldurulur (maden işi −%10); boş kalan rafineri işi bileşenleri geri kazanır.\"}}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): the flow of the last hour names what was dug, won back and made, with its input and waste",
+      "ok": true,
+      "detail": "Üretim akışı (son saat)◆ Maden: silikat (taş) +20 tÇevre: ∞ silikat (taş) +13 tArtıktan: titanyum +2 tRafineri · Alüminyum alaşımı: −3 alüminyum → +1 hafif alaşım (2 t artık)"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): tailings and flow fit at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): with the technology magnesium is washed out of the sea, from a stock that shrinks and comes back",
+      "ok": true,
+      "detail": "{\"won\":17,\"drawn\":8000,\"text\":\"↻ Yenilenebilir: karonun suyunda 292/300 t çözünmüş; günde 6 t yenilenir, azaldıkça verim düşer\"}"
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): saved and loaded, source, wish and quality are the same",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (land bio-organic 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (subsea 640x360): the card offers the tile's own sources with regime mark, yield and suitability, and names what the tile does not have",
+      "ok": true,
+      "detail": "{\"offers\":[[\"stone\",\"SiOₓ∞ 11\",\"Yüzey taşı (çevresel (tükenmez, düşük verim)): Silikat (taş), verim %28,4, çok uygun\"],[\"flora\",\"↻ 5,4\",\"Yabani biyokütle (yenilenebilir (yerel stok)): Endüstriyel biyokütle, verim %14,2, uygun\"],[\"sand\",\"Si∞ 2,8\",\"Silisli kum (çevresel (tükenmez, düşük verim)): Silisyum, verim %7,5, uygun\"],[\"clay\",\"Al∞ 2,2\",\"Alüminyumlu kil (çevresel (tükenmez, düşük verim)): Alüminyum, verim %5,9, zayıf\"],[\"organic\",\"C∞ 1,8\",\"Organik çökel (çevresel (tükenmez, düşük verim)): Karbon, verim %4,8, zayıf\"],[\"rust\",\"Fe∞ 1,7\",\"Demirli kum (çevresel (tükenmez, düşük verim)): Demir, verim %4,5, zayıf\"],[\"borate\",\"B∞ 1\",\"Borlu tuz kabuğu (çevresel (tükenmez, düşük verim)): Bor, verim %2,8, zayıf\"],[\"brine\",\"Mgkilitli\",\"Tuzdan magnezyum (yenilenebilir (yerel stok)): Magnezyum, verim %1,1, çok zayıf\"],[\"air\",\"C∞ 0,1\",\"Havadan karbon (çevresel (tükenmez, düşük verim)): Karbon, verim %0,3, çok zayıf\"],[\"brineLi\",\"Likilitli\",\"Tuzdan lityum (yenilenebilir (yerel stok)): Lityum, verim %0,2, çok zayıf\"]],\"none\":\"\"}"
+    },
+    {
+      "name": "e2 (subsea 640x360): the mine beside it is marked as a finite deposit with its reserve",
+      "ok": true,
+      "detail": "◆ sonlu yatak · ~5.000 t kalan (tahmini) · en çok 19 t/sa"
+    },
+    {
+      "name": "e2 (subsea 640x360): tapped, the chosen source is worked: output, energy per tonne, cost against a deposit, and an open flow that is never a number without end",
+      "ok": true,
+      "detail": "{\"env\":132,\"real\":\"11 t/sason saat\",\"name\":\"∞ Yüzey taşı\",\"info\":\"Verim %28,4 (çok uygun) · en çok 11 t/sa · 9 kWh/t · yatağın 3,5 katı emek ve enerji\",\"regime\":\"∞ Çevresel: tükenmez açık akış, yatak rezervinden düşmez\",\"all\":\"SiOₓ∞ Yüzey taşıseçtiğiniz kaynak · Silikat (taş)11 t/sason saatVerim %28,4 (çok uygun) · en çok 11 t/sa · 9 kWh/t · yatağın 3,5 katı emek ve enerji∞ Çevresel: tükenmez açık"
+    },
+    {
+      "name": "e2 (subsea 640x360): the card fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea 640x360): with the mineral layer the selected tile shows its surroundings with ∞ or ↻ apart from the square deposits, not over each other",
+      "ok": true,
+      "detail": "[{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Al\",\"∞ C\",\"∞ Fe\",\"∞ B\",\"↻ Mg\",\"↻ Li\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Al\",\"∞ C\",\"∞ Fe\",\"∞ B\",\"↻ Mg\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"∞ Si\",\"∞ C\",\"∞ B\"],\"over\":false}]"
+    },
+    {
+      "name": "e2 (subsea 640x360): the stock list filters raw, processed and short",
+      "ok": true,
+      "detail": "{\"raw\":[\"silicate\",\"carbon\",\"iron\",\"nickel\",\"copper\",\"aluminum\",\"titanium\",\"silicon\"],\"made\":[\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"biomass\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"short\":[\"silicate\",\"nickel\",\"titanium\",\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"all\":32}"
+    },
+    {
+      "name": "e2 (subsea 640x360): four real structural alloys side by side: inputs, waste, energy, labour, cost, properties; the one without its input says so",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği2 demir + 1 karbon → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4Yalnız bunu kullan\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 5dayanım %95 · ısı %110eksik girdi: nikel 0/1 tYalnız bunu kullan\",\"steel.silicon\":\"Demir-silisyum alaşımı2 demir + 1 silisyum → 2 t + 1 t artıkRafineri · tesis başına 22,5 dk/parti · 28,1 kWh/t · 46,9 kişi-sa/t · maliyet 5kütle %97 · dayanım %85Yalnız bunu kullan\",\"steel.aluminum\":\"Alüminyum taşıyıcı profil5 alüminyum → 2 t + 3 t artıkRafineri · tesis başına 30 dk/parti · 37,5 kWh/t · 62,5 kişi"
+    },
+    {
+      "name": "e2 (subsea 640x360): the comparison fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea 640x360): the wish for a light alloy is followed and the stock tells its mixed quality",
+      "ok": true,
+      "detail": "{\"prefer\":\"light\",\"quality\":[862,896,826,1000],\"line\":\"Stok niteliği (ağırlıklı ortalama): kütle %95 · dayanım %96 · ısı %94\",\"on\":\"true\"}"
+    },
+    {
+      "name": "e2 (subsea 640x360): digging leaves a heap; its contents are read only with the survey, then won back and the rock filled back",
+      "ok": true,
+      "detail": "{\"h0\":{\"t\":2693,\"parts\":0,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 2.693 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h1\":{\"t\":93093,\"parts\":400,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 93.093 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h2\":{\"t\":57192,\"parts\":328,\"back\":36000,\"rework\":72,\"way\":\"fill\",\"text\":\"Artık yığınları: 1 karoda 57.192 t · geri kazanılan 72 tAyrılmamış: Ti 328 tOtomatikBekletHep geri doldurKaya hemen geri doldurulur (maden işi −%10); boş kalan rafineri işi bileşenleri geri kazanır.\"}}"
+    },
+    {
+      "name": "e2 (subsea 640x360): the flow of the last hour names what was dug, won back and made, with its input and waste",
+      "ok": true,
+      "detail": "Üretim akışı (son saat)◆ Maden: silikat (taş) +20 tÇevre: ∞ silikat (taş) +14 tArtıktan: titanyum +3 tRafineri · Alüminyum iletken: −4 alüminyum → +2 iletken tel (2 t artık)Rafineri · Alüminyum taşıyıcı profil: −5 alüminyum → +2 yapısal alaşım (3 t artık)"
+    },
+    {
+      "name": "e2 (subsea 640x360): tailings and flow fit at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea 640x360): with the technology magnesium is washed out of the sea, from a stock that shrinks and comes back",
+      "ok": true,
+      "detail": "{\"won\":25,\"drawn\":15000,\"text\":\"↻ Yenilenebilir: karonun suyunda 285/300 t çözünmüş; günde 6 t yenilenir, azaldıkça verim düşer\"}"
+    },
+    {
+      "name": "e2 (subsea 640x360): saved and loaded, source, wish and quality are the same",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the card offers the tile's own sources with regime mark, yield and suitability, and names what the tile does not have",
+      "ok": true,
+      "detail": "{\"offers\":[[\"stone\",\"SiOₓ∞ 8\",\"Yüzey taşı (çevresel (tükenmez, düşük verim)): Silikat (taş), verim %20,8, çok uygun\"],[\"flora\",\"↻ 5,5\",\"Yabani biyokütle (yenilenebilir (yerel stok)): Endüstriyel biyokütle, verim %14,3, uygun\"],[\"sand\",\"Si∞ 3,7\",\"Silisli kum (çevresel (tükenmez, düşük verim)): Silisyum, verim %9,7, uygun\"],[\"rust\",\"Fe∞ 2,6\",\"Demirli kum (çevresel (tükenmez, düşük verim)): Demir, verim %7, uygun\"],[\"clay\",\"Al∞ 1,8\",\"Alüminyumlu kil (çevresel (tükenmez, düşük verim)): Alüminyum, verim %4,8, zayıf\"],[\"organic\",\"C∞ 1,5\",\"Organik çökel (çevresel (tükenmez, düşük verim)): Karbon, verim %3,9, zayıf\"],[\"brine\",\"Mgkilitli\",\"Tuzdan magnezyum (yenilenebilir (yerel stok)): Magnezyum, verim %1,7, zayıf\"],[\"borate\",\"B∞ 0,5\",\"Borlu tuz kabuğu (çevresel (tükenmez, düşük verim)): Bor, verim %1,3, çok zayıf\"],[\"air\",\"C∞ 0,1\",\"Havadan karbon (çevresel (tükenmez, düşük verim)): Karbon, verim %0,3, çok zayıf\"]],\"none\":\"Bu karoda yok: Tuzdan lityum\"}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the mine beside it is marked as a finite deposit with its reserve",
+      "ok": true,
+      "detail": "◆ sonlu yatak · ~5.000 t kalan (tahmini) · en çok 19 t/sa"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): tapped, the chosen source is worked: output, energy per tonne, cost against a deposit, and an open flow that is never a number without end",
+      "ok": true,
+      "detail": "{\"env\":97,\"real\":\"8,2 t/sason saat\",\"name\":\"∞ Yüzey taşı\",\"info\":\"Verim %20,8 (çok uygun) · en çok 8,2 t/sa · 12 kWh/t · yatağın 4,8 katı emek ve enerji\",\"regime\":\"∞ Çevresel: tükenmez açık akış, yatak rezervinden düşmez\",\"all\":\"SiOₓ∞ Yüzey taşıseçtiğiniz kaynak · Silikat (taş)8,2 t/sason saatVerim %20,8 (çok uygun) · en çok 8,2 t/sa · 12 kWh/t · yatağın 4,8 katı emek ve enerji∞ Çevresel: tükenmez"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the card fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): with the mineral layer the selected tile shows its surroundings with ∞ or ↻ apart from the square deposits, not over each other",
+      "ok": true,
+      "detail": "[{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\",\"↻ Mg\",\"∞ B\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\",\"↻ Mg\",\"∞ B\"],\"over\":false},{\"own\":[\"∞ SiOₓ\",\"↻ Bio\",\"∞ Si\",\"∞ Fe\",\"∞ Al\",\"∞ C\",\"↻ Mg\",\"∞ B\"],\"over\":false}]"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the stock list filters raw, processed and short",
+      "ok": true,
+      "detail": "{\"raw\":[\"silicate\",\"carbon\",\"iron\",\"nickel\",\"copper\",\"aluminum\",\"titanium\",\"silicon\"],\"made\":[\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"short\":[\"silicate\",\"nickel\",\"titanium\",\"steel\",\"wire\",\"alloy\",\"components\",\"fuel\",\"block\",\"highAlloy\",\"refractory\",\"semiconductor\",\"ceramic\",\"composite\",\"cell\"],\"all\":32}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): four real structural alloys side by side: inputs, waste, energy, labour, cost, properties; the one without its input says so",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği2 demir + 1 karbon → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4Yalnız bunu kullan\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 5dayanım %95 · ısı %110eksik girdi: nikel 0/1 tYalnız bunu kullan\",\"steel.silicon\":\"Demir-silisyum alaşımı2 demir + 1 silisyum → 2 t + 1 t artıkRafineri · tesis başına 22,5 dk/parti · 28,1 kWh/t · 46,9 kişi-sa/t · maliyet 5kütle %97 · dayanım %85Yalnız bunu kullan\",\"steel.aluminum\":\"Alüminyum taşıyıcı profil5 alüminyum → 2 t + 3 t artıkRafineri · tesis başına 30 dk/parti · 37,5 kWh/t · 62,5 kişi"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the comparison fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the wish for a light alloy is followed and the stock tells its mixed quality",
+      "ok": true,
+      "detail": "{\"prefer\":\"light\",\"quality\":[600,700,500,1000],\"line\":\"Stok niteliği (ağırlıklı ortalama): kütle %99 · dayanım %99 · ısı %99\",\"on\":\"true\"}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): digging leaves a heap; its contents are read only with the survey, then won back and the rock filled back",
+      "ok": true,
+      "detail": "{\"h0\":{\"t\":2573,\"parts\":0,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 2.573 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h1\":{\"t\":92973,\"parts\":400,\"back\":0,\"rework\":0,\"way\":\"auto\",\"text\":\"Artık yığınları: 1 karoda 92.973 tBileşenler ayırt edilmedi: İleri jeoloji (ölçüm) gerekirOtomatikBekletHep geri doldurBoş kalan rafineri işi bileşenleri geri kazanır; yığın madeni yavaşlatınca kaya geri doldurulur.\"},\"h2\":{\"t\":57046,\"parts\":352,\"back\":36000,\"rework\":48,\"way\":\"fill\",\"text\":\"Artık yığınları: 1 karoda 57.046 t · geri kazanılan 48 tAyrılmamış: Ti 352 tOtomatikBekletHep geri doldurKaya hemen geri doldurulur (maden işi −%10); boş kalan rafineri işi bileşenleri geri kazanır.\"}}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): the flow of the last hour names what was dug, won back and made, with its input and waste",
+      "ok": true,
+      "detail": "Üretim akışı (son saat)◆ Maden: silikat (taş) +20 tÇevre: ∞ silikat (taş) +11 tArtıktan: titanyum +2 tRafineri · Alüminyum iletken: −4 alüminyum → +2 iletken tel (2 t artık)Rafineri · Alüminyum taşıyıcı profil: −5 alüminyum → +2 yapısal alaşım (3 t artık)"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): tailings and flow fit at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"out\":0,\"small\":0,\"screen\":true},{\"k\":120,\"out\":0,\"small\":0,\"screen\":true},{\"k\":100,\"out\":0,\"small\":0,\"screen\":true}]"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): with the technology magnesium is washed out of the sea, from a stock that shrinks and comes back",
+      "ok": true,
+      "detail": "{\"won\":40,\"drawn\":28000,\"text\":\"↻ Yenilenebilir: karonun suyunda 272/300 t çözünmüş; günde 6 t yenilenir, azaldıkça verim düşer\"}"
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): saved and loaded, source, wish and quality are the same",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (subsea bio-organic 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "e2 (v17 save): an ENDÜSTRİ-1 world opens, has its surroundings, and a collector finds them",
+      "ok": true,
+      "detail": "{\"schema\":32,\"traits\":true,\"picks\":[\"stone\",\"flora\",\"sand\",\"clay\",\"organic\",\"rust\",\"brine\",\"air\"]}"
+    },
+    {
+      "name": "e2 (v17 save): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land 863x360): the economy opens on one product, automatic mode, details closed",
+      "ok": true,
+      "detail": "{\"mode\":\"full\",\"groups\":[\"Hazır araçlar\",\"İşlenmiş madde\"],\"pick\":\"Kara kâşifi\",\"more\":false}"
+    },
+    {
+      "name": "v1 (land 863x360): one tap orders two ready vehicles; the order names the research it waits for",
+      "ok": true,
+      "detail": "[[\"tech\",\"araştırma gerekli: Yerel taşıtlarAraştırAğaçta gör\"],[\"haul\",\"atölye: Bileşen: girdi komplekste yok, taşınması bekleniyorLojistiği göster\"]]"
+    },
+    {
+      "name": "v1 (land 863x360): nothing is built or researched without a tap",
+      "ok": true,
+      "detail": "{\"orders\":0,\"projects\":0}"
+    },
+    {
+      "name": "v1 (land 863x360): the proposals are ordinary research and build orders",
+      "ok": true,
+      "detail": "{\"orders\":[],\"research\":1}"
+    },
+    {
+      "name": "v1 (land 863x360): after the research the vehicles go into production with an expected time",
+      "ok": true,
+      "detail": "84 h, sıradaki ~10 sa"
+    },
+    {
+      "name": "v1 (land 863x360): one order became two vehicles, and the demand is gone with it",
+      "ok": true,
+      "detail": "{\"v\":2,\"need\":null,\"hours\":106}"
+    },
+    {
+      "name": "v1 (land 863x360): semi-automatic mode takes a wish for the whole colony",
+      "ok": true,
+      "detail": "[\"semi\",\"local\"]"
+    },
+    {
+      "name": "v1 (land 863x360): a processed class can be the end product; the tap on its priority raises it",
+      "ok": true,
+      "detail": "{\"f\":{\"id\":517,\"kind\":\"stock\",\"material\":\"components\",\"count\":100,\"made\":3,\"prio\":2,\"tick\":6663},\"need\":{\"carbon\":219,\"iron\":288,\"copper\":267,\"steel\":194,\"wire\":97,\"components\":118}}"
+    },
+    {
+      "name": "v1 (land 863x360): the details name the demand below the product",
+      "ok": true,
+      "detail": "Ayrıntı: tarif, tenör, enerji, emek, ara madde, atıkYapısal gövdeli bileşen: 4 yapısal alaşım + 2 iletken tel → 2 t · 80 kWh · 200 işçi-saatEmirlerin istediği stok: karbon 395/219 · demir 1332/288 · bakır 660/267 · yapısal alaşım 36/194 · iletken tel 19/97 · bileşen 21/118Maden: karbon 13 t/saTenör,"
+    },
+    {
+      "name": "v1 (land 863x360): the production tab fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":0},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (land 863x360): cancelled, the order and its demand are gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land 863x360): the stock list shows what is in use, basic classes always; the catalogue has every class, locked ones with a reason",
+      "ok": true,
+      "detail": "{\"used\":7,\"all\":32,\"locked\":7}"
+    },
+    {
+      "name": "v1 (land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the economy opens on one product, automatic mode, details closed",
+      "ok": true,
+      "detail": "{\"mode\":\"full\",\"groups\":[\"Hazır araçlar\",\"İşlenmiş madde\"],\"pick\":\"Kara kâşifi\",\"more\":false}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): one tap orders two ready vehicles; the order names the research and the biolab it waits for",
+      "ok": true,
+      "detail": "[[\"tech\",\"araştırma gerekli: Yerel taşıtlar → Kapalı yetiştirme → Biyokütle prensibiAraştır (3)Ağaçta gör\"],[\"lab\",\"araştırma yavaş: 189 Biyolojik puan eksik, laboratuvarı yokKur: Biyoloji laboratuvarı\"],[\"plant\",\"bu araca uygun biyolaboratuvar yokKur: Biyoloji laboratuvarı\"]]"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): nothing is built or researched without a tap",
+      "ok": true,
+      "detail": "{\"orders\":0,\"projects\":0}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the proposals are ordinary research and build orders",
+      "ok": true,
+      "detail": "{\"orders\":[null,\"biolab\"],\"research\":3}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): after the research the vehicles go into production with an expected time",
+      "ok": true,
+      "detail": "200 h, sıradaki ~3 gün"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): one order became two vehicles, and the demand is gone with it",
+      "ok": true,
+      "detail": "{\"v\":2,\"need\":null,\"hours\":239}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): semi-automatic mode takes a wish for the whole colony",
+      "ok": true,
+      "detail": "[\"semi\",\"local\"]"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): a processed class can be the end product; the tap on its priority raises it",
+      "ok": true,
+      "detail": "{\"f\":{\"id\":1078,\"kind\":\"stock\",\"material\":\"components\",\"count\":100,\"made\":3,\"prio\":2,\"tick\":14643},\"need\":{\"carbon\":213,\"iron\":276,\"copper\":255,\"steel\":194,\"wire\":97,\"components\":130}}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the details name the demand below the product",
+      "ok": true,
+      "detail": "Ayrıntı: tarif, tenör, enerji, emek, ara madde, atıkYapısal gövdeli bileşen: 4 yapısal alaşım + 2 iletken tel → 2 t · 80 kWh · 200 işçi-saatEmirlerin istediği stok: karbon 622/213 · demir 1785/276 · bakır 864/255 · yapısal alaşım 69/194 · iletken tel 27/97 · bileşen 33/130Maden: bakır 12 t/saTenör, "
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the production tab fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":0},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): cancelled, the order and its demand are gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the stock list shows what is in use, basic classes always; the catalogue has every class, locked ones with a reason",
+      "ok": true,
+      "detail": "{\"used\":8,\"all\":32,\"locked\":7}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (subsea 640x360): the economy opens on one product, automatic mode, details closed",
+      "ok": true,
+      "detail": "{\"mode\":\"full\",\"groups\":[\"Hazır araçlar\",\"İşlenmiş madde\"],\"pick\":\"Deniz kâşifi\",\"more\":false}"
+    },
+    {
+      "name": "v1 (subsea 640x360): one tap orders two ready vehicles; the order names the research it waits for",
+      "ok": true,
+      "detail": "[[\"tech\",\"araştırma gerekli: Yerel taşıtlarAraştırAğaçta gör\"],[\"haul\",\"atölye: Bileşen: girdi komplekste yok, taşınması bekleniyorLojistiği göster\"]]"
+    },
+    {
+      "name": "v1 (subsea 640x360): nothing is built or researched without a tap",
+      "ok": true,
+      "detail": "{\"orders\":0,\"projects\":0}"
+    },
+    {
+      "name": "v1 (subsea 640x360): the proposals are ordinary research and build orders",
+      "ok": true,
+      "detail": "{\"orders\":[],\"research\":1}"
+    },
+    {
+      "name": "v1 (subsea 640x360): after the research the vehicles go into production with an expected time",
+      "ok": true,
+      "detail": "84 h, sıradaki ~12 sa"
+    },
+    {
+      "name": "v1 (subsea 640x360): one order became two vehicles, and the demand is gone with it",
+      "ok": true,
+      "detail": "{\"v\":2,\"need\":null,\"hours\":110}"
+    },
+    {
+      "name": "v1 (subsea 640x360): semi-automatic mode takes a wish for the whole colony",
+      "ok": true,
+      "detail": "[\"semi\",\"local\"]"
+    },
+    {
+      "name": "v1 (subsea 640x360): a processed class can be the end product; the tap on its priority raises it",
+      "ok": true,
+      "detail": "{\"f\":{\"id\":586,\"kind\":\"stock\",\"material\":\"components\",\"count\":100,\"made\":3,\"prio\":2,\"tick\":6903},\"need\":{\"carbon\":225,\"iron\":300,\"copper\":267,\"steel\":194,\"wire\":97,\"components\":116}}"
+    },
+    {
+      "name": "v1 (subsea 640x360): the details name the demand below the product",
+      "ok": true,
+      "detail": "Ayrıntı: tarif, tenör, enerji, emek, ara madde, atıkYapısal gövdeli bileşen: 2 yapısal alaşım + 1 iletken tel → 1 t · 40 kWh · 100 işçi-saatEmirlerin istediği stok: karbon 408/225 · demir 1351/300 · bakır 555/267 · yapısal alaşım 24/194 · iletken tel 19/97 · bileşen 19/116Maden: silikat (taş) 19 t/s"
+    },
+    {
+      "name": "v1 (subsea 640x360): the production tab fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":0},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (subsea 640x360): cancelled, the order and its demand are gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (subsea 640x360): the stock list shows what is in use, basic classes always; the catalogue has every class, locked ones with a reason",
+      "ok": true,
+      "detail": "{\"used\":7,\"all\":32,\"locked\":7}"
+    },
+    {
+      "name": "v1 (subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land 863x360): from a natural start every template can be looked at, a locked one names what it waits for, none can be saved",
+      "ok": true,
+      "detail": "{\"tpls\":[[\"std\",\"Standart şablonu: en ucuzu; her işi görür — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar\"],[\"light\",\"Hafif şablonu: daha hafif gövde: ağır yükte daha hızlı — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar; Hafif şasi: malzeme için araştırma gerekli: Hafif alaşımlar; Tekerlek: malzeme için araştırma gerekli: Hafif alaşımlar; Küçük depo / batarya: malzeme için araştırma gerekli: Hafif alaşımlar\"],[\"tough\",\"Dayanıklı şablonu: gövdesi daha az aşınır, sıcağa daha dayanıklı "
+    },
+    {
+      "name": "v1 (land 863x360): each template shows its own live cost, weight, strength and performance",
+      "ok": true,
+      "detail": "{\"std\":\"rol başarımı %91 · Hız 513 km/oyun saati (Dünya boyu gövdede\",\"light\":\"rol başarımı %110 · Hız 540 km/oyun saati (Dünya boyu gövded\",\"tough\":\"rol başarımı %99 · Hız 531 km/oyun saati (Dünya boyu gövdede\",\"range\":\"rol başarımı %128 · Hız 468 km/oyun saati (Dünya boyu gövded\"}"
+    },
+    {
+      "name": "v1 (land 863x360): parts and the hull's class are swapped by hand; the figures follow at once and say they are an estimate from the stock",
+      "ok": true,
+      "detail": "{\"s\":\"rol başarımı %87 · Hız 495 km/oyun saati (Dünya boyu gövdede tam tur ~3,4 gün) · batarya (kWh): 34/100 km, depo 1000 · menzil 2941 km · dolu 10,8 t · görüş +0 · numune alır · kütle 9,8 t · dayanım %175 · ısı kalkanı · maliyet: 8 Bileşen, 7 Dayanımlı alaşım, 11 Yapısal alaşım, 4 İletken tel · iş 780\",\"est\":\"Tahmin, şu anki stok kalitesiyle (kütle %102, dayanım %118, ısı %106, kayıp %107; temel tarif %100). Kesin değer, malzeme ayrıldığı anda yazılır.\",\"tpl\":0,\"ok\":1}"
+    },
+    {
+      "name": "v1 (land 863x360): saved with its classes, automatic places and the people's look, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":1,\"rev\":1,\"name\":\"Kendi tasarımım\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_frame\",\"drive\":\"m_wheels\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_sampler\",\"protect\":\"m_thermal\"},\"seed\":1194562031,\"catalog\":1,\"schema\":3,\"mats\":{\"hull\":\"highAlloy\"},\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"protect\":{\"x\":0,\"y\":0,\"rot\":0,\"scale\":1000}},\"forms\":{\"hull\":2,\"drive\":3,\"protect\":1},\"art\":{\"style\":\"lattice\",\"base\":\"carbon\",\"mark\":11272790},\"tick\":4}"
+    },
+    {
+      "name": "v1 (land 863x360): the fleet shows what it was really built of against the design",
+      "ok": true,
+      "detail": "{\"made\":\"Gerçekleşen: Dayanımlı alaşım · kütle %102, dayanım %118, ısı %106, kayıp %107 → hız 55 (tasarım 56), menzil 2941 (3225) km, dayanım %175 (%148)\",\"q\":[1018,1183,1061,1067],\"look\":[1018,1183,1061,1067]}"
+    },
+    {
+      "name": "v1 (land 863x360): the exported design is the shared data (classes and places in it)",
+      "ok": true,
+      "detail": "{\"catalog\":1,\"schema\":3,\"name\":\"Kendi tasarımım\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_frame\",\"drive\":\"m_wheels\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_sampler\",\"protect\":\"m_thermal\"},\"mats\":{\"hull\":\"highAlloy\"},\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"protect\":{\"x\":0,\"y\":0,\"rot\":0,\"scale\":1000}},\"forms\":{\"hull\":2,\"drive\":3,\"protect\":1}}"
+    },
+    {
+      "name": "v1 (land 863x360): the design screen fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":4},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (design, land 863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): from a natural start every template can be looked at, a locked one names what it waits for, none can be saved",
+      "ok": true,
+      "detail": "{\"tpls\":[[\"std\",\"Standart şablonu: en ucuzu; her işi görür — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar; araştırma gerekli: Biyokütle prensibi (biyo-organik parçalar)\"],[\"light\",\"Hafif şablonu: daha hafif gövde: ağır yükte daha hızlı — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar; araştırma gerekli: Biyokütle prensibi (biyo-organik parçalar); Kabuk gövde: malzeme için araştırma gerekli: Malzeme fiziği; Bacaklar: malzeme için araştırma gerekli: Malzeme fiziği; Yağ kesesi: malzeme iç"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): each template shows its own live cost, weight, strength and performance",
+      "ok": true,
+      "detail": "{\"std\":\"rol başarımı %103 · Hız 315 km/oyun saati (Dünya boyu gövded\",\"light\":\"rol başarımı %109 · Hız 315 km/oyun saati (Dünya boyu gövded\",\"tough\":\"rol başarımı %90 · Hız 297 km/oyun saati (Dünya boyu gövdede\"}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): parts and the hull's class are swapped by hand; the figures follow at once and say they are an estimate from the stock",
+      "ok": true,
+      "detail": "{\"s\":\"rol başarımı %103 · Hız 315 km/oyun saati (Dünya boyu gövdede tam tur ~5,3 gün) · biyokütle: 24/100 km, depo 1000 · menzil 4347 km · dolu 8,6 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 7,6 t · dayanım %147 · ısı kalkanı · maliyet: 3 Silikat (taş), 5 Kompozit, 17 Endüstriyel biyokütle · iş 880\",\"est\":\"Tahmin, şu anki stok kalitesiyle (kütle %95, dayanım %119, ısı %104; temel tarif %100). Kesin değer, malzeme ayrıldığı anda yazılır.\",\"tpl\":0,\"ok\":1}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): saved with its classes, automatic places and the people's look, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":1,\"rev\":1,\"name\":\"Kendi tasarımım\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"biological\",\"parts\":{\"hull\":\"b_carapace\",\"drive\":\"b_legs\",\"power\":\"b_metabolic\",\"tank\":\"b_fat\",\"sensor\":\"b_probe\",\"protect\":\"b_thick\",\"life\":\"b_gut\"},\"seed\":1194562031,\"catalog\":1,\"schema\":3,\"mats\":{\"hull\":\"composite\"},\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"protect\":{\"x\":0,\"y\":0,\"rot\":0,\"scale\":1000}},\"forms\":{\"hull\":2,\"drive\":3,\"protect\":1},\"art\":{\"style\":\"lattice\",\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":11272790},\"tick\":4}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the fleet shows what it was really built of against the design",
+      "ok": true,
+      "detail": "{\"made\":\"Gerçekleşen: Kompozit · kütle %95, dayanım %119, ısı %104 → menzil 4347 (4166) km, dayanım %147 (%124)\",\"q\":[946,1189,1039,1000],\"look\":[946,1189,1039,1000]}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the exported design is the shared data (classes and places in it)",
+      "ok": true,
+      "detail": "{\"catalog\":1,\"schema\":3,\"name\":\"Kendi tasarımım\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"biological\",\"parts\":{\"hull\":\"b_carapace\",\"drive\":\"b_legs\",\"power\":\"b_metabolic\",\"tank\":\"b_fat\",\"sensor\":\"b_probe\",\"protect\":\"b_thick\",\"life\":\"b_gut\"},\"mats\":{\"hull\":\"composite\"},\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"protect\":{\"x\":0,\"y\":0,\"rot\":0,\"scale\":1000}},\"forms\":{\"hull\":2,\"drive\":3,\"protect\":1}}"
+    },
+    {
+      "name": "v1 (land bio-organic 640x360): the design screen fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":3},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (design, land bio-organic 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (subsea 640x360): from a natural start every template can be looked at, a locked one names what it waits for, none can be saved",
+      "ok": true,
+      "detail": "{\"tpls\":[[\"std\",\"Standart şablonu: en ucuzu; her işi görür — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar; kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul)\"],[\"light\",\"Hafif şablonu: daha hafif gövde: ağır yükte daha hızlı — henüz kurulamaz: araştırma gerekli: Yerel taşıtlar; kara aracı için Kara yaşam desteği araştırması gerekli (türünüz sucul); Hafif şasi: malzeme için araştırma gerekli: Hafif alaşımlar; Tekerlek: malzeme için araştırma gerekli: Hafif alaşımlar; Küç"
+    },
+    {
+      "name": "v1 (subsea 640x360): each template shows its own live cost, weight, strength and performance",
+      "ok": true,
+      "detail": "{\"std\":\"rol başarımı %92 · Hız 312 km/oyun saati (Dünya boyu gövdede\",\"light\":\"rol başarımı %110 · Hız 360 km/oyun saati (Dünya boyu gövded\",\"tough\":\"rol başarımı %100 · Hız 336 km/oyun saati (Dünya boyu gövded\",\"range\":\"rol başarımı %137 · Hız 276 km/oyun saati (Dünya boyu gövded\"}"
+    },
+    {
+      "name": "v1 (subsea 640x360): parts and the hull's class are swapped by hand; the figures follow at once and say they are an estimate from the stock",
+      "ok": true,
+      "detail": "{\"s\":\"rol başarımı %95 · Hız 324 km/oyun saati (Dünya boyu gövdede tam tur ~5,1 gün) · batarya (kWh): 32/100 km, depo 1000 · menzil 3125 km · dolu 15,6 t · görüş +0 · numune alır · kütle 14,6 t · dayanım %175 · ısı sınırı 382 K · maliyet: 8 Bileşen, 12 Dayanımlı alaşım, 18 Yapısal alaşım, 4 İletken tel · iş 1020\",\"est\":\"Tahmin, şu anki stok kalitesiyle (kütle %102, dayanım %118, ısı %106, kayıp %107; temel tarif %100). Kesin değer, malzeme ayrıldığı anda yazılır.\",\"tpl\":0,\"ok\":1}"
+    },
+    {
+      "name": "v1 (subsea 640x360): saved with its classes, automatic places and the people's look, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":1,\"rev\":1,\"name\":\"Kendi tasarımım\",\"cls\":\"sub\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_sealed\",\"drive\":\"m_screw\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_sampler\",\"protect\":\"m_pressure\"},\"seed\":1194562031,\"catalog\":1,\"schema\":3,\"mats\":{\"hull\":\"highAlloy\"},\"place\":{\"tank\":{\"x\":80,\"y\":0,\"rot\":0,\"scale\":850}},\"forms\":{\"hull\":2,\"drive\":2,\"tank\":2},\"art\":{\"style\":\"shell\",\"base\":\"carbon\",\"mark\":13042034},\"tick\":4}"
+    },
+    {
+      "name": "v1 (subsea 640x360): the fleet shows what it was really built of against the design",
+      "ok": true,
+      "detail": "{\"made\":\"Gerçekleşen: Dayanımlı alaşım · kütle %102, dayanım %118, ısı %106, kayıp %107 → menzil 3125 (3448) km, dayanım %175 (%149)\",\"q\":[1021,1180,1060,1067],\"look\":[1021,1180,1060,1067]}"
+    },
+    {
+      "name": "v1 (subsea 640x360): the exported design is the shared data (classes and places in it)",
+      "ok": true,
+      "detail": "{\"catalog\":1,\"schema\":3,\"name\":\"Kendi tasarımım\",\"cls\":\"sub\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_sealed\",\"drive\":\"m_screw\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_sampler\",\"protect\":\"m_pressure\"},\"mats\":{\"hull\":\"highAlloy\"},\"place\":{\"tank\":{\"x\":80,\"y\":0,\"rot\":0,\"scale\":850}},\"forms\":{\"hull\":2,\"drive\":2,\"tank\":2}}"
+    },
+    {
+      "name": "v1 (subsea 640x360): the design screen fits at HUD 70, 100 and 120 %",
+      "ok": true,
+      "detail": "[{\"k\":70,\"screen\":true,\"out\":0,\"small\":4},{\"k\":120,\"screen\":true,\"out\":0,\"small\":0},{\"k\":100,\"screen\":true,\"out\":0,\"small\":0}]"
+    },
+    {
+      "name": "v1 (design, subsea 640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (v19 save): designs and vehicles of ENDÜSTRİ-2.1 open unchanged, and an old design can be revised",
+      "ok": true,
+      "detail": "{\"schema\":32,\"bps\":[[\"Gözcü\",1,3,false],[\"Kervan\",1,3,false],[\"Gözcü\",2,3,false],[\"Kara kâşifi\",1,3,false]],\"looks\":[{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_wheels\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"sensor\":\"m_sampler\",\"tank\":\"m_tank_s\"},\"seed\":1426015911,\"style\":\"mechanical\"},{\"cls\":\"land\",\"parts\":{\"drive\":\"m_tracks\",\"hull\":\"m_frame\",\"power\":\"m_cells\",\"protect\":\"m_thermal\",\"sensor\":\"m_camera\",\"tank\":\"m_cargo\"},\"seed\":2838255731,\"style\":\"mecha"
+    },
+    {
+      "name": "v1 (v19 save): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v1 (v18 save): an ENDÜSTRİ-2 world opens with its targets, reserves, locked processes and queued vehicles, automatic and without an order",
+      "ok": true,
+      "detail": "{\"schema\":32,\"prefer\":{\"steel\":\"light\",\"wire\":\"wire\"},\"targets\":{\"steel\":700},\"reserves\":{\"steel\":40},\"queue\":2,\"finals\":null}"
+    },
+    {
+      "name": "v1 (v18 save): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 (land-640x360): the simple screen stays as it was and offers the editor",
+      "ok": true,
+      "detail": "{\"advanced\":true,\"tpls\":4,\"slots\":7,\"editor\":false}"
+    },
+    {
+      "name": "v2 (land-640x360): a design that cannot be built is kept as a draft and not produced, with the reason",
+      "ok": true,
+      "detail": "{\"draft\":{\"n\":1,\"name\":\"Taslak deneme\"},\"stop\":[true,\"araştırma gerekli: Yerel taşıtlar\"]}"
+    },
+    {
+      "name": "v2 (land-640x360): the whole vehicle is seen, large, at every HUD size; every button can be tapped",
+      "ok": true,
+      "detail": "{\"70\":{\"cut\":0,\"whole\":true,\"share\":0.61,\"body\":349,\"small\":0,\"out\":0,\"boxes\":4},\"100\":{\"cut\":0,\"whole\":true,\"share\":0.5,\"body\":305,\"small\":0,\"out\":0,\"boxes\":4},\"120\":{\"cut\":0,\"whole\":true,\"share\":0.42,\"body\":275,\"small\":0,\"out\":0,\"boxes\":4}}"
+    },
+    {
+      "name": "v2 (land-640x360): \"+\" adds a second tank; it is paid for and carries",
+      "ok": true,
+      "detail": "{\"one\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"top\",\"x\":0,\"y\":790}],\"cost0\":\"Hız 513 km/oyun saati (Dünya boyu gövdede tam tur ~3,3 gün) · batarya (kWh): 30/100 km, depo 1000 · menzil 3333 km · dolu 10 t · görüş +0 · numune alır · kütle 9 t · dayanım %100 · ısı sınırı 360 K · maliyet: 16 Yapısal alaşım, 7 Bileşen, 4 İletken tel · iş 700\",\"cost1\":\"Hız 495 km/oyun saati (Dünya boyu gövdede tam tur ~3,4 gün) · batarya (kWh): 34/100 km, depo 2000 · menzil 5882 km · dolu 12 t · görüş +0 · numune alır · kütle 10 t · dayanım %100 · ısı sınırı 360 K · maliyet: 18 Yapısal alaşım, 8 Bileşen, 5 İletken tel · iş 780\"}"
+    },
+    {
+      "name": "v2 (land-640x360): a finger drags it under the body; it takes hold there and nothing else moves",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120}]"
+    },
+    {
+      "name": "v2 (land-640x360): symmetry makes the twin on the other side, and the pair is two parts",
+      "ok": true,
+      "detail": "{\"pair\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":1000,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true}],\"cost2\":\"[\\\"m_tank_s\\\",\\\"m_tank_s\\\"]\",\"count\":\"Ek parça 2/24\"}"
+    },
+    {
+      "name": "v2 (land-640x360): the handle turns both halves alike; a smaller look keeps the figures",
+      "ok": true,
+      "detail": "[{\"rot\":45,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":45,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (land-640x360): one gesture is one step back, and forth again",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (land-640x360): an ornament pulled out of the list lands where the finger lets go",
+      "ok": true,
+      "detail": "{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":870}"
+    },
+    {
+      "name": "v2 (land-640x360): the bill and its raw equivalent are read in the editor, marked as an estimate",
+      "ok": true,
+      "detail": "✓ Üretilebilir.\n\nHız 441 km/oyun saati (Dünya boyu gövdede tam tur ~3,8 gün) · batarya (kWh): 38/100 km, depo 3000 · menzil 7894 km · dolu 14 t · görüş +0 · numune alır · kütle 11 t · dayanım %100 · ısı sınırı 360 K · maliyet: 20 Yapısal alaşım, 9 Bileşen, 6 İletken tel · iş 863\n\nStok kalitesi temel tarifte.\n\nHam madde eşdeğeri (temel tariflerle tahmin, ayrıca ödenmez): 38 Demir, 22,5 Bakır, 19 Ka"
+    },
+    {
+      "name": "v2 (land-640x360): two fingers zoom the view and move no part, even when one had begun to",
+      "ok": true,
+      "detail": "51.80861743279468 -> 123.60609010383732"
+    },
+    {
+      "name": "v2 (land-640x360): a finger on empty ground moves the view only",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":870}]"
+    },
+    {
+      "name": "v2 (land-640x360): a part that hangs in the air is marked, and the design can only be kept as a draft",
+      "ok": true,
+      "detail": "{\"save\":\"Taslak\",\"warn\":\"⚠ 1\"}"
+    },
+    {
+      "name": "v2 (land-640x360): the simple screen keeps what was placed by hand, also when a part is changed there",
+      "ok": true,
+      "detail": "{\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":870}],\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"sensor\":\"m_camera\"}"
+    },
+    {
+      "name": "v2 (land-640x360): \"place anew\" clears the hand work, and leaving without keeping brings it back",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "v2 (land-640x360): saved with its pieces, places and forms, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":2,\"rev\":1,\"name\":\"El yapımı\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_frame\",\"drive\":\"m_wheels\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_camera\"},\"seed\":762302080,\"catalog\":1,\"schema\":3,\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250}},\"forms\":{\"hull\":3,\"drive\":3},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":870}],\"art\":{\"style\":\"lattice\",\"base\":\"carbon\",\"mark\":11272790},\"tick\":64}"
+    },
+    {
+      "name": "v2 (land-640x360): the vehicle that is built is the one that was drawn",
+      "ok": true,
+      "detail": "{\"cls\":\"land\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_frame\",\"drive\":\"m_wheels\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_camera\"},\"seed\":762302080,\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250}},\"forms\":{\"hull\":3,\"drive\":3},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-120,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\""
+    },
+    {
+      "name": "v2 (land-640x360): and it is drawn on the map from kept pictures",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "v2 (land-640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 (bio-863x360): the simple screen stays as it was and offers the editor",
+      "ok": true,
+      "detail": "{\"advanced\":true,\"tpls\":3,\"slots\":7,\"editor\":false}"
+    },
+    {
+      "name": "v2 (bio-863x360): a design that cannot be built is kept as a draft and not produced, with the reason",
+      "ok": true,
+      "detail": "{\"draft\":{\"n\":1,\"name\":\"Taslak deneme\"},\"stop\":[true,\"araştırma gerekli: Yerel taşıtlar\"]}"
+    },
+    {
+      "name": "v2 (bio-863x360): the whole vehicle is seen, large, at every HUD size; every button can be tapped",
+      "ok": true,
+      "detail": "{\"70\":{\"cut\":0,\"whole\":true,\"share\":0.65,\"body\":463,\"small\":0,\"out\":0,\"boxes\":4},\"100\":{\"cut\":0,\"whole\":true,\"share\":0.56,\"body\":424,\"small\":0,\"out\":0,\"boxes\":4},\"120\":{\"cut\":0,\"whole\":true,\"share\":0.48,\"body\":385,\"small\":0,\"out\":0,\"boxes\":4}}"
+    },
+    {
+      "name": "v2 (bio-863x360): \"+\" adds a second tank; it is paid for and carries",
+      "ok": true,
+      "detail": "{\"one\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"b_fat\",\"on\":\"top\",\"x\":0,\"y\":1190}],\"cost0\":\"Hız 315 km/oyun saati (Dünya boyu gövdede tam tur ~5,3 gün) · biyokütle: 25/100 km, depo 1000 · menzil 4166 km · dolu 9 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 8 t · dayanım %100 · ısı sınırı 360 K · maliyet: 24 Endüstriyel biyokütle, 3 Silikat (taş) · iş 800\",\"cost1\":\"Hız 270 km/oyun saati (Dünya boyu gövdede tam tur ~6,2 gün) · biyokütle: 29/100 km, depo 2000 · menzil 7407 km · dolu 11 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 9 t · dayanım %100 · ısı sınırı 360 K · maliyet: 27 Endüstriyel biyokütle, 3 Silikat (taş) · iş 860\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): a finger drags it under the body; it takes hold there and nothing else moves",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60}]"
+    },
+    {
+      "name": "v2 (bio-863x360): symmetry makes the twin on the other side, and the pair is two parts",
+      "ok": true,
+      "detail": "{\"pair\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":1000,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true}],\"cost2\":\"[\\\"b_fat\\\",\\\"b_fat\\\"]\",\"count\":\"Ek parça 2/24\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): the handle turns both halves alike; a smaller look keeps the figures",
+      "ok": true,
+      "detail": "[{\"rot\":45,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":45,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (bio-863x360): one gesture is one step back, and forth again",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (bio-863x360): an ornament pulled out of the list lands where the finger lets go",
+      "ok": true,
+      "detail": "{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}"
+    },
+    {
+      "name": "v2 (bio-863x360): the bill and its raw equivalent are read in the editor, marked as an estimate",
+      "ok": true,
+      "detail": "✓ Üretilebilir.\n\nHız 216 km/oyun saati (Dünya boyu gövdede tam tur ~7,7 gün) · biyokütle: 32/100 km, depo 3000 · menzil 10169 km · dolu 13 t · görüş +0 · numune alır · yaşam desteği 120 sa · kütle 10 t · dayanım %100 · ısı sınırı 360 K · maliyet: 30 Endüstriyel biyokütle, 3 Silikat (taş) · iş 923\n\nStok kalitesi temel tarifte.\n\nHam madde eşdeğeri (temel tariflerle tahmin, ayrıca ödenmez): 30 Endüst"
+    },
+    {
+      "name": "v2 (bio-863x360): two fingers zoom the view and move no part, even when one had begun to",
+      "ok": true,
+      "detail": "94.7083699559261 -> 225.95725082613893"
+    },
+    {
+      "name": "v2 (bio-863x360): a finger on empty ground moves the view only",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}]"
+    },
+    {
+      "name": "v2 (bio-863x360): a part that hangs in the air is marked, and the design can only be kept as a draft",
+      "ok": true,
+      "detail": "{\"save\":\"Taslak\",\"warn\":\"⚠ 1\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): the simple screen keeps what was placed by hand, also when a part is changed there",
+      "ok": true,
+      "detail": "{\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}],\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250},\"sensor\":\"b_eyes\"}"
+    },
+    {
+      "name": "v2 (bio-863x360): \"place anew\" clears the hand work, and leaving without keeping brings it back",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "v2 (bio-863x360): saved with its pieces, places and forms, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":2,\"rev\":1,\"name\":\"El yapımı\",\"cls\":\"land\",\"role\":\"scout\",\"style\":\"biological\",\"parts\":{\"hull\":\"b_carapace\",\"drive\":\"b_legs\",\"power\":\"b_metabolic\",\"tank\":\"b_fat\",\"sensor\":\"b_eyes\",\"life\":\"b_gut\"},\"seed\":762302080,\"catalog\":1,\"schema\":3,\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250}},\"forms\":{\"hull\":3,\"drive\":3},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_plume\",\"on\":\"top\",\"x\":-60,\"y\":1000}],\"art\":{\"style\":\"lattice\",\"base\":\"carbon\",\"craft\":\"organic\",\"mark\":11272790},\"tick\":64}"
+    },
+    {
+      "name": "v2 (bio-863x360): the vehicle that is built is the one that was drawn",
+      "ok": true,
+      "detail": "{\"cls\":\"land\",\"style\":\"biological\",\"parts\":{\"hull\":\"b_carapace\",\"drive\":\"b_legs\",\"power\":\"b_metabolic\",\"tank\":\"b_fat\",\"sensor\":\"b_eyes\",\"life\":\"b_gut\"},\"seed\":762302080,\"place\":{\"tank\":{\"x\":80,\"y\":60,\"rot\":4,\"scale\":1250}},\"forms\":{\"hull\":3,\"drive\":3},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":180,\"y\":60,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"b_fat\",\"on\":\"belly\",\"x\":"
+    },
+    {
+      "name": "v2 (bio-863x360): and it is drawn on the map from kept pictures",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "v2 (bio-863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 (subsea-640x360): the simple screen stays as it was and offers the editor",
+      "ok": true,
+      "detail": "{\"advanced\":true,\"tpls\":4,\"slots\":7,\"editor\":false}"
+    },
+    {
+      "name": "v2 (subsea-640x360): a design that cannot be built is kept as a draft and not produced, with the reason",
+      "ok": true,
+      "detail": "{\"draft\":{\"n\":1,\"name\":\"Taslak deneme\"},\"stop\":[true,\"araştırma gerekli: Yerel taşıtlar\"]}"
+    },
+    {
+      "name": "v2 (subsea-640x360): the whole vehicle is seen, large, at every HUD size; every button can be tapped",
+      "ok": true,
+      "detail": "{\"70\":{\"cut\":0,\"whole\":true,\"share\":0.61,\"body\":349,\"small\":0,\"out\":0,\"boxes\":4},\"100\":{\"cut\":0,\"whole\":true,\"share\":0.5,\"body\":305,\"small\":0,\"out\":0,\"boxes\":4},\"120\":{\"cut\":0,\"whole\":true,\"share\":0.42,\"body\":275,\"small\":0,\"out\":0,\"boxes\":4}}"
+    },
+    {
+      "name": "v2 (subsea-640x360): \"+\" adds a second tank; it is paid for and carries",
+      "ok": true,
+      "detail": "{\"one\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"top\",\"x\":0,\"y\":780}],\"cost0\":\"Hız 324 km/oyun saati (Dünya boyu gövdede tam tur ~5,1 gün) · batarya (kWh): 30/100 km, depo 1000 · menzil 3333 km · dolu 16 t · görüş +0 · numune alır · kütle 15 t · dayanım %100 · ısı sınırı 360 K · maliyet: 32 Yapısal alaşım, 8 Bileşen, 4 İletken tel · iş 1020\",\"cost1\":\"Hız 300 km/oyun saati (Dünya boyu gövdede tam tur ~5,6 gün) · batarya (kWh): 32/100 km, depo 2000 · menzil 6250 km · dolu 18 t · görüş +0 · numune alır · kütle 16 t · dayanım %100 · ısı sınırı 360 K · maliyet: 34 Yapısal alaşım, 9 Bileşen, 5 İletken tel · iş 1100\"}"
+    },
+    {
+      "name": "v2 (subsea-640x360): a finger drags it under the body; it takes hold there and nothing else moves",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150}]"
+    },
+    {
+      "name": "v2 (subsea-640x360): symmetry makes the twin on the other side, and the pair is two parts",
+      "ok": true,
+      "detail": "{\"pair\":[{\"rot\":0,\"scale\":1000,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":1000,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true}],\"cost2\":\"[\\\"m_tank_s\\\",\\\"m_tank_s\\\"]\",\"count\":\"Ek parça 2/24\"}"
+    },
+    {
+      "name": "v2 (subsea-640x360): the handle turns both halves alike; a smaller look keeps the figures",
+      "ok": true,
+      "detail": "[{\"rot\":45,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":45,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (subsea-640x360): one gesture is one step back, and forth again",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true}]"
+    },
+    {
+      "name": "v2 (subsea-640x360): an ornament pulled out of the list lands where the finger lets go",
+      "ok": true,
+      "detail": "{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":857}"
+    },
+    {
+      "name": "v2 (subsea-640x360): the bill and its raw equivalent are read in the editor, marked as an estimate",
+      "ok": true,
+      "detail": "✓ Üretilebilir.\n\nHız 252 km/oyun saati (Dünya boyu gövdede tam tur ~6,6 gün) · batarya (kWh): 33/100 km, depo 3000 · menzil 9090 km · dolu 20 t · görüş +0 · numune alır · kütle 17 t · dayanım %100 · ısı sınırı 360 K · maliyet: 36 Yapısal alaşım, 10 Bileşen, 6 İletken tel · iş 1183\n\nStok kalitesi temel tarifte.\n\nHam madde eşdeğeri (temel tariflerle tahmin, ayrıca ödenmez): 56 Demir, 28 Karbon, 24 B"
+    },
+    {
+      "name": "v2 (subsea-640x360): two fingers zoom the view and move no part, even when one had begun to",
+      "ok": true,
+      "detail": "51.80861743279468 -> 123.60609010383732"
+    },
+    {
+      "name": "v2 (subsea-640x360): a finger on empty ground moves the view only",
+      "ok": true,
+      "detail": "[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":857}]"
+    },
+    {
+      "name": "v2 (subsea-640x360): a part that hangs in the air is marked, and the design can only be kept as a draft",
+      "ok": true,
+      "detail": "{\"save\":\"Taslak\",\"warn\":\"⚠ 1\"}"
+    },
+    {
+      "name": "v2 (subsea-640x360): the simple screen keeps what was placed by hand, also when a part is changed there",
+      "ok": true,
+      "detail": "{\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":857}],\"tank\":{\"x\":80,\"y\":0,\"rot\":0,\"scale\":850},\"sensor\":\"m_camera\"}"
+    },
+    {
+      "name": "v2 (subsea-640x360): \"place anew\" clears the hand work, and leaving without keeping brings it back",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "v2 (subsea-640x360): saved with its pieces, places and forms, and no figure in it",
+      "ok": true,
+      "detail": "{\"id\":2,\"rev\":1,\"name\":\"El yapımı\",\"cls\":\"sub\",\"role\":\"scout\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_sealed\",\"drive\":\"m_screw\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_camera\",\"protect\":\"m_pressure\"},\"seed\":762302080,\"catalog\":1,\"schema\":3,\"place\":{\"tank\":{\"x\":80,\"y\":0,\"rot\":0,\"scale\":850}},\"forms\":{\"drive\":2,\"tank\":2},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1,\"far\":true},{\"rot\":0,\"scale\":1000,\"n\":3,\"part\":\"d_fin\",\"on\":\"top\",\"x\":-60,\"y\":857}],\"art\":{\"style\":\"shell\",\"base\":\"carbon\",\"mark\":13042034},\"tick\":64}"
+    },
+    {
+      "name": "v2 (subsea-640x360): the vehicle that is built is the one that was drawn",
+      "ok": true,
+      "detail": "{\"cls\":\"sub\",\"style\":\"mechanical\",\"parts\":{\"hull\":\"m_sealed\",\"drive\":\"m_screw\",\"power\":\"m_cells\",\"tank\":\"m_tank_s\",\"sensor\":\"m_camera\",\"protect\":\"m_pressure\"},\"seed\":762302080,\"place\":{\"tank\":{\"x\":80,\"y\":0,\"rot\":0,\"scale\":850}},\"forms\":{\"drive\":2,\"tank\":2},\"pieces\":[{\"rot\":0,\"scale\":900,\"n\":1,\"part\":\"m_tank_s\",\"on\":\"belly\",\"x\":180,\"y\":-150,\"sym\":1},{\"rot\":0,\"scale\":900,\"n\":2,\"part\":\"m_tank_s\",\"on\""
+    },
+    {
+      "name": "v2 (subsea-640x360): and it is drawn on the map from kept pictures",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "v2 (subsea-640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 (mouse 1280x720): the mouse drags a slot's part within its bounds",
+      "ok": true,
+      "detail": "{\"x\":189,\"y\":60,\"rot\":4,\"scale\":1250}"
+    },
+    {
+      "name": "v2 (mouse 1280x720): arrows, turn, undo and redo by keyboard; the world's shortcuts sleep",
+      "ok": true,
+      "detail": "{\"place\":{\"x\":189,\"y\":60,\"rot\":4,\"scale\":1250},\"nudged\":{\"x\":169,\"y\":60,\"rot\":-11,\"scale\":1250},\"back\":{\"x\":189,\"y\":60,\"rot\":4,\"scale\":1250}}"
+    },
+    {
+      "name": "v2 (mouse 1280x720): the wheel zooms on the cursor",
+      "ok": true,
+      "detail": "151.3201040214387"
+    },
+    {
+      "name": "v2 (mouse 1280x720): the budget of parts is seen and ends with a word",
+      "ok": true,
+      "detail": "{\"count\":\"Ek parça 24/24\",\"note\":\"Parça bütçesi doldu: en çok 24 ek parça.\"}"
+    },
+    {
+      "name": "v2 (mouse-1280x720): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v3 (640x360): a tap right after a part is flicked out of the list is heard",
+      "ok": true,
+      "detail": "1>0 1>0 1>0 1>0 1>0"
+    },
+    {
+      "name": "v3 (640x360): a gesture the system cancels changes nothing, from the list and on the vehicle",
+      "ok": true,
+      "detail": "[\"[]\",0]"
+    },
+    {
+      "name": "v3 (640x360): leaving the app in the middle of a drag puts the part back",
+      "ok": true,
+      "detail": "{\"f\":0,\"d\":null,\"p\":\"{\\\"tank\\\":{\\\"x\\\":80,\\\"y\\\":60,\\\"rot\\\":4,\\\"scale\\\":1250},\\\"sensor\\\":{\\\"x\\\":180,\\\"y\\\":60,\\\"rot\\\":0,\\\"scale\\\":1150}}\"}"
+    },
+    {
+      "name": "v3 (640x360): a third finger and a lifted one do not throw the view",
+      "ok": true,
+      "detail": "1.3333335624443117 1.3333335624443117"
+    },
+    {
+      "name": "v3 (640x360): the figures over a small stage do not shrink the vehicle; most of it stays in sight",
+      "ok": true,
+      "detail": "{\"70\":{\"shut\":{\"w\":349,\"left\":77,\"hidden\":0,\"small\":0},\"open\":{\"w\":349,\"left\":8,\"hidden\":22,\"small\":0}},\"100\":{\"shut\":{\"w\":305,\"left\":70,\"hidden\":0,\"small\":0},\"open\":{\"w\":305,\"left\":12,\"hidden\":65,\"small\":0}},\"120\":{\"shut\":{\"w\":275,\"left\":65,\"hidden\":0,\"small\":0},\"open\":{\"w\":275,\"left\":14,\"hidden\":77,\"small\":0}}}"
+    },
+    {
+      "name": "v3 (editor-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v3 (mek-863x360): the air class offers more than one way to fly, each with its figure on this world",
+      "ok": true,
+      "detail": "[[\"std\",\"Standart ★ %100\"],[\"light\",\"Hafif %115\"],[\"tough\",\"Dayanıklı %109\"],[\"rotor\",\"Dikey kalkışlı %83\"],[\"jet\",\"Jet %36\"],[\"wide\",\"Geniş kanatlı %90\"]]"
+    },
+    {
+      "name": "v3 (mek-863x360): the same parts fly at home and in thick air, not in a vacuum; the reason and the air are on the screen",
+      "ok": true,
+      "detail": "{\"home\":{\"ok\":\"true\",\"t\":\"✓ Uçuşa uygun. Home: g 9,8 m/s², hava 1,298 kg/m³ (1.000 mbar, 294 K). 1 sektörün üstünden geçemez (tavan 5 km).\"},\"thin\":{\"ok\":\"false\",\"t\":\"✗ Uçuşa uygun değil: kaldırma yetmiyor: hava 0,13 kg/m³, güvenli en düşük hız 505 km/h, itki en çok 220 km/h (daha geniş kanat veya hafif yük gerekir). Home: g 9,8 m/s², hava 0,13 kg/m³ (100 mbar, 294 K). Taslak olarak saklanır, burada üretilmez.\"},\"none\":{\"ok\":\"false\",\"t\":\"✗ Uçuşa uygun değil: hava yok (vakum): kanat ve rotor taşımaz. Home: g 9,8 m/s², hava 0 kg/m³ (0 mbar, 294 K). Taslak olarak saklanır, burada üretilmez.\"},\"thick\":{\"ok\":\"true\",\"t\":\"✓ Uçuşa uygun. Home: g 9,8 m/s², hava 6,492 kg/m³ (5.000 mbar, 294 K).\"}}"
+    },
+    {
+      "name": "v3 (mek-863x360): the full editor says it too",
+      "ok": true,
+      "detail": "[\"true\",\"✓ Uçuşa uygun. Home: g 9,8 m/s², hava 1,298 kg/m³ (1.000 mbar, 294 K).\"]"
+    },
+    {
+      "name": "v3 (mek-863x360): two orders become two aircraft; they stand on the ground with a full tank and no stock below zero",
+      "ok": true,
+      "detail": "{\"why\":[[1,\"Rüzgâr\",\"air\"],[2,\"Kervan\",\"air\"]],\"h\":16,\"made\":[[273,1,\"surface\",0,652],[274,2,\"surface\",0,713]]}"
+    },
+    {
+      "name": "v3 (mek-863x360): it takes off, climbs, cruises and comes down on land at the place it was sent to",
+      "ok": true,
+      "detail": "{\"goal\":1,\"peak\":1.83,\"shots\":{\"up\":0.3,\"mid\":1.81,\"down\":0.44},\"end\":{\"layer\":\"surface\",\"altitudeKm\":0,\"status\":\"idle\",\"angle\":0.0234375,\"stallReason\":null,\"fuel\":1016,\"task\":\"move\"}}"
+    },
+    {
+      "name": "v3 (mek-863x360): a tap sends the carrier; it loads real fuel, brings it and the stranded one flies again",
+      "ok": true,
+      "detail": "{\"word\":[false,\"#274 taşıyıcısı #273 için yakıt, batarya veya biyokütle götürür\"],\"sent\":\"supply\",\"loaded\":3000,\"fed\":3000,\"end\":{\"layer\":\"atmosphere\",\"altitudeKm\":3.3,\"status\":\"moving\",\"angle\":0.018413561007140256,\"stallReason\":null,\"fuel\":2463,\"task\":\"return\"}}"
+    },
+    {
+      "name": "v3 (fly-mech-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v3 (biyo-640x360): the air class offers more than one way to fly, each with its figure on this world",
+      "ok": true,
+      "detail": "[[\"std\",\"Standart ★ %100\"],[\"light\",\"Hafif %114\"],[\"tough\",\"Dayanıklı %94\"],[\"rotor\",\"Dikey kalkışlı %56\"],[\"wide\",\"Geniş kanatlı %88\"]]"
+    },
+    {
+      "name": "v3 (biyo-640x360): the same parts fly at home and in thick air, not in a vacuum; the reason and the air are on the screen",
+      "ok": true,
+      "detail": "{\"home\":{\"ok\":\"true\",\"t\":\"✓ Uçuşa uygun. Home: g 9,8 m/s², hava 1,298 kg/m³ (1.000 mbar, 294 K). 2 sektörün üstünden geçemez (tavan 4,5 km).\"},\"thin\":{\"ok\":\"false\",\"t\":\"✗ Uçuşa uygun değil: kaldırma yetmiyor: hava 0,13 kg/m³, güvenli en düşük hız 352 km/h, itki en çok 150 km/h (daha geniş kanat veya hafif yük gerekir). Home: g 9,8 m/s², hava 0,13 kg/m³ (100 mbar, 294 K). Taslak olarak saklanır, burada üretilmez.\"},\"none\":{\"ok\":\"false\",\"t\":\"✗ Uçuşa uygun değil: hava yok (vakum): kanat ve rotor taşımaz. Home: g 9,8 m/s², hava 0 kg/m³ (0 mbar, 294 K). Taslak olarak saklanır, burada üretilmez.\"},\"thick\":{\"ok\":\"true\",\"t\":\"✓ Uçuşa uygun. Home: g 9,8 m/s², hava 6,492 kg/m³ (5.000 mbar, 294 K).\"}}"
+    },
+    {
+      "name": "v3 (biyo-640x360): the full editor says it too",
+      "ok": true,
+      "detail": "[\"true\",\"✓ Uçuşa uygun. Home: g 9,8 m/s², hava 1,298 kg/m³ (1.000 mbar, 294 K). 9 sektörün üstünden geçemez (tavan 3,5 km).\"]"
+    },
+    {
+      "name": "v3 (biyo-640x360): two orders become two aircraft; they stand on the ground with a full tank and no stock below zero",
+      "ok": true,
+      "detail": "{\"why\":[[1,\"Rüzgâr\",\"air\"],[2,\"Kervan\",\"air\"]],\"h\":32,\"made\":[[273,1,\"surface\",0,1000],[286,2,\"surface\",0,3000]]}"
+    },
+    {
+      "name": "v3 (biyo-640x360): it takes off, climbs, cruises and comes down on land at the place it was sent to",
+      "ok": true,
+      "detail": "{\"goal\":2,\"peak\":1.33,\"shots\":{\"up\":0.3,\"mid\":1.31,\"down\":0.22},\"end\":{\"layer\":\"surface\",\"altitudeKm\":0,\"status\":\"idle\",\"angle\":0.0390625,\"stallReason\":null,\"fuel\":638,\"task\":\"move\"}}"
+    },
+    {
+      "name": "v3 (biyo-640x360): a tap sends the carrier; it loads real fuel, brings it and the stranded one flies again",
+      "ok": true,
+      "detail": "{\"word\":[false,\"#286 taşıyıcısı #273 için yakıt, batarya veya biyokütle götürür\"],\"sent\":\"supply\",\"loaded\":1000,\"fed\":1000,\"end\":{\"layer\":\"atmosphere\",\"altitudeKm\":1.32,\"status\":\"moving\",\"angle\":0.036809836773530044,\"stallReason\":null,\"fuel\":2367,\"task\":\"return\"}}"
+    },
+    {
+      "name": "v3 (fly-bio-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v3 (640x360): from far, from the middle and from near the vehicles come out of kept pictures",
+      "ok": true,
+      "detail": "{\"far\":{\"drawn\":35,\"used\":1155,\"direct\":0,\"made\":0,\"kept\":35},\"mid\":{\"drawn\":14,\"used\":476,\"direct\":0,\"made\":0,\"kept\":97},\"near\":{\"drawn\":6,\"used\":138,\"direct\":0,\"made\":0,\"kept\":143},\"away\":{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":143}}"
+    },
+    {
+      "name": "v3 (640x360): on the other side of the world no vehicle is drawn and none moves",
+      "ok": true,
+      "detail": "{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":143}"
+    },
+    {
+      "name": "v3 (640x360): the same with the panels at 70, 100 and 120 %",
+      "ok": true,
+      "detail": "{\"70\":{\"drawn\":6,\"used\":144,\"direct\":0,\"made\":0,\"kept\":143},\"100\":{\"drawn\":6,\"used\":150,\"direct\":0,\"made\":0,\"kept\":143},\"120\":{\"drawn\":6,\"used\":144,\"direct\":0,\"made\":0,\"kept\":143}}"
+    },
+    {
+      "name": "v3 (herd-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v3 (863x360): from far, from the middle and from near the vehicles come out of kept pictures",
+      "ok": true,
+      "detail": "{\"far\":{\"drawn\":39,\"used\":1209,\"direct\":0,\"made\":0,\"kept\":39},\"mid\":{\"drawn\":19,\"used\":703,\"direct\":0,\"made\":0,\"kept\":124},\"near\":{\"drawn\":8,\"used\":160,\"direct\":0,\"made\":0,\"kept\":196},\"away\":{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":196}}"
+    },
+    {
+      "name": "v3 (863x360): on the other side of the world no vehicle is drawn and none moves",
+      "ok": true,
+      "detail": "{\"drawn\":0,\"used\":0,\"direct\":0,\"made\":0,\"kept\":196}"
+    },
+    {
+      "name": "v3 (863x360): the same with the panels at 70, 100 and 120 %",
+      "ok": true,
+      "detail": "{\"70\":{\"drawn\":8,\"used\":120,\"direct\":0,\"made\":0,\"kept\":196},\"100\":{\"drawn\":8,\"used\":96,\"direct\":0,\"made\":0,\"kept\":196},\"120\":{\"drawn\":8,\"used\":144,\"direct\":0,\"made\":0,\"kept\":196}}"
+    },
+    {
+      "name": "v3 (herd-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v3 (863x360): a tap right after a part is flicked out of the list is heard",
+      "ok": true,
+      "detail": "1>0 1>0 1>0 1>0 1>0"
+    },
+    {
+      "name": "v3 (863x360): a gesture the system cancels changes nothing, from the list and on the vehicle",
+      "ok": true,
+      "detail": "[\"[]\",0]"
+    },
+    {
+      "name": "v3 (863x360): leaving the app in the middle of a drag puts the part back",
+      "ok": true,
+      "detail": "{\"f\":0,\"d\":null,\"p\":\"{\\\"tank\\\":{\\\"x\\\":80,\\\"y\\\":60,\\\"rot\\\":4,\\\"scale\\\":1250},\\\"sensor\\\":{\\\"x\\\":180,\\\"y\\\":60,\\\"rot\\\":0,\\\"scale\\\":1150}}\"}"
+    },
+    {
+      "name": "v3 (863x360): a third finger and a lifted one do not throw the view",
+      "ok": true,
+      "detail": "1.333333231658913 1.333333231658913"
+    },
+    {
+      "name": "v3 (863x360): the figures over a small stage do not shrink the vehicle; most of it stays in sight",
+      "ok": true,
+      "detail": "{\"70\":{\"shut\":{\"w\":465,\"left\":131,\"hidden\":0,\"small\":0},\"open\":{\"w\":465,\"left\":47,\"hidden\":0,\"small\":0}},\"100\":{\"shut\":{\"w\":446,\"left\":110,\"hidden\":0,\"small\":0},\"open\":{\"w\":446,\"left\":12,\"hidden\":31,\"small\":0}},\"120\":{\"shut\":{\"w\":412,\"left\":108,\"hidden\":0,\"small\":0},\"open\":{\"w\":412,\"left\":14,\"hidden\":57,\"small\":0}}}"
+    },
+    {
+      "name": "v3 (editor-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (863x360): one final order is two taps in one panel, and nothing else has to be ordered for its transport",
+      "ok": true,
+      "detail": "{\"taps\":{\"taps\":2,\"panels\":1},\"cmds\":[\"final\"],\"seen\":{\"hours\":27,\"set\":0,\"road\":16,\"twice\":false,\"done\":true}}"
+    },
+    {
+      "name": "l1 (863x360): the time the order names counts the way of its material",
+      "ok": true,
+      "detail": "28 h said, 27 h real"
+    },
+    {
+      "name": "l1 (863x360): the material of that order really travelled to the works on another tile",
+      "ok": true,
+      "detail": "{\"hours\":27,\"set\":0,\"road\":16,\"twice\":false,\"done\":true}"
+    },
+    {
+      "name": "l1 (order-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (640x360): the planet's total is the sum of what lies, waits and travels",
+      "ok": true,
+      "detail": "Home toplamı 4.503 t (gösterge) · depolarda 4.463 · ayrılmış 20 · yolda 20 / 4503"
+    },
+    {
+      "name": "l1 (640x360): the tile looked at shows what really lies there and how much fits",
+      "ok": true,
+      "detail": "{\"s\":0,\"shown\":\"Sektör 0 yerel stok: 4213/11000 t · gelen 40\",\"real\":4213,\"tiles\":2}"
+    },
+    {
+      "name": "l1 (640x360): what is on the road has an arrival marked as an estimate",
+      "ok": true,
+      "detail": "tahmini ~2 sa"
+    },
+    {
+      "name": "l1 (640x360): the panel fits at HUD 70, 100 and 120 %, nothing runs out of it",
+      "ok": true,
+      "detail": "{\"70\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":46},\"100\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":90},\"120\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":88}}"
+    },
+    {
+      "name": "l1 (640x360): the filter shows exactly the ways that are moving",
+      "ok": true,
+      "detail": "{\"moving\":[\"1>0:clear\"],\"real\":[\"1>0:clear\"]}"
+    },
+    {
+      "name": "l1 (640x360): automatic by default; wishes and hand mode are one tap each, and so is the way back",
+      "ok": true,
+      "detail": "null {\"mode\":\"semi\"} {\"mode\":\"semi\",\"by\":\"teams\"} {\"mode\":\"semi\",\"by\":\"teams\",\"first\":\"site\"} {\"mode\":\"manual\"} null"
+    },
+    {
+      "name": "l1 (640x360): a tile's stock can be kept and freed again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (640x360): a load by hand goes out, or the panel says why it cannot",
+      "ok": true,
+      "detail": "{\"can\":true,\"sent\":1,\"why\":\"\"}"
+    },
+    {
+      "name": "l1 (640x360): nothing lies twice or below zero after all that",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (640x360): the map shows the ways and the loads of the teams in bulk",
+      "ok": true,
+      "detail": "{\"lanes\":1,\"marks\":[\"worker\",\"scout\",\"worker\",\"cargo\",\"cargo\"]}"
+    },
+    {
+      "name": "l1 (panel-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (863x360): the planet's total is the sum of what lies, waits and travels",
+      "ok": true,
+      "detail": "Home toplamı 4.503 t (gösterge) · depolarda 4.463 · ayrılmış 20 · yolda 20 / 4503"
+    },
+    {
+      "name": "l1 (863x360): the tile looked at shows what really lies there and how much fits",
+      "ok": true,
+      "detail": "{\"s\":2,\"shown\":\"Sektör 2 yerel stok: 4213/11000 t · gelen 40\",\"real\":4213,\"tiles\":2}"
+    },
+    {
+      "name": "l1 (863x360): what is on the road has an arrival marked as an estimate",
+      "ok": true,
+      "detail": "tahmini ~2 sa"
+    },
+    {
+      "name": "l1 (863x360): the panel fits at HUD 70, 100 and 120 %, nothing runs out of it",
+      "ok": true,
+      "detail": "{\"70\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":34},\"100\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":49},\"120\":{\"screen\":true,\"out\":0,\"small\":0,\"share\":58}}"
+    },
+    {
+      "name": "l1 (863x360): the filter shows exactly the ways that are moving",
+      "ok": true,
+      "detail": "{\"moving\":[\"3>2:clear\"],\"real\":[\"3>2:clear\"]}"
+    },
+    {
+      "name": "l1 (863x360): automatic by default; wishes and hand mode are one tap each, and so is the way back",
+      "ok": true,
+      "detail": "null {\"mode\":\"semi\"} {\"mode\":\"semi\",\"by\":\"teams\"} {\"mode\":\"semi\",\"by\":\"teams\",\"first\":\"site\"} {\"mode\":\"manual\"} null"
+    },
+    {
+      "name": "l1 (863x360): a tile's stock can be kept and freed again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (863x360): a load by hand goes out, or the panel says why it cannot",
+      "ok": true,
+      "detail": "{\"can\":true,\"sent\":1,\"why\":\"\"}"
+    },
+    {
+      "name": "l1 (863x360): nothing lies twice or below zero after all that",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (863x360): the map shows the ways and the loads of the teams in bulk",
+      "ok": true,
+      "detail": "{\"lanes\":1,\"marks\":[\"worker\",\"scout\",\"worker\",\"cargo\",\"cargo\"]}"
+    },
+    {
+      "name": "l1 (panel-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (land 863x360): the carrier comes out of an ordinary final order",
+      "ok": true,
+      "detail": "{\"h\":16,\"at\":{\"centre\":0,\"far\":11},\"finals\":[{\"id\":247,\"kind\":\"vehicle\",\"cls\":\"land\",\"role\":\"transport\",\"tpl\":\"range\",\"count\":1,\"made\":1,\"prio\":2,\"tick\":63}]}"
+    },
+    {
+      "name": "l1 (land 863x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else",
+      "ok": true,
+      "detail": "{\"lots\":[[11,true],[1,true],[2,true],[3,true],[4,true],[7,true],[9,true]],\"seen\":{\"fetch\":true,\"aboard\":20,\"bad\":0,\"hours\":19},\"end\":{\"hauled\":20,\"km\":1250},\"row\":\"s1 → s0 · depoya · 20 t silikat (taş) · 🚚#273tahmini ~7 sa✕\"}"
+    },
+    {
+      "name": "l1 (carry-land-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (sea 863x360): the carrier comes out of an ordinary final order",
+      "ok": true,
+      "detail": "{\"h\":17,\"at\":{\"centre\":2,\"far\":12},\"finals\":[{\"id\":304,\"kind\":\"vehicle\",\"cls\":\"sea\",\"role\":\"transport\",\"tpl\":\"range\",\"count\":1,\"made\":1,\"prio\":2,\"tick\":63}]}"
+    },
+    {
+      "name": "l1 (sea 863x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else",
+      "ok": true,
+      "detail": "{\"lots\":[[12,true],[3,true],[4,true],[6,true],[7,true],[8,true],[9,true],[11,true]],\"seen\":{\"fetch\":true,\"aboard\":20,\"bad\":0,\"hours\":12},\"end\":{\"hauled\":20,\"km\":1250},\"row\":\"s3 → s2 · depoya · 20 t silikat (taş) · 🚚#335tahmini ~5 sa✕ | s2 → s11 · elle · 12 t silikat (taş) · 2 ekiptahmini ~2 sa✕ | s2 → s12 · elle · 12 t silikat (taş) · 2 ekiptahmini ~3 sa✕\"}"
+    },
+    {
+      "name": "l1 (carry-sea-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (air 640x360): the carrier comes out of an ordinary final order",
+      "ok": true,
+      "detail": "{\"h\":16,\"at\":{\"centre\":0,\"far\":11},\"finals\":[{\"id\":247,\"kind\":\"vehicle\",\"cls\":\"air\",\"role\":\"transport\",\"count\":1,\"made\":1,\"prio\":2,\"tick\":63}]}"
+    },
+    {
+      "name": "l1 (air 640x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else",
+      "ok": true,
+      "detail": "{\"lots\":[[11,true],[1,true],[2,true],[3,true],[4,true],[7,true],[9,true]],\"seen\":{\"fetch\":true,\"aboard\":4,\"bad\":0,\"hours\":17},\"end\":{\"hauled\":4,\"km\":1250},\"row\":\"s1 → s0 · depoya · 285 t silikat (taş) · 29 ekip 🚚#273tahmini ~1 sa✕\"}"
+    },
+    {
+      "name": "l1 (carry-air-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (land, bio-organic 640x360): the carrier comes out of an ordinary final order",
+      "ok": true,
+      "detail": "{\"h\":33,\"at\":{\"centre\":0,\"far\":11},\"finals\":[{\"id\":246,\"kind\":\"vehicle\",\"cls\":\"land\",\"role\":\"transport\",\"tpl\":\"range\",\"count\":1,\"made\":1,\"prio\":2,\"tick\":63}]}"
+    },
+    {
+      "name": "l1 (land, bio-organic 640x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else",
+      "ok": true,
+      "detail": "{\"lots\":[[11,true],[1,true],[2,true],[3,true],[4,true],[7,true],[9,true]],\"seen\":{\"fetch\":true,\"aboard\":10,\"bad\":0,\"hours\":59},\"end\":{\"hauled\":10,\"km\":6880},\"row\":\"s1 → s0 · depoya · 50 t silikat (taş) · 1 ekip 🚚#283tahmini ~2 sa✕\"}"
+    },
+    {
+      "name": "l1 (carry-bio-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l1 (640x360): carriers that do not keep up are named, and one tap orders the one that helps",
+      "ok": true,
+      "detail": "{\"h\":23,\"why\":[[\"carrier\",\"taşıyıcı yetişmiyor: 1290 t sırada, en eskisi 12 saattir · bu yük için yeni taşıyıcı bedelini ~1746 günde çıkarır (otomasyonun sınırı 240)Üret: taşıyıcı\",true]],\"got\":[[\"land\",\"transport\",\"range\"]]}"
+    },
+    {
+      "name": "l1 (640x360): where goods lie about, the line of the offer does not claim the teams are enough",
+      "ok": true,
+      "detail": "\"Yeni taşıyıcı şu an kendini ödemez; otomasyon sipariş etmez.\""
+    },
+    {
+      "name": "l1 (640x360): a full depot is named with its figures and the building that helps",
+      "ok": true,
+      "detail": "[[\"depo dolu: s0 61187/11000 t, kapıda bekleyen 480 tKur: Depo\",\"Kur: Depo\"]]"
+    },
+    {
+      "name": "l1 (jam-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 (640x360): two taps from the top bar lead to structural alloy: where it lies, set aside, on the road, the total, the reason and a button",
+      "ok": true,
+      "detail": "Şu an üretilmiyor. Nedeni ve çözümü:rafineri yok: yapısal alaşım üretilemiyorKur: Rafineri150 t depolarda0 t ayrılmış0 t yolda150 t toplam+0 −0 t/saDurduğu karolar: s0 150 tYapıların, araç gövdelerini"
+    },
+    {
+      "name": "l11 (640x360): its four recipes with inputs, plant, time, energy, people",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği2 demir + 1 karbon → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4Yalnız bunu kullan\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliye"
+    },
+    {
+      "name": "l11 (640x360): an input of a recipe opens the same detail with what is known of its deposits, and back returns",
+      "ok": true,
+      "detail": "Şu an çıkarılmıyor. Nedeni ve çözümü:Nikel eksik (50 t): bilinen kaynak yok, 61 karo henüz analiz edilmediKeşfe çıkar0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −0 t/saKarbon azken yapısal alaşımı kurtaran katkı; pil ve dayanımlı alaşımda da işe yarar.Bir k"
+    },
+    {
+      "name": "l11 (640x360): light alloy names the lock with the whole path and offers the research, its three recipes say the same",
+      "ok": true,
+      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)Ağaçta göraraştırma yavaş: 365 Teknik puan eksik, laboratu"
+    },
+    {
+      "name": "l11 (640x360): sixteen details fit the screen at HUD 70, 100 and 120 %: no overflow, buttons large enough",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "l11 (640x360): what cannot be had says why: locked rare ore, liquid that is pumped, biomass of another way of making, ground not yet analysed",
+      "ok": true,
+      "detail": "{\"u\":\"Henüz çıkarılamaz. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → İleri jeoloji (ölçüm) → Nadir element çıkar\",\"i\":\" üretim kendiliğinden başlar.Nereden gelir◆ Bilinen yataklar: henüz yok61 karo analiz edilmedi: oralarda ne olduğu bilinmiyor.Nerede kullanılırDokunulmaz rezerv\",\"known\":12}"
+    },
+    {
+      "name": "l11 (640x360): a target of zero closes the matter with its reason, one tap makes it automatic again",
+      "ok": true,
+      "detail": "{\"t\":0,\"go\":true,\"auto\":null}"
+    },
+    {
+      "name": "l11 (640x360): a stock to keep set by hand stays; a one-time order is taken and cancelled",
+      "ok": true,
+      "detail": "{\"kept\":482,\"one\":[[\"wire\",50]],\"none\":0}"
+    },
+    {
+      "name": "l11 (640x360): a price is made of links; back returns to the building",
+      "ok": true,
+      "detail": "{\"fromCost\":\"silicate\",\"back\":\"true\"}"
+    },
+    {
+      "name": "l11 (detail-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 (863x360): two taps from the top bar lead to structural alloy: where it lies, set aside, on the road, the total, the reason and a button",
+      "ok": true,
+      "detail": "Şu an üretilmiyor. Nedeni ve çözümü:rafineri yok: yapısal alaşım üretilemiyorKur: Rafineri150 t depolarda0 t ayrılmış0 t yolda150 t toplam+0 −0 t/saDurduğu karolar: s2 150 tYapıların, araç gövdelerini"
+    },
+    {
+      "name": "l11 (863x360): its four recipes with inputs, plant, time, energy, people",
+      "ok": true,
+      "detail": "{\"steel\":\"Karbon çeliği2 demir + 1 karbon → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliyet 4Yalnız bunu kullan\",\"steel.nickel\":\"Demir-nikel alaşımı2 demir + 1 nikel → 2 t + 1 t artıkRafineri · tesis başına 15 dk/parti · 18,8 kWh/t · 31,3 kişi-sa/t · maliye"
+    },
+    {
+      "name": "l11 (863x360): an input of a recipe opens the same detail with what is known of its deposits, and back returns",
+      "ok": true,
+      "detail": "Şu an çıkarılmıyor. Nedeni ve çözümü:Nikel eksik (50 t): bilinen kaynak yok, 61 karo henüz analiz edilmediKeşfe çıkar0 t depolarda0 t ayrılmış0 t yolda0 t toplam+0 −0 t/saKarbon azken yapısal alaşımı kurtaran katkı; pil ve dayanımlı alaşımda da işe yarar.Bir k"
+    },
+    {
+      "name": "l11 (863x360): light alloy names the lock with the whole path and offers the research, its three recipes say the same",
+      "ok": true,
+      "detail": "Henüz üretilemez. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → Hafif alaşımlarAraştır (4)Ağaçta göraraştırma yavaş: 365 Teknik puan eksik, laboratu"
+    },
+    {
+      "name": "l11 (863x360): sixteen details fit the screen at HUD 70, 100 and 120 %: no overflow, buttons large enough",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "l11 (863x360): what cannot be had says why: locked rare ore, liquid that is pumped, biomass of another way of making, ground not yet analysed",
+      "ok": true,
+      "detail": "{\"u\":\"Henüz çıkarılamaz. Nedeni ve çözümü:araştırma gerekli: Temel jeoloji → Kaya kesme ve emiş → Fırın ve takım tezgâhı → İleri jeoloji (ölçüm) → Nadir element çıkar\",\"i\":\" üretim kendiliğinden başlar.Nereden gelir◆ Bilinen yataklar: henüz yok61 karo analiz edilmedi: oralarda ne olduğu bilinmiyor.Nerede kullanılırDokunulmaz rezerv\",\"known\":11}"
+    },
+    {
+      "name": "l11 (863x360): a target of zero closes the matter with its reason, one tap makes it automatic again",
+      "ok": true,
+      "detail": "{\"t\":0,\"go\":true,\"auto\":null}"
+    },
+    {
+      "name": "l11 (863x360): a stock to keep set by hand stays; a one-time order is taken and cancelled",
+      "ok": true,
+      "detail": "{\"kept\":482,\"one\":[[\"wire\",50]],\"none\":0}"
+    },
+    {
+      "name": "l11 (863x360): a price is made of links; back returns to the building",
+      "ok": true,
+      "detail": "{\"fromCost\":\"silicate\",\"back\":\"true\"}"
+    },
+    {
+      "name": "l11 (detail-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 natural (land): the world is mechanical as chosen",
+      "ok": true,
+      "detail": "mechanical"
+    },
+    {
+      "name": "l11 natural (land): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
+      "ok": true,
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":377},\"taps\":81,\"finals\":[]}"
+    },
+    {
+      "name": "l11 (natural-land): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 natural (sea): the world is mechanical as chosen",
+      "ok": true,
+      "detail": "mechanical"
+    },
+    {
+      "name": "l11 natural (sea): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
+      "ok": true,
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":425},\"taps\":87,\"finals\":[]}"
+    },
+    {
+      "name": "l11 (natural-sea): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 natural (bio): the world is bio-organic as chosen",
+      "ok": true,
+      "detail": "biological"
+    },
+    {
+      "name": "l11 natural (bio): from an untouched start structural alloy, components and light alloy are made by taps on what the detail proposes",
+      "ok": true,
+      "detail": "{\"at\":{\"components\":33,\"steel\":73,\"alloy\":377},\"taps\":81,\"finals\":[]}"
+    },
+    {
+      "name": "l11 (natural-bio): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 (640x360): without regular loads no carrier is proposed; with them the proposal names tonnes a day, people freed and the days it pays in, and one tap leaves it to the automation",
+      "ok": true,
+      "detail": "{\"early\":\"Yeni taşıyıcı şu an kendini ödemez: ekipler ve eldeki araçlar yetiyor.\",\"day\":7,\"now\":\"Öneri: Kara taşıyıcısı, düzenli yükte ekipten ucuz: günde ~43 t, 7 kişiyi serbest bırakır, ~104 günde bedelini çıkarır (0 taşıyıcı var)\",\"on\":true,\"fits\":true}"
+    },
+    {
+      "name": "l11 (640x360): the leave alone led to a carrier that was paid, built and carried 40 t within 30 days",
+      "ok": true,
+      "detail": "{\"h\":122,\"fleet\":[[\"land\",56]],\"finals\":0}"
+    },
+    {
+      "name": "l11 (offer): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "l11 (863x360): a carrier on its way over depots says where it fills up and how much is set aside for it",
+      "ok": true,
+      "detail": "{\"h\":414,\"v\":{\"id\":666,\"legs\":[[22,744]],\"fuel\":995,\"haulT\":16,\"why\":\"duraklı yol: s22 (744 kWh)\"},\"said\":\"#666 · 20 t · 16 t yüklü · duraklı yol: s22 (744 kWh)Ayır\"}"
+    },
+    {
+      "name": "l11 (stops): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,772 @@
+{
+  "when": "2026-12-31T06:18:30.859Z",
+  "commit": "5e51d0407eda146df7914cac8c49af8fab45dde1",
+  "parts": [
+    "core",
+    "vehicles",
+    "f63"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "desktop: app boots and ticks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: rotate overlay hidden in landscape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: pause stops ticks",
+      "ok": true,
+      "detail": "15 -> 15"
+    },
+    {
+      "name": "desktop: 10x speed advances ~100 ticks/s",
+      "ok": true,
+      "detail": "112 ticks in ~1 s"
+    },
+    {
+      "name": "desktop: wheel zooms in",
+      "ok": true,
+      "detail": "21.60 -> 39.36"
+    },
+    {
+      "name": "desktop: right-click opens sector details",
+      "ok": true,
+      "detail": "✕ Home (gezegen) Yarıçap 6.371 km · Dönüş 24.0 sa, saat yönünün tersine · Atmosfer 100 km "
+    },
+    {
+      "name": "desktop: details show the spin direction (F2.0-01)",
+      "ok": true,
+      "detail": "spin -1"
+    },
+    {
+      "name": "desktop: demo meteor impacts the planet",
+      "ok": true,
+      "detail": "[\"impact\"]"
+    },
+    {
+      "name": "desktop: UI save/load restores the saved tick and craters",
+      "ok": true,
+      "detail": "{\"savedTick\":322,\"tick\":322,\"craters\":1}"
+    },
+    {
+      "name": "desktop: service worker registered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: app reloads offline from the service worker cache",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: landscape viewport",
+      "ok": true,
+      "detail": "863x360"
+    },
+    {
+      "name": "mobile: rotate overlay hidden in landscape",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)",
+      "ok": true,
+      "detail": "{\"n0\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.05162683927399216,\"follow\":6},\"n1\":{\"x\":431.5,\"y\":180,\"r\":108,\"rot\":0.7134420888909982,\"follow\":6}}"
+    },
+    {
+      "name": "mobile: far-zone drag unlocks and pans the view",
+      "ok": true,
+      "detail": "moved=158.0 follow=null"
+    },
+    {
+      "name": "mobile: pinch-out zooms in (~3x for 100->300 px)",
+      "ok": true,
+      "detail": "x3.00"
+    },
+    {
+      "name": "mobile: long press opens the details/context panel",
+      "ok": true,
+      "detail": "Sektör 7 — kara"
+    },
+    {
+      "name": "mobile: high-DPR frame clears the whole canvas",
+      "ok": true,
+      "detail": "{\"dpr\":2.625,\"canvasW\":1726,\"rgb\":[5,7,13]}"
+    },
+    {
+      "name": "mobile: a short tap does not open the panel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: touch targets >= 40 px",
+      "ok": true,
+      "detail": "40x40"
+    },
+    {
+      "name": "mobile: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "portrait: rotate-device overlay shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "viewport: circle stays circular — desktop 1280x720 @1",
+      "ok": true,
+      "detail": "w=120.0 h=120.0 ratio=1.000 css=1280x720 backing=1280x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — desktop 1280x720 @1",
+      "ok": true,
+      "detail": "{\"count\":19,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: circle stays circular — desktop 1280x720 @2",
+      "ok": true,
+      "detail": "w=120.0 h=120.0 ratio=1.000 css=1280x720 backing=2560x1440"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — desktop 1280x720 @2",
+      "ok": true,
+      "detail": "{\"count\":19,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: circle stays circular — Pixel 7 landscape @2.625",
+      "ok": true,
+      "detail": "w=119.6 h=119.3 ratio=1.003 css=863x360 backing=1726x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — Pixel 7 landscape @2.625",
+      "ok": true,
+      "detail": "{\"count\":15,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: circle stays circular — Pixel 7 landscape + simulated URL bar 56 px",
+      "ok": true,
+      "detail": "w=119.6 h=119.3 ratio=1.003 css=863x360 backing=1726x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — Pixel 7 landscape + simulated URL bar 56 px",
+      "ok": true,
+      "detail": "{\"count\":14,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: long press maps to the planet with a simulated URL bar",
+      "ok": true,
+      "detail": "Sektör 11 — kara"
+    },
+    {
+      "name": "viewport: circle stays circular — Pixel 7 portrait",
+      "ok": true,
+      "detail": "w=119.6 h=119.6 ratio=1.000 css=412x839 backing=824x1678"
+    },
+    {
+      "name": "viewport: circle stays circular — small phone 640x360 @3",
+      "ok": true,
+      "detail": "w=119.3 h=119.3 ratio=1.000 css=640x360 backing=1280x720"
+    },
+    {
+      "name": "viewport: compact HUD fits without overlap — small phone 640x360 @3",
+      "ok": true,
+      "detail": "{\"count\":15,\"outside\":[],\"clashes\":[],\"small\":[],\"hudHeight\":48}"
+    },
+    {
+      "name": "viewport: resize/rotation keeps circles round",
+      "ok": true,
+      "detail": "[{\"w\":900,\"h\":700,\"ratio\":1,\"css\":{\"w\":900,\"h\":700},\"backing\":{\"w\":1800,\"h\":1400}},{\"w\":700,\"h\":900,\"ratio\":1,\"css\":{\"w\":700,\"h\":900},\"backing\":{\"w\":1400,\"h\":1800}},{\"w\":1280,\"h\":720,\"ratio\":1,\"css\":{\"w\":1280,\"h\":720},\"backing\":{\"w\":2560,\"h\":1440}}]"
+    },
+    {
+      "name": "viewport: resize keeps camera centre and zoom",
+      "ok": true,
+      "detail": "{\"cx\":-28.046326646330307,\"cy\":157.392641383412,\"zoom\":21.6} -> {\"cx\":-28.046326646330307,\"cy\":157.392641383412,\"zoom\":21.6}"
+    },
+    {
+      "name": "fullscreen: button enters fullscreen and shows pressed state",
+      "ok": true,
+      "detail": "{\"el\":true,\"pressed\":\"true\",\"guide\":false}"
+    },
+    {
+      "name": "fullscreen: second press exits fullscreen",
+      "ok": true,
+      "detail": "{\"el\":false,\"pressed\":\"false\"}"
+    },
+    {
+      "name": "fullscreen: denied request shows install guidance without claiming success",
+      "ok": true,
+      "detail": "✕ / Tam ekran açılamadı"
+    },
+    {
+      "name": "fullscreen: game keeps running after denied fullscreen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fullscreen: unsupported request shows install guidance without claiming success",
+      "ok": true,
+      "detail": "✕ / Tam ekran açılamadı"
+    },
+    {
+      "name": "fullscreen: game keeps running after unsupported fullscreen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "art (desktop): planet disk is textured, not flat wedges",
+      "ok": true,
+      "detail": "198 distinct colours in 400 samples"
+    },
+    {
+      "name": "art (desktop): textures cached and generation queue drains",
+      "ok": true,
+      "detail": "{\"textures\":26,\"pixels\":1599488,\"queued\":0,\"generatedPx\":1882112,\"genMs\":6021.999999998603,\"syncGenerations\":8,\"patches\":0,\"patchedPx\":0,\"sprites\":0,\"spriteRedraws\":32}"
+    },
+    {
+      "name": "art (desktop): no texture generation per frame when nothing changes",
+      "ok": true,
+      "detail": "1882112 -> 1882112"
+    },
+    {
+      "name": "art (desktop): lighting sprite is not redrawn per frame",
+      "ok": true,
+      "detail": "0 redraws in 37 frames"
+    },
+    {
+      "name": "art (desktop): quality setting switches and persists",
+      "ok": true,
+      "detail": "{\"q\":\"low\",\"saved\":\"low\"}"
+    },
+    {
+      "name": "layers (desktop): an own diggable land sector exists",
+      "ok": true,
+      "detail": "sector 3"
+    },
+    {
+      "name": "layers (desktop): \"Kazı yap\" then underground housing via the details panel",
+      "ok": true,
+      "detail": "{\"excavatedSlots\":1,\"undergroundBuildings\":{\"housing\":1}}"
+    },
+    {
+      "name": "layers (desktop): details panel shows underground slots",
+      "ok": true,
+      "detail": "Yeraltı: 1/2 yuva kazıldı, 1 dolu · Konut ×1"
+    },
+    {
+      "name": "layers (desktop): underground view shows own cells and hides others",
+      "ok": true,
+      "detail": "{\"pressed\":\"true\",\"cells\":35,\"unknown\":51,\"groups\":0}"
+    },
+    {
+      "name": "layers (desktop): cutaway drawn on request",
+      "ok": true,
+      "detail": "cutaways=1"
+    },
+    {
+      "name": "layers (desktop): orbit view hides buildings; cutaway off again",
+      "ok": true,
+      "detail": "{\"groups\":0,\"cells\":0,\"cut\":0}"
+    },
+    {
+      "name": "layers (desktop): surface view shows grouped buildings",
+      "ok": true,
+      "detail": "groups=20"
+    },
+    {
+      "name": "art (desktop): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "art (mobile): planet disk is textured, not flat wedges",
+      "ok": true,
+      "detail": "192 distinct colours in 400 samples"
+    },
+    {
+      "name": "art (mobile): textures cached and generation queue drains",
+      "ok": true,
+      "detail": "{\"textures\":22,\"pixels\":818176,\"queued\":0,\"generatedPx\":818176,\"genMs\":2294.0000000032596,\"syncGenerations\":7,\"patches\":0,\"patchedPx\":0,\"sprites\":1,\"spriteRedraws\":30}"
+    },
+    {
+      "name": "art (mobile): no texture generation per frame when nothing changes",
+      "ok": true,
+      "detail": "818176 -> 818176"
+    },
+    {
+      "name": "art (mobile): lighting sprite is not redrawn per frame",
+      "ok": true,
+      "detail": "0 redraws in 30 frames"
+    },
+    {
+      "name": "art (mobile): quality setting switches and persists",
+      "ok": true,
+      "detail": "{\"q\":\"low\",\"saved\":\"low\"}"
+    },
+    {
+      "name": "layers (mobile): an own diggable land sector exists",
+      "ok": true,
+      "detail": "sector 3"
+    },
+    {
+      "name": "layers (mobile): \"Kazı yap\" then underground housing via the details panel",
+      "ok": true,
+      "detail": "{\"excavatedSlots\":1,\"undergroundBuildings\":{\"housing\":1}}"
+    },
+    {
+      "name": "layers (mobile): details panel shows underground slots",
+      "ok": true,
+      "detail": "Yeraltı: 1/2 yuva kazıldı, 1 dolu · Konut ×1"
+    },
+    {
+      "name": "layers (mobile): underground view shows own cells and hides others",
+      "ok": true,
+      "detail": "{\"pressed\":\"true\",\"cells\":35,\"unknown\":51,\"groups\":0}"
+    },
+    {
+      "name": "layers (mobile): cutaway drawn on request",
+      "ok": true,
+      "detail": "cutaways=1"
+    },
+    {
+      "name": "layers (mobile): orbit view hides buildings; cutaway off again",
+      "ok": true,
+      "detail": "{\"groups\":0,\"cells\":0,\"cut\":0}"
+    },
+    {
+      "name": "layers (mobile): surface view shows grouped buildings",
+      "ok": true,
+      "detail": "groups=20"
+    },
+    {
+      "name": "art (mobile): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "camera: ⌂ flies smoothly to the home planet and then follows it",
+      "ok": true,
+      "detail": "{\"frames\":22,\"ms\":707,\"monotonic\":true,\"first\":0.8,\"last\":21.6,\"centre\":{\"dx\":0,\"dy\":0},\"follow\":true}"
+    },
+    {
+      "name": "camera: dragging during a flight cancels it without snapping",
+      "ok": true,
+      "detail": "{\"flight\":false,\"z0\":5.532656625957212,\"z1\":5.532656625957212}"
+    },
+    {
+      "name": "camera: reduced motion cuts instantly",
+      "ok": true,
+      "detail": "{\"flight\":false,\"followId\":null}"
+    },
+    {
+      "name": "auto quality: slow frames switch high -> low once, with a notice",
+      "ok": true,
+      "detail": "{\"quality\":\"low\",\"auto\":true,\"toast\":\"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 96 ms). Ayarlar ⚙'dan değiştirilebilir.\",\"hidden\":false}"
+    },
+    {
+      "name": "auto quality: a hand-picked \"high\" is never overridden",
+      "ok": true,
+      "detail": "{\"quality\":\"high\",\"auto\":false,\"toast\":\"\",\"hidden\":true}"
+    },
+    {
+      "name": "vehicles (640x360): pregame offers mechanical / bio-organic production with a summary of trade-offs; the choice goes into the world config",
+      "ok": true,
+      "detail": "{\"found\":true,\"hint\":\"Üretim ve mimari\\nMekanik\\nBiyo-organik\\n\\nYapılar makine gibi kurulur: panel, kafes, sondaj kulesi, reaktör. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar\"}"
+    },
+    {
+      "name": "vehicles (640x360): game uses the chosen style (mechanical); without research the designer works but saving is disabled with the named technology",
+      "ok": true,
+      "detail": "{\"style\":\"mechanical\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar⌬ Yerel taşıtlar\"}}"
+    },
+    {
+      "name": "vehicles (640x360): template + name + save create a blueprint (r1) listed in the panel with a 2.5D preview; panel fits without horizontal scroll",
+      "ok": true,
+      "detail": "{\"bp\":{\"n\":1,\"name\":\"Gözcü 640x360\",\"rows\":1,\"preview\":true},\"fitD\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (640x360): \"Üret ×1\" queues one order, takes its materials from the colony stock and shows it in the queue",
+      "ok": true,
+      "detail": "{\"orders\":1,\"taken\":16,\"queueRows\":1}"
+    },
+    {
+      "name": "vehicles (640x360): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
+      "ok": true,
+      "detail": "{\"built\":[{\"id\":272,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vehicles (863x360): pregame offers mechanical / bio-organic production with a summary of trade-offs; the choice goes into the world config",
+      "ok": true,
+      "detail": "{\"found\":true,\"hint\":\"Üretim ve mimari\\nMekanik\\nBiyo-organik\\n\\nYapılar büyütülür: kabuk, zar, damar, kök sondajı, enerji kesesi. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar \"}"
+    },
+    {
+      "name": "vehicles (863x360): game uses the chosen style (biological); without research the designer works but saving is disabled with the named technology",
+      "ok": true,
+      "detail": "{\"style\":\"biological\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar⌬ Yerel taşıtlar\\naraştırma gerekli: Biyokütle prensibi (biyo-organik parçalar)⌬ Biyokütle prensibi\"}}"
+    },
+    {
+      "name": "vehicles (863x360): template + name + save create a blueprint (r1) listed in the panel with a 2.5D preview; panel fits without horizontal scroll",
+      "ok": true,
+      "detail": "{\"bp\":{\"n\":1,\"name\":\"Gözcü 863x360\",\"rows\":1,\"preview\":true},\"fitD\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (863x360): \"Üret ×1\" queues one order, takes its materials from the colony stock and shows it in the queue",
+      "ok": true,
+      "detail": "{\"orders\":1,\"taken\":24,\"queueRows\":1}"
+    },
+    {
+      "name": "vehicles (863x360): the vehicle appears (biological), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
+      "ok": true,
+      "detail": "{\"built\":[{\"id\":304,\"cls\":\"land\",\"style\":\"biological\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":4,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vehicles (pc): pregame offers mechanical / bio-organic production with a summary of trade-offs; the choice goes into the world config",
+      "ok": true,
+      "detail": "{\"found\":true,\"hint\":\"Üretim ve mimari\\nMekanik\\nBiyo-organik\\n\\nYapılar makine gibi kurulur: panel, kafes, sondaj kulesi, reaktör. Yapı işlevleri ve ekonomi iki seçimde aynıdır. Araçlar\"}"
+    },
+    {
+      "name": "vehicles (pc): game uses the chosen style (mechanical); without research the designer works but saving is disabled with the named technology",
+      "ok": true,
+      "detail": "{\"style\":\"mechanical\",\"locked\":{\"disabled\":true,\"title\":\"önce bir ad verin\",\"issues\":\"araştırma gerekli: Yerel taşıtlar⌬ Yerel taşıtlar\"}}"
+    },
+    {
+      "name": "vehicles (pc): template + name + save create a blueprint (r1) listed in the panel with a 2.5D preview; panel fits without horizontal scroll",
+      "ok": true,
+      "detail": "{\"bp\":{\"n\":1,\"name\":\"Gözcü pc\",\"rows\":1,\"preview\":true},\"fitD\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (pc): \"Üret ×1\" queues one order, takes its materials from the colony stock and shows it in the queue",
+      "ok": true,
+      "detail": "{\"orders\":1,\"taken\":16,\"queueRows\":1}"
+    },
+    {
+      "name": "vehicles (pc): the vehicle appears (mechanical), the fleet tab shows its gauges, and the Keşif order sets explore (or a refuel first that resumes explore)",
+      "ok": true,
+      "detail": "{\"built\":[{\"id\":265,\"cls\":\"land\",\"style\":\"mechanical\"}],\"fleet\":{\"task\":\"explore\",\"resume\":null,\"gauges\":3,\"rows\":1},\"fitF\":{\"inside\":true,\"hScroll\":0}}"
+    },
+    {
+      "name": "vehicles (pc): near the surface the selected vehicle shows its card with fuel/range, power and condition",
+      "ok": true,
+      "detail": "Araç #265\n\nbeklemede\n\nHome · s0 · yüzey · sizin\n\nGörev: keşif + analiz\n\nYakıt 102 (340 km) · güç 48 kWh · durum ‰1000\n\nF"
+    },
+    {
+      "name": "vehicles (pc): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "air/sub (air): class + template + save through the UI → valid design; Üret ×1 takes real stock; the vehicle is born (on the ground) at the coastal workshop",
+      "ok": true,
+      "detail": "{\"valid\":{\"ok\":true,\"issues\":\"\"},\"made\":{\"taken\":34,\"id\":307,\"layer\":\"surface\",\"fuel\":402,\"wait\":[]},\"setup\":{\"coast\":true,\"site\":37,\"seas\":22,\"mbar\":1000}}"
+    },
+    {
+      "name": "air/sub (air): Keşif order from the fleet tab (3 game days): the aircraft moves (km > 0); layer valid on every tick (airborne while moving)",
+      "ok": true,
+      "detail": "{\"leg1\":{\"drainedAt\":\"254:s1:968\",\"after\":[\"explore\",\"refuel\",\"explore\",\"return\",\"idle\"],\"log\":[\"0:explore/idle/2:402\",\"59:refuel/idle/2:802\",\"179:explore/idle/2:1694\",\"239:explore/moving/2:2094\",\"254:explore/moving/1:968\",\"282:refuel/moving/0:704\",\"283:refuel/moving/1:695\",\"311:refuel/moving/2:432\",\"326:refuel/idle/2:298\",\"1019:explore/idle/2:1726\",\"1079:return/idle/2:2176\",\"1139:idle/idle/2:2626\"],\"km\":1886,\"fuel\":3000,\"tasks\":[\"explore\",\"refuel\",\"explore\",\"refuel\",\"explore\",\"return\",\"idle\"],\"badLayer\":0,\"refuelled\":true,\"warn\":null,\"status\":\"idle\",\"tick\":2340},\"leg2\":{\"drainedAt\":null,\"after\":[],\"log\":[\"0:idle/idle/2:3000\"],\"km\":1886,\"fuel\":3000,\"tasks\":[\"idle\"],\"badLayer\":0,\"refuelled\":false,\"warn\":null,\"status\":\"idle\",\"tick\":5220},\"leg3\":{\"km\":3762,\"tasks\":[\"move\",\"idle\"],\"badLayer\":0},\"saved\":{\"tick\":5280,\"task\":\"move\",\"fuel\":3000,\"km\":1886,\"status\":\"moving\",\"angle\":0.0390625,\"target\":0.0859375,\"surveyEnd\":-1},\"loaded\":{\"tick\":5280,\"task\":\"move\",\"fuel\":3000,\"km\":1886,\"status\":\"moving\",\"angle\":0.0390625,\"target\":0.0859375,\"surveyEnd\":-1}}"
+    },
+    {
+      "name": "air/sub (air): low tank → diverts to a dock, refuels from real stock, resumes exploring (F6.2-03)",
+      "ok": true,
+      "detail": "{\"drainedAt\":\"254:s1:968\",\"awayRefuel\":true,\"after\":[\"explore\",\"refuel\",\"explore\",\"return\",\"idle\"],\"leg2\":[\"idle\"],\"refuelled\":[true,false],\"log\":[\"283:refuel/moving/1:695\",\"311:refuel/moving/2:432\",\"326:refuel/idle/2:298\",\"1019:explore/idle/2:1726\",\"1079:return/idle/2:2176\",\"1139:idle/idle/2:2626\"]}"
+    },
+    {
+      "name": "air/sub (air): UI save mid-activity (asserted active) → UI load restores tick, task, fuel, km, position, target, phase; then km delta > 0 or a real phase change (F6.3-02)",
+      "ok": true,
+      "detail": "{\"saved\":{\"tick\":5280,\"task\":\"move\",\"fuel\":3000,\"km\":1886,\"status\":\"moving\",\"angle\":0.0390625,\"target\":0.0859375,\"surveyEnd\":-1},\"loaded\":{\"tick\":5280,\"task\":\"move\",\"fuel\":3000,\"km\":1886,\"status\":\"moving\",\"angle\":0.0390625,\"target\":0.0859375,\"surveyEnd\":-1},\"km3\":3762}"
+    },
+    {
+      "name": "air/sub (sub): class + template + save through the UI → valid design; Üret ×1 takes real stock; the vehicle is born (surface/seabed) at the coastal workshop",
+      "ok": true,
+      "detail": "{\"valid\":{\"ok\":true,\"issues\":\"\"},\"made\":{\"taken\":44,\"id\":683,\"layer\":\"surface\",\"fuel\":0,\"wait\":[]},\"setup\":{\"coast\":true,\"site\":37,\"seas\":22,\"mbar\":1000}}"
+    },
+    {
+      "name": "air/sub (sub): Keşif order from the fleet tab (3 game days): the submarine moves (km > 0); layer valid on every tick (never leaves the liquid)",
+      "ok": true,
+      "detail": "{\"leg1\":{\"drainedAt\":null,\"after\":[],\"log\":[\"0:explore/idle/38:0\",\"59:refuel/idle/38:38\",\"719:explore/idle/38:511\",\"779:explore/moving/38:554\",\"837:explore/moving/39:461\",\"895:explore/idle/39:367\",\"1259:refuel/moving/39:367\",\"1317:refuel/moving/38:273\",\"1375:refuel/idle/38:179\"],\"km\":1250,\"fuel\":258,\"tasks\":[\"explore\",\"refuel\",\"explore\",\"refuel\"],\"badLayer\":0,\"refuelled\":false,\"warn\":null,\"status\":\"idle\",\"tick\":11640},\"leg2\":{\"drainedAt\":null,\"after\":[],\"log\":[\"0:refuel/idle/38:258\",\"359:explore/idle/38:516\",\"779:refuel/idle/38:812\",\"839:explore/idle/38:855\",\"899:refuel/idle/38:898\",\"959:explore/idle/38:941\",\"1019:explore/moving/38:984\",\"1077:explore/moving/39:890\",\"1193:explore/moving/40:702\",\"1251:explore/idle/40:609\"],\"km\":3752,\"fuel\":997,\"tasks\":[\"refuel\",\"explore\",\"refuel\",\"explore\",\"refuel\",\"explore\",\"refuel\",\"explore\",\"return\",\"idle\"],\"badLayer\":0,\"refuelled\":true,\"warn\":null,\"status\":\"idle\",\"tick\":14520},\"leg3\":{\"km\":5003,\"tasks\":[\"move\",\"idle\"],\"badLayer\":0},\"saved\":{\"tick\":14700,\"task\":\"move\",\"fuel\":1000,\"km\":3752,\"status\":\"moving\",\"angle\":0.6015625,\"target\":0.6328125,\"surveyEnd\":-1},\"loaded\":{\"tick\":14700,\"task\":\"move\",\"fuel\":1000,\"km\":3752,\"status\":\"moving\",\"angle\":0.6015625,\"target\":0.6328125,\"surveyEnd\":-1}}"
+    },
+    {
+      "name": "air/sub (sub): low tank → diverts to a dock, refuels from real stock, resumes exploring (F6.2-03)",
+      "ok": true,
+      "detail": "{\"drainedAt\":null,\"awayRefuel\":true,\"after\":[],\"leg2\":[\"refuel\",\"explore\",\"refuel\",\"explore\",\"refuel\",\"explore\",\"refuel\",\"explore\"],\"refuelled\":[false,true],\"log\":[\"779:explore/moving/38:554\",\"837:explore/moving/39:461\",\"895:explore/idle/39:367\",\"1259:refuel/moving/39:367\",\"1317:refuel/moving/38:273\",\"1375:refuel/idle/38:179\"]}"
+    },
+    {
+      "name": "air/sub (sub): UI save mid-activity (asserted active) → UI load restores tick, task, fuel, km, position, target, phase; then km delta > 0 or a real phase change (F6.3-02)",
+      "ok": true,
+      "detail": "{\"saved\":{\"tick\":14700,\"task\":\"move\",\"fuel\":1000,\"km\":3752,\"status\":\"moving\",\"angle\":0.6015625,\"target\":0.6328125,\"surveyEnd\":-1},\"loaded\":{\"tick\":14700,\"task\":\"move\",\"fuel\":1000,\"km\":3752,\"status\":\"moving\",\"angle\":0.6015625,\"target\":0.6328125,\"surveyEnd\":-1},\"km3\":5003}"
+    },
+    {
+      "name": "air/sub: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "f63 (640x360): \"Faaliyet\" is off by default, the layer-bar toggle draws labels at near zoom and is saved as a device preference",
+      "ok": true,
+      "detail": "{\"off\":0,\"on\":2,\"hidden\":{\"edge\":4,\"hud\":4},\"stored\":true}"
+    },
+    {
+      "name": "f63 (640x360): the selected tile's card lists the same activity (title, state and real figures/reasons)",
+      "ok": true,
+      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +2 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":5,\"mine\":1}}"
+    },
+    {
+      "name": "f63 (640x360): far zoom keeps at most the selected tile's label (no clutter)",
+      "ok": true,
+      "detail": "{\"far\":0}"
+    },
+    {
+      "name": "f63 (640x360): toggling off removes every label",
+      "ok": true,
+      "detail": "{\"off\":0}"
+    },
+    {
+      "name": "f63 (640x360): complex section keeps its scroll and anchor through > 3 s at 10x, a live command (same scrollTop, anchor within 2 px), then the card expanding and the panel narrowing for placement (anchor kept within 2 px)",
+      "ok": true,
+      "detail": "{\"mark\":{\"scroll\":843,\"off\":11.875,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":843,\"off\":11.875},\"after\":{\"same\":true,\"scroll\":843,\"off\":11.875,\"hour\":5,\"at\":\"Konum: yuva 3 uygun\",\"preview\":true}}"
+    },
+    {
+      "name": "f63 (640x360): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
+      "ok": true,
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~223 sa) · yuva 3 · depo s16 (~5 sa)\",\"at\":\"Konum: yuva 3 uygun\"}"
+    },
+    {
+      "name": "f63 (640x360): placing draws the complex ghost on the map from the same preview (every member)",
+      "ok": true,
+      "detail": "{\"ghost\":1}"
+    },
+    {
+      "name": "f63 (640x360): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
+      "ok": true,
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #24 → s5 ~7 saKeşif ekipleri · 1Ekip #24 (20) · s7 · boştaYer birimleri · 2Hepsi: Hareket et\"}"
+    },
+    {
+      "name": "f63 (640x360): drawer survives 10x refreshes (same panel, scroll, open detail)",
+      "ok": true,
+      "detail": "{\"dScroll\":0,\"live\":{\"same\":true,\"scroll\":0,\"detail\":true},\"detail\":\"20 kişi · emir bekliyorHareket etKeşfetGeri dönOdaklan\"}"
+    },
+    {
+      "name": "f63 (640x360): the drawer steps aside during targeting and comes back after the tile is picked",
+      "ok": true,
+      "detail": "{\"aside\":{\"open\":false,\"drawerVisible\":false},\"back\":true}"
+    },
+    {
+      "name": "f63 (640x360): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
+      "ok": true,
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":9,\"bodyId\":6},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.1484375,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s9: #24 (~7 sa) yola çıktı\"}"
+    },
+    {
+      "name": "f63 (640x360): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
+      "ok": true,
+      "detail": "{\"tile\":13,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 24: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 24: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 24: görevde\",\"underHud\":true}}"
+    },
+    {
+      "name": "f63 (640x360): research graph two-finger pinch zooms the graph itself (committed on release, map camera untouched)",
+      "ok": true,
+      "detail": "{\"z0\":1000,\"z1\":1600,\"cam\":[94.04996103777069,94.04996103777069]}"
+    },
+    {
+      "name": "f63 (640x360): 4× background→foreground (visibility/pageshow + a 49 px narrower interim viewport; emulation, real Android device NOT run): strip/top HUD/layer bar/canvas return to the first layout, camera zoom unchanged, re-measures bounded (≤ 2 per resume)",
+      "ok": true,
+      "detail": "{\"before\":[[0,52,49,298],[0,0,640,48],[640,360]],\"after\":[[0,52,49,298],[0,0,640,48],[640,360]],\"zoom\":[94.04996103777069,94.04996103777069],\"stats\":{\"syncs\":19,\"resumes\":8,\"remeasures\":5,\"reason\":\"settle\",\"insetL\":0,\"insetT\":0,\"vvLeft\":0,\"vvTop\":0,\"vvW\":640,\"vvH\":360,\"canvasW\":640,\"canvasH\":360}}"
+    },
+    {
+      "name": "f63 (640x360): near zoom draws the ground strata under a smoothed silhouette (no page errors)",
+      "ok": true,
+      "detail": "{\"strata\":1,\"relief\":1536}"
+    },
+    {
+      "name": "f63 (640x360): \"Renk derecelendirme\" filters only the world canvas (HUD unfiltered) and is saved as a device preference",
+      "ok": true,
+      "detail": "{\"canvas\":\"contrast(1.07) saturate(1.12) brightness(0.98)\",\"hud\":\"none\",\"stored\":true}"
+    },
+    {
+      "name": "f63 (640x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "f63 (863x360): \"Faaliyet\" is off by default, the layer-bar toggle draws labels at near zoom and is saved as a device preference",
+      "ok": true,
+      "detail": "{\"off\":0,\"on\":3,\"hidden\":{\"hud\":2,\"edge\":4},\"stored\":true}"
+    },
+    {
+      "name": "f63 (863x360): the selected tile's card lists the same activity (title, state and real figures/reasons)",
+      "ok": true,
+      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +2 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":4,\"mine\":1}}"
+    },
+    {
+      "name": "f63 (863x360): far zoom keeps at most the selected tile's label (no clutter)",
+      "ok": true,
+      "detail": "{\"far\":0}"
+    },
+    {
+      "name": "f63 (863x360): toggling off removes every label",
+      "ok": true,
+      "detail": "{\"off\":0}"
+    },
+    {
+      "name": "f63 (863x360): complex section keeps its scroll and anchor through > 3 s at 10x, a live command (same scrollTop, anchor within 2 px), then the card expanding and the panel narrowing for placement (anchor kept within 2 px)",
+      "ok": true,
+      "detail": "{\"mark\":{\"scroll\":1135,\"off\":11.953125,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":1135,\"off\":11.953125},\"after\":{\"same\":true,\"scroll\":1925,\"off\":11.75,\"hour\":5,\"at\":\"Konum: yuva 2 uygun\",\"preview\":true}}"
+    },
+    {
+      "name": "f63 (863x360): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
+      "ok": true,
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~221 sa) · yuva 2 · depo s7 (~3 sa)\",\"at\":\"Konum: yuva 2 uygun\"}"
+    },
+    {
+      "name": "f63 (863x360): placing draws the complex ghost on the map from the same preview (every member)",
+      "ok": true,
+      "detail": "{\"ghost\":1}"
+    },
+    {
+      "name": "f63 (863x360): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
+      "ok": true,
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #24 → s5 ~7 saKeşif ekipleri · 1Ekip #24 (20) · s7 · boştaYer birimleri · 2Hepsi: Hareket et\"}"
+    },
+    {
+      "name": "f63 (863x360): drawer survives 10x refreshes (same panel, scroll, open detail)",
+      "ok": true,
+      "detail": "{\"dScroll\":0,\"live\":{\"same\":true,\"scroll\":0,\"detail\":true},\"detail\":\"20 kişi · emir bekliyorHareket etKeşfetGeri dönOdaklan\"}"
+    },
+    {
+      "name": "f63 (863x360): the drawer steps aside during targeting and comes back after the tile is picked",
+      "ok": true,
+      "detail": "{\"aside\":{\"open\":false,\"drawerVisible\":false},\"back\":true}"
+    },
+    {
+      "name": "f63 (863x360): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
+      "ok": true,
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":9,\"bodyId\":7},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.1484375,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s9: #24 (~7 sa) yola çıktı\"}"
+    },
+    {
+      "name": "f63 (863x360): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
+      "ok": true,
+      "detail": "{\"tile\":13,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 24: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 24: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 24: görevde\",\"underHud\":true}}"
+    },
+    {
+      "name": "f63 (863x360): research graph two-finger pinch zooms the graph itself (committed on release, map camera untouched)",
+      "ok": true,
+      "detail": "{\"z0\":1000,\"z1\":1600,\"cam\":[66.20845632622846,66.20845632622846]}"
+    },
+    {
+      "name": "f63 (863x360): 4× background→foreground (visibility/pageshow + a 49 px narrower interim viewport; emulation, real Android device NOT run): strip/top HUD/layer bar/canvas return to the first layout, camera zoom unchanged, re-measures bounded (≤ 2 per resume)",
+      "ok": true,
+      "detail": "{\"before\":[[0,52,49,298],[0,0,863,48],[863,360]],\"after\":[[0,52,49,298],[0,0,863,48],[863,360]],\"zoom\":[66.20845632622846,66.20845632622846],\"stats\":{\"syncs\":20,\"resumes\":8,\"remeasures\":5,\"reason\":\"settle\",\"insetL\":0,\"insetT\":0,\"vvLeft\":0,\"vvTop\":0,\"vvW\":863,\"vvH\":360,\"canvasW\":863,\"canvasH\":360}}"
+    },
+    {
+      "name": "f63 (863x360): near zoom draws the ground strata under a smoothed silhouette (no page errors)",
+      "ok": true,
+      "detail": "{\"strata\":1,\"relief\":1536}"
+    },
+    {
+      "name": "f63 (863x360): \"Renk derecelendirme\" filters only the world canvas (HUD unfiltered) and is saved as a device preference",
+      "ok": true,
+      "detail": "{\"canvas\":\"contrast(1.07) saturate(1.12) brightness(0.98)\",\"hud\":\"none\",\"stored\":true}"
+    },
+    {
+      "name": "f63 (863x360): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "f63 (pc): \"Faaliyet\" is off by default, the layer-bar toggle draws labels at near zoom and is saved as a device preference",
+      "ok": true,
+      "detail": "{\"off\":0,\"on\":3,\"hidden\":{\"hud\":1,\"edge\":5},\"stored\":true}"
+    },
+    {
+      "name": "f63 (pc): the selected tile's card lists the same activity (title, state and real figures/reasons)",
+      "ok": true,
+      "detail": "{\"card\":[\"Faaliyet: Yaşam kompleksi +2 — çalışıyor (plan/tahmini)\"],\"truth\":{\"buildings\":4,\"mine\":1}}"
+    },
+    {
+      "name": "f63 (pc): far zoom keeps at most the selected tile's label (no clutter)",
+      "ok": true,
+      "detail": "{\"far\":0}"
+    },
+    {
+      "name": "f63 (pc): toggling off removes every label",
+      "ok": true,
+      "detail": "{\"off\":0}"
+    },
+    {
+      "name": "f63 (pc): complex section keeps its scroll and anchor through > 3 s at 10x, a live command (same scrollTop, anchor within 2 px), then the card expanding and the panel narrowing for placement (anchor kept within 2 px)",
+      "ok": true,
+      "detail": "{\"mark\":{\"scroll\":1135,\"off\":11.953125,\"hour\":0},\"mid\":{\"same\":true,\"scroll\":1135,\"off\":11.953125},\"after\":{\"same\":true,\"scroll\":1925,\"off\":11.75,\"hour\":5,\"at\":\"Konum: yuva 2 uygun\",\"preview\":true}}"
+    },
+    {
+      "name": "f63 (pc): the complex card reads cost, slots, work and wait/ETA, and shows the placement verdict + a large preview",
+      "ok": true,
+      "detail": "{\"sub\":\"2 Konut · 560 silikat (taş) · iş 42k kişi-sa (~222 sa) · yuva 2 · depo s12 (~4 sa)\",\"at\":\"Konum: yuva 2 uygun\"}"
+    },
+    {
+      "name": "f63 (pc): placing draws the complex ghost on the map from the same preview (every member)",
+      "ok": true,
+      "detail": "{\"ghost\":1}"
+    },
+    {
+      "name": "f63 (pc): a placed complex is ordered at the ghost's footprint, built, and the card's two-step \"tümünü yık\" queues one demolition order over the whole complex",
+      "ok": true,
+      "detail": "{\"done\":{\"sector\":15,\"complex\":264,\"modules\":[\"housing\",\"housing\"],\"bodyId\":6,\"left\":0},\"info\":\"Yaşam kompleksi: 2 modül yıkılır · iade 280 silikat (taş)\",\"q\":{\"n\":1,\"whole\":true}}"
+    },
+    {
+      "name": "f63 (pc): the \"Üniteler\" tab opens one right drawer (home body open, unit rows, filters) inside the view",
+      "ok": true,
+      "detail": "{\"open\":true,\"inside\":true,\"rows\":3,\"heads\":[\"true\"],\"text\":\"ÜnitelerTümüBoştaGörevdeİkmal, yük▾ Home (3/3)Otomatik keşif · ekip #23 → s11 ~4 saKeşif ekipleri · 1Ekip #23 (20) · s12 · boştaYer birimleri · 2Hepsi: Hareket \"}"
+    },
+    {
+      "name": "f63 (pc): drawer survives 10x refreshes (same panel, scroll, open detail)",
+      "ok": true,
+      "detail": "{\"dScroll\":0,\"live\":{\"same\":true,\"scroll\":0,\"detail\":true},\"detail\":\"20 kişi · emir bekliyorHareket etKeşfetGeri dönOdaklan\"}"
+    },
+    {
+      "name": "f63 (pc): the drawer steps aside during targeting and comes back after the tile is picked",
+      "ok": true,
+      "detail": "{\"aside\":{\"open\":false,\"drawerVisible\":false},\"back\":true}"
+    },
+    {
+      "name": "f63 (pc): \"Keşfet\" enters a visible targeting mode; a tile sets a validated order (unit moves or the reason is shown) and the mode ends",
+      "ok": true,
+      "detail": "{\"bar\":\"Keşif hedefi: haritada bir karoya dokunun (1 birim)İptal\",\"aside\":{\"open\":false,\"drawerVisible\":false},\"tgt\":{\"sector\":14,\"bodyId\":6},\"before\":{\"status\":\"idle\",\"target\":null,\"task\":null},\"after\":{\"status\":\"moving\",\"target\":0.2265625,\"task\":null,\"bar\":false,\"drawerBack\":true},\"toastText\":\"Keşif s14: #23 (~7 sa) yola çıktı\"}"
+    },
+    {
+      "name": "f63 (pc): the tile card offers \"Keşfe gönder\" (and \"Analiz et\" on a known tile) with the chosen unit + ETA or the reason, below the top HUD",
+      "ok": true,
+      "detail": "{\"tile\":18,\"tc\":{\"explore\":\"Keşfe gönder: uygun birim yok: ekip 23: görevde\",\"survey\":\"Analiz et: uygun birim yok: ekip 23: görevde\",\"best\":\"Keşif: uygun birim yok: ekip 23: görevde\",\"underHud\":true}}"
+    },
+    {
+      "name": "f63 (pc): near zoom draws the ground strata under a smoothed silhouette (no page errors)",
+      "ok": true,
+      "detail": "{\"strata\":1,\"relief\":1536}"
+    },
+    {
+      "name": "f63 (pc): \"Renk derecelendirme\" filters only the world canvas (HUD unfiltered) and is saved as a device preference",
+      "ok": true,
+      "detail": "{\"canvas\":\"contrast(1.07) saturate(1.12) brightness(0.98)\",\"hud\":\"none\",\"stored\":true}"
+    },
+    {
+      "name": "f63 (pc): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
