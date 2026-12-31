@@ -1,6 +1,6 @@
 {
   "before": "e3c3142dd71e77d68dcfc6bced50e334ef0e7f58",
-  "after": "be59ff85ed153b1533a0651b6ae51b36848149e8",
+  "after": "5e51d0407eda146df7914cac8c49af8fab45dde1",
   "matches": [
     {
       "seed": "k1-flow",
@@ -112,45 +112,7 @@
     }
   ],
   "rendererErrors": {
-    "before": [
-      {
-        "seed": "k1-flow",
-        "message": "Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-4.6656) is negative.",
-        "stack": "IndexSizeError: Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-4.6656) is negative.\n    at H7 (http://127.0.0.1:4194/assets/index-DnR5dpOB.js:1:1026927)\n    at e.frame (http://127.0.0.1:4194/assets/index-DnR5dpOB.js:3:24828)\n    at http://127.0.0.1:4194/assets/index-DnR5dpOB.js:3:25686",
-        "stage": "tick-2880"
-      },
-      {
-        "seed": "k1-sea",
-        "message": "Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-3.522) is negative.",
-        "stack": "IndexSizeError: Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-3.522) is negative.\n    at H7 (http://127.0.0.1:4194/assets/index-DnR5dpOB.js:1:1026927)\n    at e.frame (http://127.0.0.1:4194/assets/index-DnR5dpOB.js:3:24828)\n    at http://127.0.0.1:4194/assets/index-DnR5dpOB.js:3:25686",
-        "stage": "tick-2880"
-      },
-      {
-        "seed": "s11",
-        "message": "Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-29.2584) is negative.",
-        "stack": "IndexSizeError: Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-29.2584) is negative.\n    at H7 (http://127.0.0.1:4194/assets/index-DnR5dpOB.js:1:1026927)\n    at e.frame (http://127.0.0.1:4194/assets/index-DnR5dpOB.js:3:24828)\n    at http://127.0.0.1:4194/assets/index-DnR5dpOB.js:3:25686",
-        "stage": "tick-2880"
-      }
-    ],
-    "after": [
-      {
-        "seed": "k1-flow",
-        "message": "Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-2.8572) is negative.",
-        "stack": "IndexSizeError: Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-2.8572) is negative.\n    at U7 (http://127.0.0.1:4195/assets/index-BbR8vlea.js:1:1026962)\n    at e.frame (http://127.0.0.1:4195/assets/index-BbR8vlea.js:3:25999)\n    at http://127.0.0.1:4195/assets/index-BbR8vlea.js:3:26857",
-        "stage": "tick-2880"
-      },
-      {
-        "seed": "k1-sea",
-        "message": "Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-3.126) is negative.",
-        "stack": "IndexSizeError: Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-3.126) is negative.\n    at U7 (http://127.0.0.1:4195/assets/index-BbR8vlea.js:1:1026962)\n    at e.frame (http://127.0.0.1:4195/assets/index-BbR8vlea.js:3:25999)\n    at http://127.0.0.1:4195/assets/index-BbR8vlea.js:3:26857",
-        "stage": "tick-2880"
-      },
-      {
-        "seed": "s11",
-        "message": "Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-2.2956) is negative.",
-        "stack": "IndexSizeError: Failed to execute 'arc' on 'CanvasRenderingContext2D': The radius provided (-2.2956) is negative.\n    at U7 (http://127.0.0.1:4195/assets/index-BbR8vlea.js:1:1026962)\n    at e.frame (http://127.0.0.1:4195/assets/index-BbR8vlea.js:3:25999)\n    at http://127.0.0.1:4195/assets/index-BbR8vlea.js:3:26857",
-        "stage": "tick-2880"
-      }
-    ]
+    "before": [],
+    "after": []
   }
 }
