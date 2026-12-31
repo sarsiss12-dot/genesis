@@ -224,8 +224,12 @@ export class Hud {
     const decision = this.firstDecision();
     if (!decision) return;
     const { proposal } = decision;
-    const box = this.firstDecisionEl ?? document.body.appendChild(el('div', 'first-decision'));
-    this.firstDecisionEl = box;
+    if (!this.firstDecisionEl) {
+      this.firstDecisionEl = document.body.appendChild(el('div', 'first-decision'));
+      this.firstDecisionEl.id = 'first-decision';
+      this.panelLayout.track('first-decision', this.firstDecisionEl);
+    }
+    const box = this.firstDecisionEl;
     box.replaceChildren();
     box.hidden = false;
     const name = 'none' in proposal ? 'İlk karar' : BUILDING_STYLE[proposal.building].label;

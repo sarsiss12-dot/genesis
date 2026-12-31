@@ -2063,12 +2063,12 @@ canvas.grade { filter: contrast(1.07) saturate(1.12) brightness(0.98); }
   display: flex;
   align-items: stretch;
   gap: 2px;
-  max-width: calc(52vw / var(--hud-z));
+  max-width: calc(min(30vw, 300px) / var(--hud-z));
   background: var(--h-panel);
   border: 1px solid var(--h-bronze);
   border-radius: 7px;
 }
-body:has(.card:not(.hidden), .details:not(.hidden), .hud-drop:not(.hidden), .target-bar:not(.hidden)) .first-decision {
+body:has(.card:not(.hidden), .details:not(.hidden), #economy-panel:not(.hidden), .hud-drop:not(.hidden), .target-bar:not(.hidden)) .first-decision {
   display: none;
 }
 .first-decision button {

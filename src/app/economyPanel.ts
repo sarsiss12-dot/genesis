@@ -161,6 +161,7 @@ export class EconomyPanel {
   private ghostMemo: { key: string; g: Ghost | null } | null = null;
   private showLocked = false;
   private review: Suggestion | { none: string } | null = null;
+  private approvedReview: Suggestion | null = null;
   private decisionBack: (() => void) | null = null;
   private follow: { bodyId: Id; sector: number; building: BuildingType; minId: Id; tick: number; id?: Id; complex?: Id; done?: boolean } | null = null;
   private material: Material | null = null;
@@ -260,6 +261,7 @@ export class EconomyPanel {
 
   reviewFirst(bodyId: Id, proposal: Suggestion | { none: string }): void {
     this.review = proposal;
+    this.approvedReview = null;
     this.bodyId = bodyId;
     this.complexPick = null;
     this.slot = null;
@@ -276,6 +278,7 @@ export class EconomyPanel {
 
   resetFirst(): void {
     this.review = null;
+    this.approvedReview = null;
     this.follow = null;
     this.decisionBack = null;
   }
@@ -740,6 +743,7 @@ export class EconomyPanel {
       box.dataset.role = 'ep-preview';
       const label = t === 'excavate' ? 'Kazı' : BUILDING_STYLE[t].label;
       const review = this.review && 'building' in this.review && this.review.building === t && this.review.sector === sec.index && this.review.layer === this.layer ? this.review : null;
+      const approved = review !== null && this.approvedReview === review;
       this.add('p', `${label} · s${sec.index} ${this.layer === 'surface' ? 'yüzey' : 'yeraltı'} · ${chosen.effect}`, undefined, box);
       if (review) this.add('p', review.reason, 'hint', box).dataset.role = 'q1-review-reason';
       costRow(box, 'Maliyet', chosen.cost, col.stock, 'ep-cost', ` · iş ${kfmt(chosen.work)} kişi-sa · süre ${chosen.hours === null ? 'ekip yok' : `~${chosen.hours} sa`}${chosen.powerKw ? ` · güç ${chosen.powerKw} kW` : ''} · ${this.layer === 'surface' ? 'modül yeri' : 'alan'} ${chosen.slots[0]}/${chosen.slots[1]}${chosen.depot ? ` · depo s${chosen.depot.sector}, ${chosen.depot.dist} sektör (yol ~${chosen.depot.travelH} sa)` : ''}`);
@@ -767,26 +771,31 @@ export class EconomyPanel {
         this.button('Otomatik', 'Önce boş modül yeri, sonra büyütme, sonra yeni kompleks', () => ((this.slot = null), this.render()), prow, this.slot === null).dataset.role = 'ep-slot-auto';
         this.add('p', 'İpucu: gezegende bir karoya dokunarak yeri seçebilirsiniz; ayrıntılı kuruluş sağdaki karo panelinde.', 'hint', box);
       }
-      if (!chosen.ok) {
+      if (!chosen.ok && !approved) {
         this.add('p', `Yapılamaz: ${chosen.reason}`, 'warn', box).dataset.role = 'ep-preview-reason';
         techLinks(box, chosen.reason);
         if (chosen.hours === null && chosen.depot) this.button('İşgücünü göster', 'İnşa işgücünü aç', () => goTo({ to: 'panel', panel: 'work', fromDecision: true }), box);
         if (chosen.grid && chosen.grid.kind !== 'connected' && !chosen.gridPlan) this.button('Enerjiyi göster', 'Şebeke durumunu aç', () => goTo({ to: 'panel', panel: 'grid', fromDecision: true }), box);
       }
       const actions = this.add('div', '', 'q1-build-actions', box);
-      const go = this.button('Siparişi ver', `${label} siparişi ver`, () => {
-        if (review) this.follow = { bodyId: body.id, sector: sec.index, building: review.building, minId: s.nextId, tick: s.tick };
+      const go = this.button(approved ? 'Sipariş gönderildi' : 'Siparişi ver', approved ? `${label} siparişi gönderildi` : `${label} siparişi ver`, () => {
+        if (review) {
+          if (this.approvedReview === review) return;
+          this.approvedReview = review;
+          this.follow = { bodyId: body.id, sector: sec.index, building: review.building, minId: s.nextId, tick: s.tick };
+        }
         if (t === 'excavate') this.send({ type: 'excavate', bodyId: body.id, sector: sec.index });
         else this.send({ type: 'build', bodyId: body.id, sector: sec.index, building: t, layer: this.layer, ...(placing && this.slot !== null ? { slot: this.slot } : {}), ...(placing && this.tierOf(t) === 'l' ? { tier: 'l' as const } : {}) });
         this.slot = null;
-        if (review) {
-          this.review = null;
-          this.tab = 'queue';
-          this.render();
-        }
+        if (review) this.render();
       }, actions);
-      go.disabled = !chosen.ok;
+      go.disabled = approved || !chosen.ok;
       go.dataset.role = 'ep-order';
+      if (approved) this.button('İşi izle', `${label} işini kuyrukta izle`, () => {
+        this.review = null;
+        this.tab = 'queue';
+        this.render();
+      }, actions).dataset.role = 'q1-track-order';
     }
   }
 

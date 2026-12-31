@@ -1,5 +1,5 @@
 /** HUD geometry in viewport CSS pixels. Presentation-only, independent of camera and save state. */
-const AREA_IDS = ['hud', 'modules', 'layers', 'card', 'hud-drop', 'details', 'life-panel', 'economy-panel', 'module-panel', 'perf'] as const;
+const AREA_IDS = ['hud', 'modules', 'layers', 'card', 'hud-drop', 'details', 'life-panel', 'economy-panel', 'module-panel', 'perf', 'first-decision'] as const;
 const LEFT_IDS = ['economy-panel', 'life-panel', 'module-panel'] as const;
 type PanelId = typeof AREA_IDS[number];
 type Area = { x0: number; y0: number; x1: number; y1: number };
@@ -20,14 +20,18 @@ export class PanelLayout {
   constructor() {
     for (const id of AREA_IDS) {
       const root = document.getElementById(id);
-      if (!root) continue;
-      this.roots.set(id, root);
-      this.changed.observe(root, { attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
-      this.resized.observe(root);
+      if (root) this.track(id, root);
     }
     this.changed.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
     window.addEventListener('resize', () => this.update());
     window.visualViewport?.addEventListener('resize', () => this.update());
+  }
+
+  track(id: PanelId, root: HTMLElement): void {
+    this.roots.set(id, root);
+    this.changed.observe(root, { attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+    this.resized.observe(root);
+    this.dirty = true;
   }
 
   prefer(right: boolean): void {
