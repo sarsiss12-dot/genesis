@@ -4,7 +4,19 @@
 
 Önerilen sıra **QUALITY-1 → QUALITY-2 → AG-03 ilk dilim → QUALITY-3**. Saha kabulü cihaz ve ağ erişimine bağlı. S/M/L göreli eforu gösterir. Bu adlar denetim paketleri için öneridir. 175 ana görev kimliği ve mevcut kabul durumu, Save32 ve protokol29 geçerli.
 
-## Bağımsız planlama kararı (2026-12-30)
+## Güncel karar — 1 Ocak 2027
+
+[QUALITY-1 bağımsız kabulü](../reviews/GENESIS-QUALITY-1-KABUL.md) · [teslim raporu](../reports/GENESIS-QUALITY-1.md). `codex/genesis-quality-1@96bbb0f81ee2353a1acbfde0cd207581b108f3e8`, son kaynak `636efda`. Q1-01/02/03 teknik/emülasyon tamam, Q1-04 kısmi; 1512/1512 verify, UI 716 son + 928 ilk aday = 1644 iki-build kapsam. Bu güncel bölüm eski denetim sırasına önceliklidir.
+
+1. **Q1-04 kapısı:** final tek build'de 39 UI bölümü; aynı eşik ve önceki hata kayıtları. 640 eski audit fixture / doğal 863 %120 kapatma ayrımı; ilk karar açıkken hedefleme, ? ve kamera, odak/scroll, pregame özet erişimi; 3k sucul öneri yokluğu kullanıcı denemesi. Yoğun 60 kare p95 arttı; 120 karede yön değişti. Uzun eşli doğal/200+200 ON/OFF, p95/p99, render/tick/layout, hit ve bellek; tekrarlanabilir yeni gerileme veya regresyon varsa Q1 düzelt, aksi halde Q2 adayı. Fiziksel saha öncelikli ama erişim yoksa açık kalır.
+2. **QUALITY-2 (bekliyor):** P0.3/P0.4 ilk geliştirme adayı. `Hud.panelLayout.read()` CSS alanı, yakın/orta/uzak envanter, yetkili tür/sayı, dairesel rol/lider; her gerçek yapı temsil edilmeli, seçili ve kritik kaybolmamalı; gerçek/plan, modül/inşa durumları, maden çıktısı ve optik açı/menzil, görülen bölge, menzil kaybında geçmiş konum '?' ve güncel veri sızıntısı 0. 12 sektör etiketi ≠ 12 fiziksel bina. Aynı build regresyon ve performans bütçesi. 
+3. **AG-03 (bekliyor):** P1.1 dört ilk varyasyon (mekanik/biyo × maden/gözlemevi), AG-01 orijinal konsept düzeyine gerçek oyun sahnesiyle yaklaş, sanat kullanıcı onayı; sonraki P1.2/P2.1 çevre/gezegen, ırk, modül, araç/bilim.
+4. **QUALITY-3 (bekliyor):** P1.3–5 ekonomi, bilim ve keşfin karar/ödül halkası, fiziksel sefer ve yıllık s46 profili.
+5. **UZAY-LOJİSTİK-1 (ertelenmiş):** Q1 ve Q3, gerekirse Q2 güvenli harita, sonra tekrar ikmal/tanker/çekici/tahliye; kullanıcı onayı. Sonra koloni öz yeterliliği, yörünge altyapısı ve ana yol.
+
+P0.1 audit kaydı tarihsel: doğal 640×360 HUD100 tabanda çalışıyordu; özel cache/selection teşhisi fixture. Doğal 863×360 HUD120 engeli gerçekten bulundu ve 7 düzen/50 ek kontrolle teknik düzeltildi. Q1-02'nin beşli pregame ve 18 hash eşli ilk maden koşusu ilk geniş kaynak; son kaynak ek rafineri/3k maden ve hedef regresyonlarıyla kontrol edildi. P0.1/P0.2 kod/emülasyon kabulü, gerçek cihaz ve yeni insan henüz yok. P0.3/P0.4, P1 ve P2 bekliyor. Yayın öncesi Android, PWA/OS geri, LAN/WAN, Safari/Firefox ve 15–30 dk insan testi zorunlu; koşulmuş sayılmaz. Save32/protokol29. Yeni prompt/uygulama onayı verilmedi.
+
+## Tarihsel bağımsız planlama kararı (2026-12-30)
 [Denetim kabulü ve kanıt sınırları](../reviews/GENESIS-QUALITY-AUDIT-KABUL.md). Sıra desteklendi: QUALITY-1 (sıradaki aday, onay bekliyor) → QUALITY-2 → AG-03 **ilk dilim** → QUALITY-3 → UZAY-LOJİSTİK-1 yeniden değerlendirme/onay. Kapsam sadece plan; oyun kodu değişmedi. Q1/2 sonrasında gerçek Android/yeni insan oyuncu denemesi mümkünse yapılır; yayın öncesi gerçek cihaz/ağ kapısı açık.
 - 12 yakın aday **sektör etiketleridir, 12 fiziksel bina değil**; yeni %100 kabul envantere göre hesaplanır. Uzak gruplarda +N diğer yalnız taşma; bütün yetkili türler/sayılar erişilebilir, seçili ve kritik durum gizlenmez. Görünürlük cache riski henüz kanıtlanan sızıntı değil; test şartı. Kullanıcının kutu-kutu kesişimi yeniden üretilemedi; ayrı regresyon.
 - AG-03 mockup'ı yalnız simge/durum/yerleşim şemasıdır; **nihai sanat hedefi olarak onaylanmadı**. Orijinal AG-01 sanat dili ve konseptleri gerçek oyunda uygun ölçek/LOD ile kalite çıtası; maden/gözlemevi, mekanik/biyoorganik ilk dört varyasyon ve gün/gece, zemin/ışık, gerçek çalışma animasyonu kullanıcı tarafından gerçek oyun ekranında onaylanmadan geniş kapsam başlamaz.
