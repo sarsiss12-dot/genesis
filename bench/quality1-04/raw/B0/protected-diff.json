@@ -1,0 +1,143 @@
+{
+  "revs": {
+    "performanceBaseline": "e3c3142dd71e77d68dcfc6bced50e334ef0e7f58",
+    "q1Game": "636efda245693af8471016ff12f3f7721cdb0c1b",
+    "q1Tests": "c46209f0ae7d5d2a1ba5c1248d0764349036208d",
+    "q1Delivery": "96bbb0f81ee2353a1acbfde0cd207581b108f3e8",
+    "acceptance": "4f1ffde1651b241851bcc42a7f423962a024bc88",
+    "task": "7a1453eec2311e2beeebc771ca05401512d191df"
+  },
+  "taskVersusPlan": [
+    "A\tdocs/prompts/GENESIS-Q1-04.md"
+  ],
+  "taskVersusQ1Game": [],
+  "taskVersusQ1Tests": [],
+  "taskVersusQ1Delivery": [],
+  "protectedPaths": [
+    "src/sim",
+    "src/net",
+    "src/persist",
+    "src/app/render.ts",
+    "src/app/activity.ts",
+    "src/app/mapSymbols.ts",
+    "src/app/traces.ts",
+    "src/app/veins.ts",
+    "src/app/baseArt.ts",
+    "src/app/moduleArt.ts",
+    "src/app/complexArt.ts",
+    "src/app/flora.ts",
+    "src/app/fitArt.ts",
+    "src/app/techArt.ts",
+    "src/app/vehicleArt.ts",
+    "src/app/pieceArt.ts",
+    "public",
+    "package.json",
+    "package-lock.json",
+    "tests",
+    "src/app/airArt.ts",
+    "src/app/architectureArt.ts",
+    "src/app/campArt.ts",
+    "src/app/minerArt.ts",
+    "src/app/planetArt.ts",
+    "src/app/spaceArt.ts",
+    "src/app/stoneArt.ts",
+    "src/app/vehicleSprites.ts"
+  ],
+  "protectedDiffVsPerformanceBaseline": [],
+  "allRuntimeDiffVsPerformanceBaseline": [
+    "M\tsrc/app/economyPanel.ts",
+    "M\tsrc/app/game.ts",
+    "M\tsrc/app/hud.ts",
+    "M\tsrc/app/lifePanel.ts",
+    "M\tsrc/app/main.ts",
+    "M\tsrc/app/materialLink.ts",
+    "A\tsrc/app/panelLayout.ts",
+    "M\tsrc/app/pregame.ts",
+    "M\tsrc/app/style.css",
+    "M\tsrc/app/tilePanel.ts"
+  ],
+  "blobs": {
+    "src/app/baseArt.ts": {
+      "performanceBaseline": "aae423f76f63a77c2040f620cc81e6d09d3aca9d",
+      "q1Delivery": "aae423f76f63a77c2040f620cc81e6d09d3aca9d",
+      "task": "aae423f76f63a77c2040f620cc81e6d09d3aca9d"
+    },
+    "src/app/moduleArt.ts": {
+      "performanceBaseline": "585655fd0c7ec44cd9e089ace8b3f0bc319dbca1",
+      "q1Delivery": "585655fd0c7ec44cd9e089ace8b3f0bc319dbca1",
+      "task": "585655fd0c7ec44cd9e089ace8b3f0bc319dbca1"
+    },
+    "src/app/complexArt.ts": {
+      "performanceBaseline": "ead76a88b6edf45943e3c0391819edf8e3fd0362",
+      "q1Delivery": "ead76a88b6edf45943e3c0391819edf8e3fd0362",
+      "task": "ead76a88b6edf45943e3c0391819edf8e3fd0362"
+    },
+    "src/app/flora.ts": {
+      "performanceBaseline": "0822d3cef686a941c8091c31a0241f84f7687aaf",
+      "q1Delivery": "0822d3cef686a941c8091c31a0241f84f7687aaf",
+      "task": "0822d3cef686a941c8091c31a0241f84f7687aaf"
+    },
+    "src/app/fitArt.ts": {
+      "performanceBaseline": "7252d560bdaf78869fcfa88991ee1e1fc74c88f9",
+      "q1Delivery": "7252d560bdaf78869fcfa88991ee1e1fc74c88f9",
+      "task": "7252d560bdaf78869fcfa88991ee1e1fc74c88f9"
+    },
+    "src/app/techArt.ts": {
+      "performanceBaseline": "7571d0f41a118e84373e271928ee0e725b54be33",
+      "q1Delivery": "7571d0f41a118e84373e271928ee0e725b54be33",
+      "task": "7571d0f41a118e84373e271928ee0e725b54be33"
+    },
+    "src/app/vehicleArt.ts": {
+      "performanceBaseline": "55a70a2c5f1c98ce12b89efb84b5123d6d5311ae",
+      "q1Delivery": "55a70a2c5f1c98ce12b89efb84b5123d6d5311ae",
+      "task": "55a70a2c5f1c98ce12b89efb84b5123d6d5311ae"
+    },
+    "src/app/pieceArt.ts": {
+      "performanceBaseline": "c43bd7ae3ab2b14c10943f36601791e950b131fe",
+      "q1Delivery": "c43bd7ae3ab2b14c10943f36601791e950b131fe",
+      "task": "c43bd7ae3ab2b14c10943f36601791e950b131fe"
+    },
+    "src/app/airArt.ts": {
+      "performanceBaseline": "f4575cfffa6d1b0ae2e8480f73d3e0b66e331995",
+      "q1Delivery": "f4575cfffa6d1b0ae2e8480f73d3e0b66e331995",
+      "task": "f4575cfffa6d1b0ae2e8480f73d3e0b66e331995"
+    },
+    "src/app/architectureArt.ts": {
+      "performanceBaseline": "c54b259678ca0211961790fc24451f2be614f48f",
+      "q1Delivery": "c54b259678ca0211961790fc24451f2be614f48f",
+      "task": "c54b259678ca0211961790fc24451f2be614f48f"
+    },
+    "src/app/campArt.ts": {
+      "performanceBaseline": "611c6f6519e3459e734d83a38df9f2f189314597",
+      "q1Delivery": "611c6f6519e3459e734d83a38df9f2f189314597",
+      "task": "611c6f6519e3459e734d83a38df9f2f189314597"
+    },
+    "src/app/minerArt.ts": {
+      "performanceBaseline": "3f883a1159209b5f36968ddd3cdaf574a66e9fd4",
+      "q1Delivery": "3f883a1159209b5f36968ddd3cdaf574a66e9fd4",
+      "task": "3f883a1159209b5f36968ddd3cdaf574a66e9fd4"
+    },
+    "src/app/planetArt.ts": {
+      "performanceBaseline": "7abe6ce6e84081451fe45d13c601ab0efce56cb6",
+      "q1Delivery": "7abe6ce6e84081451fe45d13c601ab0efce56cb6",
+      "task": "7abe6ce6e84081451fe45d13c601ab0efce56cb6"
+    },
+    "src/app/spaceArt.ts": {
+      "performanceBaseline": "08b56d57a6e019c3b7f151da183463b81d840d6d",
+      "q1Delivery": "08b56d57a6e019c3b7f151da183463b81d840d6d",
+      "task": "08b56d57a6e019c3b7f151da183463b81d840d6d"
+    },
+    "src/app/stoneArt.ts": {
+      "performanceBaseline": "9db7eabadd205c6c73191f2357a504cebaf13d32",
+      "q1Delivery": "9db7eabadd205c6c73191f2357a504cebaf13d32",
+      "task": "9db7eabadd205c6c73191f2357a504cebaf13d32"
+    },
+    "src/app/vehicleSprites.ts": {
+      "performanceBaseline": "f7909721cacd99e2c128bc15a32c8f94e21be4a6",
+      "q1Delivery": "f7909721cacd99e2c128bc15a32c8f94e21be4a6",
+      "task": "f7909721cacd99e2c128bc15a32c8f94e21be4a6"
+    }
+  },
+  "saveVersion": 32,
+  "protocolVersion": 29
+}
