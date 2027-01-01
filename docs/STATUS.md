@@ -1,9 +1,21 @@
 # GENESIS — STATUS
 
-Tarih: 2026-12-31
-**QUALITY-1 uygulama adayı** `codex/genesis-quality-1`. Q1-01/02/03 Chromium'da tamam. Q1-04 kısmen, 1.512 Vitest ve 39 bölümde 1.644 UI kontrolü geçti, saha kabulü açık. Save32/protokol29. QUALITY-2 ve AG-03 kullanıcı kararını bekler. [Uygulama raporu ve kanıtlar](reports/GENESIS-QUALITY-1.md)
+Tarih: 2027-01-01 (Türkiye)
 
-**Son planlama olayı: GENESIS QUALITY AUDIT — bulgu/plan kabulü** (`codex/genesis-quality-audit@f739b14fe5243b7b2ce005e778d209df4dc0196c`). [Bağımsız inceleme](reviews/GENESIS-QUALITY-AUDIT-KABUL.md), [kalite planı](design/GENESIS-QUALITY-ROADMAP.md). Oyun kodu teslimi değişmedi; aşağıdaki KOLONİ-1.1 teknik kabulü geçerli. 93/93 hedef Vitest, 477/477 Chromium; arşiv 1512/1644 tekrar koşulmadı. Gerçek Android/ağ/yeni oyuncu/diğer tarayıcılar açık. **Güncel önerilen sıra: QUALITY-1 → QUALITY-2 → AG-03 ilk dilim → QUALITY-3 → UZAY-LOJİSTİK-1 yeniden onay → ana yol.** Bu satır denetimin o günkü planlama kararını kaydeder. QUALITY-1 uygulama adayı yukarıda izlenir. Faaliyet gerçek envanter/rol kapsamı, küçük ekran hit test, AG-01 gerçek sanat hedefi ve lojistik bağımlılıkları yol haritasında. Yeni prompt yok, merge/deploy yok.
+**Son geliştirme: QUALITY-1 — koşullu teknik kabul** `codex/genesis-quality-1@96bbb0f81ee2353a1acbfde0cd207581b108f3e8`, son oyun kaynağı `636efda245693af8471016ff12f3f7721cdb0c1b`. [Bağımsız kabul](reviews/GENESIS-QUALITY-1-KABUL.md) · [Uygulama raporu](reports/GENESIS-QUALITY-1.md) · [Güncel V3](ROADMAP_PRIORITY_V3.md).
+
+| Alt iş | Durum |
+|---|---|
+| Q1-01 · Mobil panel/geri | TAMAMLANDI (Chromium; 7 düzen, 50/50 ek kontrol) |
+| Q1-02 · Pregame | TAMAMLANDI (Chromium; 5 tick0 eşleşmesi ilk geniş build, son build pregame grubu) |
+| Q1-03 · İlk karar/inşa/üretim | TAMAMLANDI (Chromium; 3k/50k/500k, doğal maden/rafineri, iptal/kilit/tek emir) |
+| Q1-04 · Regresyon/performans/saha | KISMEN (tek final-build tam UI, performans, fiziksel saha açık) |
+
+1512/1512 son verify (127 dosya); 39 bölüm, 1644 UI kapsamı = **716 son build/16 bölüm + 928 önceki aday/23 bölüm**; tek son build 1644 değil. Save32/protokol29 ve sim/net/persist/render/faaliyet/sanat korunuyor. Yoğun 60 kare p95 artışı uzun 120 karede tutarlı değil; performans açık. Gerçek Android, PWA, LAN/WAN, Safari/Firefox, yeni insan ve s46 yıllık profil koşulmadı. Main `85a559c` ayrı; Render/merge yok.
+
+**Sıra:** Q1-04 son build doğrulama kapısı → QUALITY-2 (faaliyet/keşif) → AG-03 ilk sanat dilimi → QUALITY-3 (ekonomi/bilim/uzay) → UZAY-LOJİSTİK-1 yeniden onay → ana yol. KOL-03, AST-04, GEN-SPACE-09/10 kısmi; KI-0079/0085/0087/0088 açık. Yeni prompt veya uygulama başlatma yok.
+
+**Tarihsel planlama olayı: GENESIS QUALITY AUDIT — bulgu/plan kabulü** (`codex/genesis-quality-audit@f739b14fe5243b7b2ce005e778d209df4dc0196c`). [Bağımsız inceleme](reviews/GENESIS-QUALITY-AUDIT-KABUL.md), [kalite planı](design/GENESIS-QUALITY-ROADMAP.md). Oyun kodu teslimi değişmedi; aşağıdaki KOLONİ-1.1 teknik kabulü geçerli. 93/93 hedef Vitest, 477/477 Chromium; arşiv 1512/1644 tekrar koşulmadı. Gerçek Android/ağ/yeni oyuncu/diğer tarayıcılar açık. **30 Aralık önerilen sıra: QUALITY-1 → QUALITY-2 → AG-03 ilk dilim → QUALITY-3 → UZAY-LOJİSTİK-1 yeniden onay → ana yol.** Bu satır denetimin o günkü planlama kararını kaydeder. QUALITY-1 uygulama adayı yukarıda izlenir. Faaliyet gerçek envanter/rol kapsamı, küçük ekran hit test, AG-01 gerçek sanat hedefi ve lojistik bağımlılıkları yol haritasında. Yeni prompt yok, merge/deploy yok.
 
 Önceki paket **KOLONİ-1.1** — teslim edildi; gerçek Android, ağ ve yeni oyuncu kabulü açık. Dal `claude/koloni-1-1`, taban KOLONİ-1 `5047a61`, oyun kodu `e797ee7`. Sıvı, besin ve insan artık her yerde aynı kilogramla sayılır; eskiden 3 kg'lık bir porsiyon evden 1 ton düşüyordu. Oyuncu gövdeye dokunur, işi seçer, tek emir varışa kadar yürür. İki biyoorganik gezegen yerleşimi ilk gelişten sonra dört yıllık ikmal penceresi boyunca kimseyi yitirmeden yaşadı. Vitest 1512/1512, arayüz e2e 39 bölümde 1644 geçti, 0 hata. Kayıt/şema 32, protokol 29. Kanıt ve sınırlar [KOLONİ-1.1 raporunda](reports/KOLONI-1-1.md), kalanlar KI-0088. Önceki sıradaki paket UZAY-LOJİSTİK-1, başlatılmadı; kalite denetimi sonrası ertelendi. Main merge, deploy ve Render değişikliği yok.
 
