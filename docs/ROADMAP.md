@@ -5,11 +5,11 @@ Tarih: 2026-12-21 · Kaynaklar: [FOUNDATION.0](prompts/FOUNDATION.0.md) · [F1.0
 Durum kodları: **BEKLİYOR** · **DEVAM EDİYOR** · **KISMEN** · **TAMAMLANDI** · **BLOKE**
 Kural: Bir görev, kabul kriterlerinin tamamı test kanıtıyla karşılanmadan TAMAMLANDI olarak işaretlenemez. Kısmen karşılanan görev KISMEN olarak işaretlenir ve kalan iş yazılır. Commit referansları, görevin kanıtını içeren commit'tir.
 
-Aktif paket **UZAY-ARAÇ-1** ([kanıt ve durum](reports/UZAY-ARAC-1.md)). Önceki paket YÖRÜNGE-1 ([rapor](reports/YORUNGE-1.md)). Eski paketlerin ayrıntıları kendi bölümlerinde korunur. Önceki: F4.0 KISMEN (3/12 TAMAMLANDI, 9/12 KISMEN; [reports/F4.0](reports/F4.0.md)). Önceki paketler: F3.0 KISMEN, F2.1 KISMEN, F2.0 KISMEN, F1.0 KISMEN (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). Paket kimlikleri (`F1.0-xx` … `F4.0-xx`) faz backlog kimliklerinden (`F1-xx` …) ayrıdır (DEC-0012). Paket dışındaki görevler yeni talimat olmadan uygulanmaz.
+Tarihsel paket **UZAY-ARAÇ-1** ([kanıt ve durum](reports/UZAY-ARAC-1.md)). Önceki paket YÖRÜNGE-1 ([rapor](reports/YORUNGE-1.md)). Eski paketlerin ayrıntıları kendi bölümlerinde korunur. Önceki: F4.0 KISMEN (3/12 TAMAMLANDI, 9/12 KISMEN; [reports/F4.0](reports/F4.0.md)). Önceki paketler: F3.0 KISMEN, F2.1 KISMEN, F2.0 KISMEN, F1.0 KISMEN (FOUNDATION.0 tamamlandı; F0-06/F0-09 gerçek cihaz kanıtı nedeniyle KISMEN). Paket kimlikleri (`F1.0-xx` … `F4.0-xx`) faz backlog kimliklerinden (`F1-xx` …) ayrıdır (DEC-0012). Paket dışındaki görevler yeni talimat olmadan uygulanmaz.
 
 ---
 
-QUALITY-1 uygulama adayı `codex/genesis-quality-1` dalında. Mobil panel ve ilk oynanış kanıtı, performans ve açık saha kabulü [uygulama raporunda](reports/GENESIS-QUALITY-1.md). Q1-01..04, 175 mevcut görev kimliğine ek olarak raporda izlenir. [Kalite yol planı](design/GENESIS-QUALITY-ROADMAP.md)
+**Güncel durum (2027-01-01):** [QUALITY-1 bağımsız kabulü](reviews/GENESIS-QUALITY-1-KABUL.md) · [rapor](reports/GENESIS-QUALITY-1.md) · [V3 güncel öncelik](ROADMAP_PRIORITY_V3.md) · [kalite yol planı](design/GENESIS-QUALITY-ROADMAP.md). Dal `codex/genesis-quality-1@96bbb0f81ee2353a1acbfde0cd207581b108f3e8`. Q1-01/02/03 TAMAMLANDI (teknik/Chromium), Q1-04 KISMEN (1512/1512 verify; 716 son + 928 önceki = 1644 UI kapsamı, saha/yoğun performans açık). Save32/protokol29. Öncelik: Q1-04 tam final-build kontrolü, QUALITY-2, AG-03 ilk dilim, QUALITY-3, UZAY-LOJİSTİK-1 yeniden onay. Q1 alt kimlikleri ek takiptir; 175 ana görev kimliği ve eski durumları korunur. Main/merge/deploy veya yeni prompt yok.
 
 ## F0 — Teknik temel
 
