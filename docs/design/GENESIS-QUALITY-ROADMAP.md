@@ -1,8 +1,8 @@
 # GENESIS kalite yol haritası
 
-30 Aralık 2026 · Karar taslağı · [Denetim ve kanıt](../reviews/GENESIS-QUALITY-AUDIT.md)
+1 Ocak 2027 · Güncel kabul ve yol planı (30 Aralık denetimine dayanır) · [Denetim ve kanıt](../reviews/GENESIS-QUALITY-AUDIT.md)
 
-Önerilen sıra **QUALITY-1 → QUALITY-2 → AG-03 ilk dilim → QUALITY-3**. Saha kabulü cihaz ve ağ erişimine bağlı. S/M/L göreli eforu gösterir. Bu adlar denetim paketleri için öneridir. 175 ana görev kimliği ve mevcut kabul durumu, Save32 ve protokol29 geçerli.
+Güncel sıra **Q1-04 doğrulama kapısı → QUALITY-2 → AG-03 ilk dilim → QUALITY-3 → UZAY-LOJİSTİK-1 yeniden onay**. Saha kabulü cihaz ve ağ erişimine bağlı. S/M/L göreli eforu gösterir. Bu adlar denetim paketleri için öneridir. 175 ana görev kimliği ve mevcut kabul durumu, Save32 ve protokol29 geçerli.
 
 ## Güncel karar — 1 Ocak 2027
 
@@ -27,7 +27,7 @@ P0.1 audit kaydı tarihsel: doğal 640×360 HUD100 tabanda çalışıyordu; öze
 
 | İş ve kanıt | Oyuncu etkisi ve kök neden | Öneri ve bağımlılık | Efor ve kabul |
 | --- | --- | --- | --- |
-| **P0.1 Mobil katman, kapat ve geri** · [Kapatma çakışması](../screenshots/GENESIS-QUALITY-AUDIT/raw/sea-economy-obstruction.png) | Arazi kartı 640×360'da Ekonomi kapatmayı yakalıyor. Benzer konumdaki kartlar ortak aktif katman sözleşmesi taşımıyor. | QUALITY-1. Kart/panel sahibini ve ekran güvenli alanını HUD düzeyinde belirle. Geri dönüş için seçim, scroll ve odak sakla. | **S/M**. Doğal `k1-sea` aynı konumda fiziksel dokunma ve emüle dokunmayla kapanır. 640/863, 70/100/120'de tüm ana eylemler gerçek hit testten geçer. |
+| **P0.1 Mobil katman, kapat ve geri** · [Kapatma çakışması](../screenshots/GENESIS-QUALITY-AUDIT/raw/sea-economy-obstruction.png) | Audit 640×360 fixture'ında, doğal tabanda 863×360 HUD %120'de arazi kartı Ekonomi kapatmayı yakaladı; Q1 teknik düzeltmesi var. Benzer konumdaki kartlar ortak aktif katman sözleşmesi taşımıyor. | QUALITY-1. Kart/panel sahibini ve ekran güvenli alanını HUD düzeyinde belirle. Geri dönüş için seçim, scroll ve odak sakla. | **S/M**. Doğal `k1-sea` aynı konumda fiziksel dokunma ve emüle dokunmayla kapanır. 640/863, 70/100/120'de tüm ana eylemler gerçek hit testten geçer. |
 | **P0.2 İlk hedef ve eylem nedeni** · [50 bin ve 3 bin koşuları](../../bench/quality-audit/play.json) | İlk emrin tamamlanması ve kilidin nedeni birkaç panelde dağınık. Pregame koşulları başlangıç hamlesini tek yerde anlatmıyor. | QUALITY-1. Var olan maliyet, koşul ve tahminden bağlamsal yol, bir sonraki eylem ve iptal. Başlangıç profiline göre en yakın doğal hedef. | **M**. 3k/50k/500k ve iki üretim tarzında ilk iş emri, bekleme nedeni ve çözülebilir sonraki eylem görünür. Yeni oyuncu testi denetimden ayrı. |
 | **P0.3 Faaliyet envanteri ve seçili önceliği** · [Aktif sahne paftası](../screenshots/GENESIS-QUALITY-AUDIT/boards/activity-evidence.png) | Yoğun yakında 11/12 aday eleniyor, seçili uzak etiket HUD altında kaybolabiliyor. Sektör etiketi işlev ve tesis kimliğini birleştiriyor. | QUALITY-2. Önce yetkili envanter sözleşmesi, sonra daireli rol simgesi ve sayılabilir gruplar. P0.1 güvenli alanını kullan. | **L**. Üç LOD'da %100 izinli envanter, birbirinden bağımsız rol/durum, seçili hedef her LOD'da erişilebilir, taşma sayacı çözülür. |
 | **P0.4 Bilgi ve gecikme kapısı** · [YERSEC koşuları](../../bench/quality-audit/yersecd.json) | Kamera, saat, panel veya gözlem değişiminde yeni gösterge oyuncuya yanlış sayı ya da yetkisiz bilgi verebilir. Yoğun çerçevede artan maliyet dokunmayı geciktirir. | QUALITY-2. Yerleşimi render profilinden ayrı ölç, görünürlük revizyonu ve sınırları regresyona bağla. P0.1 ve P0.3. | **M**. Yetkisiz veri 0, kayıp seçili 0, maden ve optik kapsamı değişmez; doğal ve 200+200 sıcak eşli ölçüm. Platforma göre kabul sayıları ilk dilimde yeniden ölçülür. |
@@ -53,7 +53,7 @@ P0.1 audit kaydı tarihsel: doğal 640×360 HUD100 tabanda çalışıyordu; öze
 
 ### QUALITY-1 · Temel mobil UX ve ilk karar
 
-Uygulama adayı `codex/genesis-quality-1` dalında. Q1-01..04 için gerçek oyun girişi, Chromium regresyonu, performans ve saha sınırı [QUALITY-1 raporunda](../reports/GENESIS-QUALITY-1.md). P0.3/4 ve sonraki paketler ayrı karar ister.
+Teknik kabul/Q1-04 kısmi: `codex/genesis-quality-1` dalında. Q1-01..04 için gerçek oyun girişi, Chromium regresyonu, performans ve saha sınırı [QUALITY-1 raporunda](../reports/GENESIS-QUALITY-1.md). P0.3/4 ve sonraki paketler ayrı karar ister.
 
 1. 640×360 Ekonomi/karo çakışması, tek aktif yüzey, geri/odak, scroll ve gerçek hit test. P0.1 ile başlanabilir.
 2. Pregame uyumluluk ve başlangıç özeti. Karbon/su kara, bor/amonyak sucul ve nüfus ölçekleri için doğrulanabilir mevcut sonuç.
