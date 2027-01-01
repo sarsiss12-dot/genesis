@@ -1,6 +1,6 @@
 # GENESIS — Dependency-first roadmap V2
 
-> **Güncel öncelik sırası (2026-12-22):** [ROADMAP_PRIORITY_V3.md](ROADMAP_PRIORITY_V3.md). Bu V2 belgesi birikmiş kullanıcı kararlarını ve ayrıntıları korur. V3 paket sırasını ve kabul kapılarını düzenler; eski görev kimlikleri ve kapsam silinmez. Aktif F5.1–F6.0 değişmez; rapor sonrası F6.1 kararlaştırılacak.
+> **Güncel öncelik sırası (2027-01-01):** [ROADMAP_PRIORITY_V3.md](ROADMAP_PRIORITY_V3.md) ve [QUALITY-1 kabulü](reviews/GENESIS-QUALITY-1-KABUL.md). Q1-01/02/03 teknik tamam, Q1-04 kısmi; tek son build tam UI kapısı → QUALITY-2 → AG-03 ilk dilim → QUALITY-3 → UZAY-LOJİSTİK-1 yeniden onay. V2 birikmiş kullanıcı kararlarını ve 175 ana görev kimliğini korur; eski durumlar tarihsel, güncel öncelik V3'tedir. Yeni uygulama promptu yok.
 Planning overlay, not implementation status. Preserve all existing stable F0/F1 and GEN-* IDs and DESIGN_ADDENDUM_01–08; reconcile with actual branch ROADMAP/STATUS before next implementation. Display numbers in conversation are not replacement task IDs. F1.0 active prompt unchanged. F0 partial based on prior reports and limited Android screenshots; current branch progress not independently checked.
 ## Ordered packages (planning labels, map to existing IDs rather than renaming)
 0 Technical foundation: deterministic ticks, saves/migrations, authoritative commands, coordinate model, meteor collisions, performance and mobile acceptance.
