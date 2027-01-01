@@ -3,7 +3,22 @@
 
 Tarih: 2026-12-22 (Türkiye). Planlama ve öncelik belgesi; yeni uygulama promptu değildir. [V2 ve birikmiş kullanıcı kararları](ROADMAP_PRIORITY_V2.md) ile mevcut geliştirme dalındaki ROADMAP, STATUS, MASTER_DESIGN, DECISIONS, KNOWN_ISSUES ve addendum'lar korunur. Buradaki faz/paket isimleri önerilen uygulama gruplarıdır; eski F*, GEN-*, KI-* veya paket görev ID'lerini yeniden numaralandırma. Daha ileri ayrıntıları silme, yanlışlıkla tamamlandı sayma. Her yeni prompt gerçek son rapor ve kodla uzlaştırılır.
 
-## Güncel kalite kararı — 2026-12-30 (Türkiye)
+## Güncel kabul ve öncelik — 2027-01-01 (Türkiye)
+
+**Güncel geliştirme adayı:** `codex/genesis-quality-1@96bbb0f81ee2353a1acbfde0cd207581b108f3e8`, son oyun kaynağı `636efda245693af8471016ff12f3f7721cdb0c1b`. [Bağımsız kabul/kanıt ayrımı](reviews/GENESIS-QUALITY-1-KABUL.md) · [Q1 raporu](reports/GENESIS-QUALITY-1.md) · [kalite detay planı](design/GENESIS-QUALITY-ROADMAP.md). Q1-01/02/03 **TAMAMLANDI (Chromium teknik)**; Q1-04 **KISMEN**; paket koşullu teknik kabul, yayın/saha kabulü değil. Son verify 1512/1512; UI 39 bölüm/1644 başarılı kapsamının **716'sı 16 bölüm son build**, **928'i 23 bölüm önceki aday**. Save32/protokol29, korunan kaynaklar değişmedi. Main `85a559c` ayrı, merge/deploy yok. Bu bölüm tüm tarihsel sıraların önündedir.
+
+| Öncelik | Güncel durum | Kapsam |
+|---|---|---|
+| 0 | **Q1-04 doğrulama kapısı · KISMEN** | Tek son build'de 39 bölümün tamamı ve 1644 kontrol kapsamı, ilk karar/harita hedefleme-geri/scroll regresyonu, uzun eşli yoğun performans başlangıcı. Yeni hata varsa Q1 düzeltmesi; yoksa Q2'ye geçiş için kullanıcı onayı. |
+| 1 | **QUALITY-2 · BEKLİYOR (sıradaki geliştirme adayı)** | Faaliyet/Simgeler gerçek izinli yapı, rol, durum, inşa, üretim; %100 sayılabilir envanter, yakın/orta/uzak, gruplar, seçili/kritik öncelik; F6.3-CLOSE radyal daire/lider. Maden önizleme, gözlem açı/menzil ve görülen gezegen bölgesi, son bilinen '?' ve fog yetkisi. Q1 `Hud.panelLayout.read()` güvenli alanını kullan; görünürlük/cache/perf kapısı. |
+| 2 | **AG-03 ilk sanat dilimi · BEKLİYOR** | AG-01 orijinal sanat hedefi: maden/gözlemevi × mekanik/biyo, gerçek sahne gün/gece ON/OFF, işlevsel hacim/malzeme/animasyon, zemin. Önce kullanıcı görsel onayı, sonra B1/B5/B6/C, çevre/gezegen, modül ve ırk dili. |
+| 3 | **QUALITY-3 · BEKLİYOR** | İlk hedef → yerel üretim/hafif alaşım → üç bilim ağacı → keşif/sonda → güvenli uzay görevi; gerçek açılımlar/ödül, kilit ve ikmal nedenleri, kütle/itici/ETA/pencere, s46 yıllık rota ayrı performans profili. |
+| 4 | **UZAY-LOJİSTİK-1 · BEKLİYOR/ertelenmiş** | Q1/Q3 ve harita için Q2 kapıları sonrası, tekrar ikmal/geri kullanılabilir kargo/tanker/çekici/tahliye/kurtarma. AG bütün katalog bitmeden koordinasyonla olabilir; yeni onay gerekir. |
+| 5 | **Ana yol · mevcut durumlar korunur** | Öz yeterli koloni, YÖRÜNGE-ALTYAPI-1, kalıcı üs, AI/ticaret/keşif/savaş, toplum/kültür ve diğer 175 ana kimlik. KOL-03/AST-04/GEN-SPACE-09/10 kısmi; KI-0079/0085/0087/0088 açık. |
+
+Yoğun sabit 60 kare p95 43→54,9 ve 41,4→57,4 ms; 120 kare 42→45 ve 47→46 ms. Kalıcı regresyon ne doğrulandı ne dışlandı. Fiziksel Android, kurulu PWA/OS geri, gerçek LAN/WAN, Safari/Firefox, yeni insan oyuncu ve s46 yıllık profil açık. Q1/2 sonrasında 15–30 dk gerçek oyuncu / cihaz testi mümkün olduğunda; yayın kapısı ayrı. Eski 175 kimlik/kabul durumları saklı. Yeni uygulama promptu veya başlatma yok.
+
+## Tarihsel kalite denetimi kararı — 2026-12-30 (Türkiye)
 **GENESIS QUALITY AUDIT bulgu ve plan kabulü**; oyun uygulama teslimi değil. Denetim `codex/genesis-quality-audit@f739b14fe5243b7b2ce005e778d209df4dc0196c`; [bağımsız planlama kabulü](reviews/GENESIS-QUALITY-AUDIT-KABUL.md), [audit raporu](reviews/GENESIS-QUALITY-AUDIT.md) ve [kalite yol planı](design/GENESIS-QUALITY-ROADMAP.md). Son oyun teslimi değişmedi: KOLONİ-1.1 `f768135`, Save32/protokol29. 93/93 hedef Vitest ve 477/477 Chromium ham kayıtları doğrulandı; 1512/1644 arşiv, yeniden koşulmadı. Gerçek cihaz, yeni insan oyuncu, ağ/PWA ve diğer tarayıcılar açık. Önceki 175 ana görev kimliği ve kabul durumları korunur. 31 Aralıkta hazırlanan [QUALITY-1 uygulama dalı raporu](reports/GENESIS-QUALITY-1.md) bu planın ilk paketini izler. Bu bölüm aşağıdaki önceki sıra anlatımına göre **önceliklidir**.
 | Sıra | Durum | Kapsam ve bağımlılık |
 |---|---|---|
