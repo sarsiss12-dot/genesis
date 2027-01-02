@@ -1,0 +1,13 @@
+utc=2027-01-02T02:55:02Z
+url=http://127.0.0.1:4195/
+checkout=5e08bd471c723eb4e3af39c676e4fdbb7da06612
+sourceTree=bd17dc3222241161f72b20216552b5b02dedddc0
+lockBlob=206418123712d01b3016e02fafca73ca2ac033d7
+e2eTree=32f1379078aea24a794a976197715174fbeb64c6
+lockFile=95bdc896542d344cef1d977271a6fdd555054054295806cb91262b03414320c7  package-lock.json
+node=v24.22.3
+npm=11.19.1
+playwright=1.63.0
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+distManifest=5e8d64476735400e00fa14f6727b2010ffd48be1303f01c923e7f57020898728
+## HEAD (no branch)

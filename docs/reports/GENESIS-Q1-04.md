@@ -1,6 +1,6 @@
 # GENESIS Q1-04 doğrulama kapısı
 
-**Durum: B1 ölçümleri sürüyor.** Q1-04 teknik sonucu, son build'in bütün kapıları tamamlanınca belirlenir. Dal `codex/genesis-q1-04`. [Sabit görev](../prompts/GENESIS-Q1-04.md) · [Ham kayıt ve yöntem](../../bench/quality1-04/README.md) · [Oyun kareleri](../screenshots/GENESIS-Q1-04/README.md)
+**Durum: B1 üretim build'i ve birim testler geçti.** Tek build üzerinde Chromium, hedefli oyun ve eşli performans doğrulaması sürüyor. Dal `codex/genesis-q1-04`. [Sabit görev](../prompts/GENESIS-Q1-04.md) · [Ham kayıt ve yöntem](../../bench/quality1-04/README.md) · [Oyun kareleri](../screenshots/GENESIS-Q1-04/README.md)
 
 | Referans | Commit |
 | --- | --- |
@@ -14,9 +14,13 @@
 
 B0, önceki Q1 teslimiyle oyun ve test kaynaklarında eş. A ve B0 ayrı çalışma ağaçlarında kuruldu. Chromium 156.0.8078.79, Playwright 1.63.0 ve Node v24.22.3. Manifestteki her dosya HTTP üzerinden de doğrulandı. A `127.0.0.1:4194` manifesti `92d54299e1321170d3460039bbd6cb7457becae867808753bcd3cec5e729c863`. B0 `127.0.0.1:4195` manifesti `8486a19ca4d4b220dee443d97d4f06ca1abbb4ba089d3756826d716e09f65196`. [Dosya ve Git kimliği](../../bench/quality1-04/raw/identity.json) · [Ortam](../../bench/quality1-04/raw/B0/environment.txt) · [Korunan yollar](../../bench/quality1-04/raw/B0/protected-diff.json)
 
+B1 aynı Chromium ve bağımlılık kilidiyle temiz `5e08bd4` checkout'ında kuruldu. B1 `127.0.0.1:4195` manifesti `5e8d64476735400e00fa14f6727b2010ffd48be1303f01c923e7f57020898728`. Üretim dosyalarının tamamı yerel HTTP yanıtıyla birebir doğrulandı. [B1 dosya ve Git kimliği](../../bench/quality1-04/raw/B1/identity.json) · [Ortam](../../bench/quality1-04/raw/B1/environment.txt)
+
 ## A · Tek build regresyonu
 
 B0 lint, TypeScript, **1.512/1.512** Vitest ve üretim build'i geçti. İlk Chromium koşusu 39 bölüm, 1.634 başarılı kontrol ve bir `uza1d` 640×360 hata kaydı üretti. Test önce geri dönüşü mümkün ve yuvarlanmış artığı `0,00 km/s` gösteren planı okudu. Oyun 10× ilerledikten sonra onay düğmesi ek mürettebat onayı isteyerek kapalı kaldı. Tam bölüm tekrarı aynı build ve eşiklerle 44/44 geçti. B0 birleşimi **39 bölüm, 1.644/1.644**. K2, YERSEC-D ve CLOSE-05 ilk B0 koşusunda geçti. [Verify](../../bench/quality1-04/raw/B0/candidate-verify.txt) · [İlk birleşim](../../bench/quality1-04/raw/B0/ui/merged/first/stdout.txt) · [Tekrar](../../bench/quality1-04/raw/B0/ui/retry/uza1d/results.json) · [Özgün kapsam](../../bench/quality1-04/raw/B0/ui-coverage.json)
+
+B1 `npm ci` ve `npm run verify` geçti. Lint, TypeScript, 127 Vitest dosyası ve **1.512/1.512** test tamamlandı. Chromium kapısı aynı B1 üretim sunucusunda seri çalışıyor. [B1 Verify](../../bench/quality1-04/raw/B1/candidate-verify.txt)
 
 ## B · Oyunun gerçek girişinden etkileşim
 
@@ -30,7 +34,7 @@ B0 üzerinde ölçüm sürücüsü ve ilk doğal, Faaliyet kapalı AB eşi tamam
 
 ## D · Dar düzeltme ve korunan sözleşmeler
 
-Hedefleme çubuğu Q1 panel sınırı envanterine dahil değildi. B1 var olan çubuğu ölçülen HUD alanlarına ekledi. İşaret yerleştiricisi gerçek CSS kutusunu kullanır. Üretim diff'i `src/app/hud.ts` ve `src/app/panelLayout.ts` ile sınırlı. Resmi E2E sürücüsü değişmedi. Yeni hedefli sürücü dokunulan öğenin sahibini, çubuk sınırını ve emir sayısını da ölçüyor. [B1 kaynak farkı](https://github.com/sarsiss12-dot/genesis/commit/5e08bd471c723eb4e3af39c676e4fdbb7da06612)
+Hedefleme çubuğu Q1 panel sınırı envanterine dahil değildi. B1 var olan çubuğu ölçülen HUD alanlarına ekledi. İşaret yerleştiricisi gerçek CSS kutusunu kullanır. Üretim diff'i `src/app/hud.ts` ve `src/app/panelLayout.ts` ile sınırlı. Resmi E2E sürücüsü değişmedi. Yeni hedefli sürücü dokunulan öğenin sahibini, çubuk sınırını ve emir sayısını da ölçüyor. A ve Q1 teslimine göre korunan yol farkı sıfır. [B1 kaynak farkı](https://github.com/sarsiss12-dot/genesis/commit/5e08bd471c723eb4e3af39c676e4fdbb7da06612) · [Blob ve diff kanıtı](../../bench/quality1-04/raw/B1/protected-diff.json)
 
 ## E · Saha kabulü
 

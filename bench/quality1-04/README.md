@@ -1,10 +1,10 @@
 # GENESIS Q1-04 ham doğrulama
 
-Görev checkout'u `7a1453eec2311e2beeebc771ca05401512d191df`. A, Q1 öncesi `e3c3142dd71e77d68dcfc6bced50e334ef0e7f58`. B0, önceki Q1 tesliminin oyun ve güncel test kaynaklarını içeren görev checkout'u. Uygulama dalı `codex/genesis-q1-04`. [Sabit görev](../../docs/prompts/GENESIS-Q1-04.md) · [Oyun, test ve sunulan dosya kimlikleri](raw/identity.json)
+Görev checkout'u `7a1453eec2311e2beeebc771ca05401512d191df`. A, Q1 öncesi `e3c3142dd71e77d68dcfc6bced50e334ef0e7f58`. B0, önceki Q1 tesliminin oyun ve güncel test kaynaklarını içeren görev checkout'u. B1, dar Q1 düzeltmesini içeren `5e08bd471c723eb4e3af39c676e4fdbb7da06612`. Uygulama dalı `codex/genesis-q1-04`. [Sabit görev](../../docs/prompts/GENESIS-Q1-04.md) · [B0 oyun, test ve sunulan dosya kimlikleri](raw/identity.json) · [B1 kimlikleri](raw/B1/identity.json)
 
 ## A · Build ve Chromium
 
-`npm ci` ve `npm run verify` temiz B0 checkout'ında. A için aynı kilitli paketler ve üretim build'i. Yerel önizlemeler `127.0.0.1:4194` ve `127.0.0.1:4195`. Manifestteki her dosyanın SHA-256 değeri yerel HTTP üzerinden de karşılaştırıldı. Git'in kaynak, test ve kilit dosyası nesnesi ayrı kaydedildi. Chromium 156.0.8078.79, Playwright 1.63.0, Node v24.22.3. Bu ortamda Playwright'ın Chrome başlatıcı yolu aynı kurulu Chromium'a bağlandı. [A manifesti](raw/B0/baseline-dist.sha256) · [B0 manifesti](raw/B0/candidate-dist.sha256) · [Korunan kaynaklar](raw/B0/protected-diff.json)
+`npm ci` ve `npm run verify` temiz B0 ve B1 checkout'larında. A için aynı kilitli paketler ve üretim build'i. Yerel önizlemeler `127.0.0.1:4194` ve `127.0.0.1:4195`. Manifestteki her dosyanın SHA-256 değeri yerel HTTP üzerinden de karşılaştırıldı. Git'in kaynak, test ve kilit dosyası nesnesi ayrı kaydedildi. Chromium 156.0.8078.79, Playwright 1.63.0, Node v24.22.3. Bu ortamda Playwright'ın Chrome başlatıcı yolu aynı kurulu Chromium'a bağlandı. [A manifesti](raw/B0/baseline-dist.sha256) · [B0 manifesti](raw/B0/candidate-dist.sha256) · [B1 manifesti](raw/B1/candidate-dist.sha256) · [B1 korunan kaynakları](raw/B1/protected-diff.json)
 
 Her özgün bölüm ayrı ve seri `UI_PART` çağrısında çalışır. `UI_COMMIT` çalışan checkout'tan gelir. İlk çıktılar, tekrarlar ve resmi birleşimler ayrı dizinlere yazılır. Test bölümü başarısızsa aynı koşullarda tam bölüm tekrarı yapılır. `uiMerge.mjs` geçici sonuç dizininde çalışır. Okuduğu part dosyalarının ayrı orijinal kopyaları kalır. [Gerçek koşu betiği](raw/B0/run-full-ui.sh)
 
