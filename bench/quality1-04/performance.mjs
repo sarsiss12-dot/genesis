@@ -143,8 +143,9 @@ async function run({ version, scene, activity }, image) {
     await p.goto(url.href);
     await p.locator('#menu [data-role="new"]').tap();
     await p.locator('#pregame button[data-tab="world"]').tap();
-    await p.getByRole('textbox', { name: 'Tohum' }).fill(seed);
-    await p.getByRole('textbox', { name: 'Tohum' }).press('Enter');
+    const seedInput = p.locator('#pregame [aria-label="Tohum"]');
+    await seedInput.fill(seed);
+    await seedInput.press('Enter');
     const population = p.locator('#pregame [aria-label="Başlangıç nüfusu"]');
     await population.fill('500000');
     await population.press('Enter');

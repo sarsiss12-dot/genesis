@@ -1,5 +1,5 @@
 /** HUD geometry in viewport CSS pixels. Presentation-only, independent of camera and save state. */
-const AREA_IDS = ['hud', 'modules', 'layers', 'card', 'hud-drop', 'details', 'life-panel', 'economy-panel', 'module-panel', 'perf', 'first-decision'] as const;
+const AREA_IDS = ['hud', 'modules', 'layers', 'card', 'hud-drop', 'details', 'life-panel', 'economy-panel', 'module-panel', 'perf', 'first-decision', 'target-bar'] as const;
 const LEFT_IDS = ['economy-panel', 'life-panel', 'module-panel'] as const;
 type PanelId = typeof AREA_IDS[number];
 type Area = { x0: number; y0: number; x1: number; y1: number };

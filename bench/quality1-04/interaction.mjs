@@ -29,6 +29,7 @@ function snapshot() {
   const rect = box?.getBoundingClientRect();
   const h = G.homeScreen();
   const card = document.querySelector('#card');
+  const targetingBar = document.querySelector('[data-role="target-bar"]');
   return { hash: g.session.hash(), tick: g.state.tick, speed: g.clock.speed,
     selection: g.selection, selectedUnit: g.selectedUnit, targets: g.targeting,
     activeModule: g.hudUi.activeModule(), drawer: { open: g.hudUi.unitsUi.open, selected: g.hudUi.unitsUi.sel,
@@ -37,6 +38,7 @@ function snapshot() {
     camera: { x: g.camera.cx, y: g.camera.cy, rot: g.camera.rot, zoom: g.camera.zoom,
       follow: g.followId, body: h },
     banner: { visible: !!rect?.width, rect: rect?.toJSON(), dismissed: box?.hidden },
+    targetingBar: targetingBar?.getBoundingClientRect().toJSON(),
     panels: g.hudUi.panelLayout.read(),
     commands: g.session.log.map(e => e.env.cmd),
     pending: g.session.pending.length,
@@ -171,14 +173,45 @@ function selectMapPath(type) {
 }
 
 async function chooseUnitDisk(p, id) {
-  await p.waitForFunction(id => window.__genesis.game.symbolMarks.some(m => m.ids.includes(id)), id);
   return p.evaluate(id => {
     const g = window.__genesis.game;
     const m = g.symbolMarks.find(q => q.ids.includes(id));
+    if (!m) return null;
     const at = document.elementFromPoint(m.x, m.y);
     const pick = g.pickAt({ x: m.x, y: m.y });
-    return { x: m.x, y: m.y, radius: m.r, ids: m.ids, surface: at?.id, pick };
+    const owner = at?.closest('#view,[data-role="target-bar"],#first-decision,#card,#hud');
+    return { x: m.x, y: m.y, radius: m.r, ids: m.ids, surface: at?.id,
+      owner: owner?.id || owner?.dataset.role, pick };
   }, id);
+}
+
+async function revealBelowHud(p, touch, probe) {
+  let hit = await probe();
+  const pans = [];
+  for (let pass = 0; !hit && pass < 2; pass++) {
+    const before = await p.evaluate(snapshot);
+    if (before.camera.follow !== null) await p.locator('[data-role="lock"]').tap();
+    const path = await p.evaluate(() => {
+      for (let x = 70; x < innerWidth - 48; x += 28) {
+        const path = Array.from({ length: 10 }, (_, i) => [{ x, y: 122 + i * 10 }]);
+        if (path.every(([point]) => document.elementFromPoint(point.x, point.y)?.id === 'view')) return path;
+      }
+      return null;
+    });
+    assert(path, 'No visible canvas path for a downward finger drag');
+    await touch(path);
+    await currentFrame(p);
+    const after = await p.evaluate(snapshot);
+    assert(Math.hypot(after.camera.x - before.camera.x, after.camera.y - before.camera.y) > 0);
+    assert.deepEqual(after.selection, before.selection);
+    assert.deepEqual(after.commands, before.commands);
+    assert.equal(after.pending, before.pending);
+    assert.equal(after.banner.dismissed, before.banner.dismissed);
+    assert.equal(after.banner.visible, before.banner.visible);
+    hit = await probe();
+    pans.push({ before, path, after, hit });
+  }
+  return { hit, pans };
 }
 
 async function step(p, ticks = 1) {
@@ -243,10 +276,11 @@ async function natural(p, profile, width, log, shot, touch) {
     const u = g.state.units.find(u => u.owner === g.player && u.bodyId === h.id && u.kind === 'scout');
     return { id: u.id, expectedSector: Math.floor(u.angle * h.sectors.length), sectors: h.sectors.length };
   });
-  const disk = await chooseUnitDisk(p, scout.id);
+  const access = await revealBelowHud(p, touch, () => chooseUnitDisk(p, scout.id));
+  const disk = access.hit;
   const beforeSelect = await p.evaluate(snapshot);
-  log.beforeSelect = { scout, disk, before: beforeSelect };
-  assert(beforeSelect.banner.visible && disk.surface === 'view');
+  log.beforeSelect = { scout, disk, access, before: beforeSelect };
+  assert(beforeSelect.banner.visible && disk?.surface === 'view');
   assert.equal(disk.pick?.unitId, scout.id);
   await p.touchscreen.tap(disk.x, disk.y);
   await p.waitForFunction(() => document.querySelector('#details:not(.hidden)')?.dataset.subject === 'unit');
@@ -255,9 +289,7 @@ async function natural(p, profile, width, log, shot, touch) {
   assert.equal(log.selected.pending, 0);
   await shot('selected-unit');
   await p.locator('#details:not(.hidden) .close').tap();
-  await currentFrame(p);
-  const cardClose = p.locator('#card:not(.hidden) .close').first();
-  if (await cardClose.isVisible()) await cardClose.tap();
+  await p.locator('#card:not(.hidden) .close').first().tap();
   await p.locator('[data-role="first-decision"]').waitFor();
 
   // Same free world point receives two normal touches. The game's native tracker reports doubleTap.
@@ -282,11 +314,14 @@ async function natural(p, profile, width, log, shot, touch) {
   assert.deepEqual(log.double.after.commands, beforeDouble.commands);
 
   await focusMid(p);
+  log.beforeDrawer = await revealBelowHud(p, touch, () => chooseUnitDisk(p, scout.id));
+  assert(log.beforeDrawer.hit?.surface === 'view');
   await p.locator('[data-role="units-tab"]').tap();
   const row = p.locator('#card [data-unit="' + scout.id + '"]');
   await row.locator('[data-role="ud-unit"]').tap();
-  const drawer = await p.evaluate(snapshot);
   const move = row.locator('[data-role="ud-move"]');
+  await move.scrollIntoViewIfNeeded();
+  const drawer = await p.evaluate(snapshot);
   for (const method of ['visible', 'keyboard']) {
     await move.tap();
     const during = await p.evaluate(snapshot);
@@ -307,11 +342,22 @@ async function natural(p, profile, width, log, shot, touch) {
 
   await move.tap();
   await currentFrame(p);
-  const target = await chooseUnitDisk(p, scout.id);
+  const reach = await revealBelowHud(p, touch, () => chooseUnitDisk(p, scout.id));
+  const target = reach.hit;
   const aiming = await p.evaluate(snapshot);
-  log.aiming = { target, aiming };
-  assert.equal(target.surface, 'view');
+  log.aiming = { target, reach, aiming };
+  if (target && target.surface !== 'view') {
+    await shot('target-covered');
+    await p.touchscreen.tap(target.x, target.y);
+    await step(p);
+    log.coveredTap = await p.evaluate(snapshot);
+  }
+  assert.equal(target?.surface, 'view');
   assert.equal(target.pick?.unitId, scout.id);
+  const bar = aiming.panels.find(area => area.id === 'target-bar');
+  assert(bar, 'The visible targeting bar must reserve its actual CSS bounds');
+  assert(target.x + target.radius <= bar.x0 || target.x - target.radius >= bar.x1 ||
+    target.y + target.radius <= bar.y0 || target.y - target.radius >= bar.y1);
   await shot('aim');
   await p.touchscreen.tap(target.x, target.y);
   await step(p);
@@ -329,6 +375,7 @@ async function natural(p, profile, width, log, shot, touch) {
   await p.locator('[data-role="first-decision"]').waitFor();
   await p.touchscreen.tap(overlap.x, overlap.y);
   await p.locator('#economy-panel:not(.hidden)').waitFor();
+  await currentFrame(p);
   log.overlayTap = await p.evaluate(snapshot);
   assert.equal(log.overlayTap.commands.length, 1);
   assert.equal(log.overlayTap.pending, 0);
@@ -388,7 +435,7 @@ async function natural(p, profile, width, log, shot, touch) {
   assert.deepEqual(still.commands, ordered.commands);
 }
 
-async function recall(p, profile, width, log, shot) {
+async function recall(p, profile, width, log, shot, touch) {
   log.pendingStart = await enter(p, profile);
   const fixture = await p.evaluate(() => {
     const g = window.__genesis.game;
@@ -454,16 +501,17 @@ async function recall(p, profile, width, log, shot) {
     g.focusSurface(body, target, 0.3);
   }, fixture);
   await step(p, 180);
-  await p.waitForFunction(({ target }) => window.__genesis.traceMarks().some(m => m.list.some(t => t.sector === target)), fixture);
-  const hit = await p.evaluate(({ target }) => {
+  const access = await revealBelowHud(p, touch, () => p.evaluate(({ target }) => {
     const m = window.__genesis.traceMarks().find(m => m.list.some(t => t.sector === target));
+    if (!m) return null;
     const e = document.elementFromPoint(m.x, m.y);
     return { x: m.x, y: m.y, fresh: m.fresh, surface: e?.id, pick: window.__genesis.game.pickAt(m) };
-  }, fixture);
+  }, fixture));
+  const hit = access.hit;
   const before = await p.evaluate(snapshot);
-  log.beforeTrace = { before, hit };
+  log.beforeTrace = { before, hit, access };
   assert(before.banner.visible && !before.banner.dismissed);
-  assert.equal(hit.surface, 'view');
+  assert.equal(hit?.surface, 'view');
   assert.equal(hit.fresh, false);
   assert.equal(hit.pick?.kind, 'trace');
   await shot('before-trace');

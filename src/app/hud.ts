@@ -187,6 +187,7 @@ export class Hud {
     tab.onclick = () => this.toggleUnitsDrawer();
     this.unitsTab = tab;
     this.targetBar = document.body.appendChild(el('div', 'target-bar hidden'));
+    this.targetBar.id = 'target-bar';
     this.targetBar.dataset.role = 'target-bar';
     this.buildBar();
     this.buildModules();
