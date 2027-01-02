@@ -1,0 +1,47 @@
+
+> genesis@0.0.1 e2e
+> node e2e/run.mjs ui
+
+      touches 863x360: {"taps":2,"panels":1,"commands":["final"],"at":{"centre":0,"far":11},"seen":{"hours":27,"set":0,"road":16,"twice":false,"done":true}}
+PASS  l1 (863x360): one final order is two taps in one panel, and nothing else has to be ordered for its transport  ({"taps":{"taps":2,"panels":1},"cmds":["final"],"seen":{"hours":27,"set":0,"road":16,"twice":false,"done":true}})
+PASS  l1 (863x360): the time the order names counts the way of its material  (28 h said, 27 h real)
+PASS  l1 (863x360): the material of that order really travelled to the works on another tile  ({"hours":27,"set":0,"road":16,"twice":false,"done":true})
+PASS  l1 (order-863): no page errors
+PASS  l1 (640x360): the planet's total is the sum of what lies, waits and travels  (Home toplamı 4.503 t (gösterge) · depolarda 4.463 · ayrılmış 20 · yolda 20 / 4503)
+PASS  l1 (640x360): the tile looked at shows what really lies there and how much fits  ({"s":0,"shown":"Sektör 0 yerel stok: 4213/11000 t · gelen 40","real":4213,"tiles":2})
+PASS  l1 (640x360): what is on the road has an arrival marked as an estimate  (tahmini ~2 sa)
+PASS  l1 (640x360): the panel fits at HUD 70, 100 and 120 %, nothing runs out of it  ({"70":{"screen":true,"out":0,"small":0,"share":46},"100":{"screen":true,"out":0,"small":0,"share":90},"120":{"screen":true,"out":0,"small":0,"share":88}})
+PASS  l1 (640x360): the filter shows exactly the ways that are moving  ({"moving":["1>0:clear"],"real":["1>0:clear"]})
+PASS  l1 (640x360): automatic by default; wishes and hand mode are one tap each, and so is the way back  (null {"mode":"semi"} {"mode":"semi","by":"teams"} {"mode":"semi","by":"teams","first":"site"} {"mode":"manual"} null)
+PASS  l1 (640x360): a tile's stock can be kept and freed again
+PASS  l1 (640x360): a load by hand goes out, or the panel says why it cannot  ({"can":true,"sent":1,"why":""})
+PASS  l1 (640x360): nothing lies twice or below zero after all that
+PASS  l1 (640x360): the map shows the ways and the loads of the teams in bulk  ({"lanes":1,"marks":["worker","scout","worker","cargo","cargo"]})
+PASS  l1 (panel-640): no page errors
+PASS  l1 (863x360): the planet's total is the sum of what lies, waits and travels  (Home toplamı 4.503 t (gösterge) · depolarda 4.463 · ayrılmış 20 · yolda 20 / 4503)
+PASS  l1 (863x360): the tile looked at shows what really lies there and how much fits  ({"s":2,"shown":"Sektör 2 yerel stok: 4213/11000 t · gelen 40","real":4213,"tiles":2})
+PASS  l1 (863x360): what is on the road has an arrival marked as an estimate  (tahmini ~2 sa)
+PASS  l1 (863x360): the panel fits at HUD 70, 100 and 120 %, nothing runs out of it  ({"70":{"screen":true,"out":0,"small":0,"share":34},"100":{"screen":true,"out":0,"small":0,"share":49},"120":{"screen":true,"out":0,"small":0,"share":58}})
+PASS  l1 (863x360): the filter shows exactly the ways that are moving  ({"moving":["3>2:clear"],"real":["3>2:clear"]})
+PASS  l1 (863x360): automatic by default; wishes and hand mode are one tap each, and so is the way back  (null {"mode":"semi"} {"mode":"semi","by":"teams"} {"mode":"semi","by":"teams","first":"site"} {"mode":"manual"} null)
+PASS  l1 (863x360): a tile's stock can be kept and freed again
+PASS  l1 (863x360): a load by hand goes out, or the panel says why it cannot  ({"can":true,"sent":1,"why":""})
+PASS  l1 (863x360): nothing lies twice or below zero after all that
+PASS  l1 (863x360): the map shows the ways and the loads of the teams in bulk  ({"lanes":1,"marks":["worker","scout","worker","cargo","cargo"]})
+PASS  l1 (panel-863): no page errors
+PASS  l1 (land 863x360): the carrier comes out of an ordinary final order  ({"h":16,"at":{"centre":0,"far":11},"finals":[{"id":247,"kind":"vehicle","cls":"land","role":"transport","tpl":"range","count":1,"made":1,"prio":2,"tick":63}]})
+PASS  l1 (land 863x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else  ({"lots":[[11,true],[1,true],[2,true],[3,true],[4,true],[7,true],[9,true]],"seen":{"fetch":true,"aboard":20,"bad":0,"hours":19},"end":{"hauled":20,"km":1250},"row":"s1 → s0 · depoya · 20 t silikat (taş) · 🚚#273tahmini ~7 sa✕"})
+PASS  l1 (carry-land-863): no page errors
+PASS  l1 (sea 863x360): the carrier comes out of an ordinary final order  ({"h":17,"at":{"centre":2,"far":12},"finals":[{"id":304,"kind":"vehicle","cls":"sea","role":"transport","tpl":"range","count":1,"made":1,"prio":2,"tick":63}]})
+PASS  l1 (sea 863x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else  ({"lots":[[12,true],[3,true],[4,true],[6,true],[7,true],[8,true],[9,true],[11,true]],"seen":{"fetch":true,"aboard":20,"bad":0,"hours":12},"end":{"hauled":20,"km":1250},"row":"s3 → s2 · depoya · 20 t silikat (taş) · 🚚#335tahmini ~5 sa✕ | s2 → s11 · elle · 12 t silikat (taş) · 2 ekiptahmini ~2 sa✕ | s2 → s12 · elle · 12 t silikat (taş) · 2 ekiptahmini ~3 sa✕"})
+PASS  l1 (carry-sea-863): no page errors
+PASS  l1 (air 640x360): the carrier comes out of an ordinary final order  ({"h":16,"at":{"centre":0,"far":11},"finals":[{"id":247,"kind":"vehicle","cls":"air","role":"transport","count":1,"made":1,"prio":2,"tick":63}]})
+PASS  l1 (air 640x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else  ({"lots":[[11,true],[1,true],[2,true],[3,true],[4,true],[7,true],[9,true]],"seen":{"fetch":true,"aboard":4,"bad":0,"hours":17},"end":{"hauled":4,"km":1250},"row":"s1 → s0 · depoya · 285 t silikat (taş) · 29 ekip 🚚#273tahmini ~1 sa✕"})
+PASS  l1 (carry-air-640): no page errors
+PASS  l1 (land, bio-organic 640x360): the carrier comes out of an ordinary final order  ({"h":33,"at":{"centre":0,"far":11},"finals":[{"id":246,"kind":"vehicle","cls":"land","role":"transport","tpl":"range","count":1,"made":1,"prio":2,"tick":63}]})
+PASS  l1 (land, bio-organic 640x360): it fetches, carries over the real way and delivers; what is aboard is nowhere else  ({"lots":[[11,true],[1,true],[2,true],[3,true],[4,true],[7,true],[9,true]],"seen":{"fetch":true,"aboard":10,"bad":0,"hours":59},"end":{"hauled":10,"km":6880},"row":"s1 → s0 · depoya · 50 t silikat (taş) · 1 ekip 🚚#283tahmini ~2 sa✕"})
+PASS  l1 (carry-bio-640): no page errors
+PASS  l1 (640x360): carriers that do not keep up are named, and one tap orders the one that helps  ({"h":23,"why":[["carrier","taşıyıcı yetişmiyor: 1290 t sırada, en eskisi 12 saattir · bu yük için yeni taşıyıcı bedelini ~1746 günde çıkarır (otomasyonun sınırı 240)Üret: taşıyıcı",true]],"got":[["land","transport","range"]]})
+PASS  l1 (640x360): where goods lie about, the line of the offer does not claim the teams are enough  ("Yeni taşıyıcı şu an kendini ödemez; otomasyon sipariş etmez.")
+PASS  l1 (640x360): a full depot is named with its figures and the building that helps  ([["depo dolu: s0 61187/11000 t, kapıda bekleyen 480 tKur: Depo","Kur: Depo"]])
+PASS  l1 (jam-640): no page errors

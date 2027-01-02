@@ -1,0 +1,275 @@
+{
+  "when": "2027-01-01T20:21:53.927Z",
+  "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "parts": [
+    "b2"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "b2 (640x360): at the start the chart holds the star, the home and at most dark moons; nothing else is named, drawn or counted",
+      "ok": true,
+      "detail": "[[{\"id\":1,\"level\":4,\"name\":\"Star Alpha\"},{\"id\":6,\"level\":4,\"name\":\"Home\"}],13]"
+    },
+    {
+      "name": "b2 (640x360): without the technology the screen says which one and leads there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): to the technology in the tree and back to the sky",
+      "ok": true,
+      "detail": "C_OBSERVATION"
+    },
+    {
+      "name": "b2 (640x360): own stock and people alone build an observatory, fit the telescope and find a body",
+      "ok": true,
+      "detail": "{\"now\":453,\"built\":117,\"fitted\":453,\"found\":453}"
+    },
+    {
+      "name": "b2 (640x360): the chart and the list show exactly what was found",
+      "ok": true,
+      "detail": "[[8,220],[1,6,8,220],[]]"
+    },
+    {
+      "name": "b2 (640x360): a tap on a body in the chart opens its card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): the card tells the steps, the last look and how sure the place is, and that deposits and life need a sample",
+      "ok": true,
+      "detail": "Planet 5  gezegen · tespit edildi  Önce bunu gözle ✓ Tespit Yörünge %14 Uzaktan tanıma  Şu an ufkun altında; gezegen dönünce sürer.  Bu adım bir kez verir: +20 uzaysal bilim.  ◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Son gözlem 14 sa önce Konum"
+    },
+    {
+      "name": "b2 (640x360): \"Önce bunu gözle\" is one ordinary order; the button turns into the way back",
+      "ok": true,
+      "detail": "{\"target\":8}"
+    },
+    {
+      "name": "b2 (640x360): the order is taken back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): tracked over days the orbit is measured and drawn",
+      "ok": true,
+      "detail": "{\"now\":817,\"built\":117,\"fitted\":453,\"found\":453,\"orbit\":817}"
+    },
+    {
+      "name": "b2 (640x360): search and tracking switched off: nothing is measured any more",
+      "ok": true,
+      "detail": "[{\"scan\":false,\"track\":false},{\"2\":[0,2370],\"4\":[2,0],\"5\":[0,196],\"8\":[2,19809],\"220\":[3,0]}]"
+    },
+    {
+      "name": "b2 (640x360): switched on again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): two fingers zoom the chart about 2.6 times, one moves it, at 10x with the clock running",
+      "ok": true,
+      "detail": "[1,{\"sel\":null,\"x\":-0.5799956757937652,\"y\":0,\"k\":2.5999999999999996,\"at\":\"translate(-0.5799956757937652 0) scale(2.5999999999999996)\"},{\"sel\":null,\"x\":219.8924452690881,\"y\":94.48818897637796,\"k\":2.5999999999999996,\"at\":\"translate(219.8924452690881 94.48818897637796) scale(2.5999999999999996)\"}]"
+    },
+    {
+      "name": "b2 (640x360): hours of the simulation never move the view",
+      "ok": true,
+      "detail": "52322 -> 52472"
+    },
+    {
+      "name": "b2 (640x360): one tap shows the whole known system again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): 1x runs under the open screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): HUD 70 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":445.40625}"
+    },
+    {
+      "name": "b2 (640x360): HUD 100 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":362}"
+    },
+    {
+      "name": "b2 (640x360): HUD 120 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":323.046875}"
+    },
+    {
+      "name": "b2 (flow-640): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): at the start the chart holds the star, the home and at most dark moons; nothing else is named, drawn or counted",
+      "ok": true,
+      "detail": "[[{\"id\":1,\"level\":4,\"name\":\"Star Alpha\"},{\"id\":8,\"level\":4,\"name\":\"Home\"},{\"id\":9,\"level\":1,\"name\":\"?\"}],18]"
+    },
+    {
+      "name": "b2 (863x360 sea): without the technology the screen says which one and leads there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): to the technology in the tree and back to the sky",
+      "ok": true,
+      "detail": "C_OBSERVATION"
+    },
+    {
+      "name": "b2 (863x360 sea): own stock and people alone build an observatory, fit the telescope and find a body",
+      "ok": true,
+      "detail": "{\"now\":493,\"built\":157,\"fitted\":493,\"found\":493}"
+    },
+    {
+      "name": "b2 (863x360 sea): the chart and the list show exactly what was found",
+      "ok": true,
+      "detail": "[[9,10,12,13],[1,8,10,12,9,13],[]]"
+    },
+    {
+      "name": "b2 (863x360 sea): a tap on a body in the chart opens its card",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): the card tells the steps, the last look and how sure the place is, and that deposits and life need a sample",
+      "ok": true,
+      "detail": "Home I  uydu · tespit edildi  Önce bunu gözle ✓ Tespit Yörünge %86 Uzaktan tanıma  Şu an ufkun altında; gezegen dönünce sürer.  Bu adım bir kez verir: +12 uzaysal bilim.  ◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Son gözlem 23 sa önce Konum beli"
+    },
+    {
+      "name": "b2 (863x360 sea): \"Önce bunu gözle\" is one ordinary order; the button turns into the way back",
+      "ok": true,
+      "detail": "{\"target\":9}"
+    },
+    {
+      "name": "b2 (863x360 sea): the order is taken back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): tracked over days the orbit is measured and drawn",
+      "ok": true,
+      "detail": "{\"now\":512,\"built\":157,\"fitted\":493,\"found\":493,\"orbit\":512}"
+    },
+    {
+      "name": "b2 (863x360 sea): search and tracking switched off: nothing is measured any more",
+      "ok": true,
+      "detail": "[{\"scan\":false,\"track\":false},{\"2\":[0,2903],\"5\":[0,10080],\"9\":[3,0],\"10\":[2,0],\"11\":[0,7100],\"12\":[2,9845],\"13\":[2,0]}]"
+    },
+    {
+      "name": "b2 (863x360 sea): switched on again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): two fingers zoom the chart about 2.6 times, one moves it, at 10x with the clock running",
+      "ok": true,
+      "detail": "[1,{\"sel\":null,\"x\":-0.5799956757937652,\"y\":0,\"k\":2.5999999999999996,\"at\":\"translate(-0.5799956757937652 0) scale(2.5999999999999996)\"},{\"sel\":null,\"x\":219.8924452690881,\"y\":94.48818897637796,\"k\":2.5999999999999996,\"at\":\"translate(219.8924452690881 94.48818897637796) scale(2.5999999999999996)\"}]"
+    },
+    {
+      "name": "b2 (863x360 sea): hours of the simulation never move the view",
+      "ok": true,
+      "detail": "34032 -> 34184"
+    },
+    {
+      "name": "b2 (863x360 sea): one tap shows the whole known system again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): 1x runs under the open screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360 sea): HUD 70 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":668.40625}"
+    },
+    {
+      "name": "b2 (863x360 sea): HUD 100 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":585}"
+    },
+    {
+      "name": "b2 (863x360 sea): HUD 120 %: all inside, nothing too small, the chart keeps room",
+      "ok": true,
+      "detail": "{\"screen\":true,\"out\":0,\"small\":0,\"wideSide\":true,\"chart\":529.40625}"
+    },
+    {
+      "name": "b2 (863x360 sea): \"Haritada göster\" closes the screen and flies to the body",
+      "ok": true,
+      "detail": "[\"body\",9,false]"
+    },
+    {
+      "name": "b2 (flow-863): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): technology known, no observatory: it says so and offers to build",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): \"İnşa et\" opens the building screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): an asteroid out of reach names the equipment that is missing",
+      "ok": true,
+      "detail": "halt · Gözlemevi çalışmıyor: kadro yok."
+    },
+    {
+      "name": "b2 (640x360): an observatory line tells the sky over it and its equipment",
+      "ok": true,
+      "detail": "Karo 0 · 1 gözlemevi · fırtına: gök kapalı · donanımsız: yalnız yakın gezegen ve büyük uydular"
+    },
+    {
+      "name": "b2 (640x360): without power the line says so and leads to the power screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): the body's card gives the same reason",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): one tap to the power screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (640x360): a technology with an experiment names the equipment it waits for and can only be queued",
+      "ok": true,
+      "detail": "[\"Deney düzeneği: ✗ optik teleskop takılı bir gözlemevi gerekir\",0,1]"
+    },
+    {
+      "name": "b2 (holds): no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "b2 (863x360): a body that is only being searched for appears nowhere in the page",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "b2 (863x360): on the map a body without a measured orbit stands where it was last seen, not where it is",
+      "ok": true,
+      "detail": "{\"seen\":0,\"now\":null,\"x\":-88.2096744521805,\"y\":-46.936694952247514,\"moved\":129.71143795891263}"
+    },
+    {
+      "name": "b2 (leak): no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

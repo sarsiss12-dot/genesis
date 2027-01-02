@@ -1,0 +1,118 @@
+{
+  "revision": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "chromium": "156.0.8078.79",
+  "cases": [
+    {
+      "seed": "k1-flow",
+      "width": 863,
+      "population": 50000,
+      "console": [],
+      "summary": {
+        "profile": "Karbon · Su · Karasal · Mekanik",
+        "pop": "50.000 kişi",
+        "stock": "150.048 tayın · 150.048 t su",
+        "workforce": "29.980 kişi · 0 inşa",
+        "power": "≈130/130 kW",
+        "actualPop": "50.000",
+        "actualFood": "150.048",
+        "actualLiquid": "150.048",
+        "habitat": "terrestrial",
+        "seed": "k1-flow"
+      },
+      "returned": true,
+      "exactWorld": true,
+      "tick": 0
+    },
+    {
+      "seed": "k1-sea",
+      "width": 640,
+      "population": 3000,
+      "sea": true,
+      "bio": true,
+      "console": [],
+      "summary": {
+        "profile": "Bor · Amonyak · Sucul (sıvıda yaşar) · Biyo-organik",
+        "pop": "3.000 kişi",
+        "stock": "9.936 tayın · 14.256 t amonyak",
+        "workforce": "1.800 kişi · 0 inşa",
+        "power": "≈0/0 kW",
+        "actualPop": "3.000",
+        "actualFood": "9.936",
+        "actualLiquid": "14.256",
+        "habitat": "aquatic",
+        "seed": "k1-sea"
+      },
+      "returned": true,
+      "exactWorld": true,
+      "tick": 0
+    },
+    {
+      "seed": "s11",
+      "width": 1280,
+      "population": 500000,
+      "console": [],
+      "summary": {
+        "profile": "Karbon · Su · Karasal · Mekanik",
+        "pop": "500.000 kişi",
+        "stock": "1.500.048 tayın · 1.500.048 t su",
+        "workforce": "299.980 kişi · 0 inşa",
+        "power": "≈130/130 kW",
+        "actualPop": "500.000",
+        "actualFood": "1.500.048",
+        "actualLiquid": "1.500.048",
+        "habitat": "terrestrial",
+        "seed": "s11"
+      },
+      "returned": true,
+      "exactWorld": true,
+      "tick": 0
+    },
+    {
+      "seed": "s11",
+      "width": 640,
+      "population": 50000,
+      "amphibious": true,
+      "console": [],
+      "summary": {
+        "profile": "Karbon · Su · Amfibik · Mekanik",
+        "pop": "50.000 kişi",
+        "stock": "150.048 tayın · 150.048 t su",
+        "workforce": "29.980 kişi · 0 inşa",
+        "power": "≈130/130 kW",
+        "actualPop": "50.000",
+        "actualFood": "150.048",
+        "actualLiquid": "150.048",
+        "habitat": "amphibious",
+        "seed": "s11"
+      },
+      "returned": true,
+      "exactWorld": true,
+      "tick": 0
+    },
+    {
+      "seed": "pg-e2e",
+      "width": 863,
+      "population": 3000,
+      "sea": true,
+      "bio": true,
+      "challenge": true,
+      "console": [],
+      "randomCompatible": true,
+      "summary": {
+        "profile": "Bor · Amonyak · Sucul (sıvıda yaşar) · Biyo-organik",
+        "pop": "3.000 kişi",
+        "stock": "9.936 tayın · 14.256 t amonyak",
+        "workforce": "1.800 kişi · 0 inşa",
+        "power": "≈0/0 kW",
+        "actualPop": "3.000",
+        "actualFood": "9.936",
+        "actualLiquid": "14.256",
+        "habitat": "aquatic",
+        "seed": "pg-e2e"
+      },
+      "challengeConfirmed": true,
+      "exactWorld": true,
+      "tick": 0
+    }
+  ]
+}

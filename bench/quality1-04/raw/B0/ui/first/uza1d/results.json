@@ -1,0 +1,185 @@
+{
+  "when": "2027-01-01T20:23:45.281Z",
+  "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "parts": [
+    "uza1d"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "uza1d 640x360: an unmeasured moon is no target, and the card says what is missing",
+      "ok": true,
+      "detail": "Home (şimdiki)"
+    },
+    {
+      "name": "uza1d 640x360: ground nobody has seen is no landing place",
+      "ok": true,
+      "detail": "Rotayı kapat\nHedef\nHome (şimdiki)\nHome I\nYörünge\nİniş\nİniş karosu (0–31)\nBu gövdenin yüzeyi görülmedi: önce alçak yörüngeye gidip haritalayın.\nRotayı hesapla"
+    },
+    {
+      "name": "uza1d 863x360: an unmeasured moon is no target, and the card says what is missing",
+      "ok": true,
+      "detail": "Home (şimdiki)"
+    },
+    {
+      "name": "uza1d 640x360: the way tells window, arrival, Δv, propellant, battery, life and the way back",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I 64 × 64 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 3,68 km/s · eldeki 5,65 km/s · varışta kalan 1,96 km/s\n\nİtici 14.829 kg harcanır, 4.476 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş mümkün: 1,96 km/s gerekir, 0,00 km/s artar (14 sa)"
+    },
+    {
+      "name": "uza1d 640x360: nothing was burnt by looking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: the way tells window, arrival, Δv, propellant, battery, life and the way back",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I s0, 6 m/s ile\n\nPencere 13 dk sonra ilk yanma · varış 14,6 sa sonra\n\nΔv gereken 5,06 km/s · eldeki 5,65 km/s · varışta kalan 0,59 km/s\n\nİtici 18.138 kg harcanır, 1.168 kg kalır · batarya varışta %100\n\nYaşam varışta 39,3 günlük kumanya, sağlık %100\n\nDönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)"
+    },
+    {
+      "name": "uza1d 863x360: nothing was burnt by looking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: the map zooms out to the whole way",
+      "ok": true,
+      "detail": "10.8 -> 3.7049944457755215"
+    },
+    {
+      "name": "uza1d 640x360: HUD 70%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":445,\"right\":606,\"top\":37.8125,\"bottom\":323.609375,\"scroll\":227,\"client\":227}"
+    },
+    {
+      "name": "uza1d 640x360: HUD 120%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":356.015625,\"right\":599.203125,\"top\":64.8125,\"bottom\":297.609375,\"scroll\":201,\"client\":201}"
+    },
+    {
+      "name": "uza1d 863x360: the map zooms out to the whole way",
+      "ok": true,
+      "detail": "10.8 -> 3.7049944457755215"
+    },
+    {
+      "name": "uza1d 640x360: HUD 100%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":376,\"right\":606,\"top\":54,\"bottom\":308,\"scroll\":228,\"client\":228}"
+    },
+    {
+      "name": "uza1d 640x360: the slider shows a later place, the clock stands",
+      "ok": true,
+      "detail": "+8 sa: Home, 66.456 km yükseklik (tahmin; oyun saati değişmez)"
+    },
+    {
+      "name": "uza1d 863x360: HUD 70%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":668,\"right\":829,\"top\":37.8125,\"bottom\":323.609375,\"scroll\":227,\"client\":227}"
+    },
+    {
+      "name": "uza1d 863x360: HUD 120%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":546.203125,\"right\":822.203125,\"top\":64.8125,\"bottom\":297.609375,\"scroll\":228,\"client\":228}"
+    },
+    {
+      "name": "uza1d 640x360: a weaker burn no longer arrives, and cannot be confirmed",
+      "ok": true,
+      "detail": "Sonuç hedefe varmaz: Home 156 × 52.916 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 2,67 km/s · eldeki 5,65 km/s · varışta kalan 2,98 km/s\n\nİtici 11.744 kg harcanır, 7.562 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş araç kendi dünyasında"
+    },
+    {
+      "name": "uza1d 863x360: HUD 100%: the flight card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":599,\"right\":829,\"top\":54,\"bottom\":308,\"scroll\":228,\"client\":228}"
+    },
+    {
+      "name": "uza1d 863x360: the slider shows a later place, the clock stands",
+      "ok": true,
+      "detail": "+8,7 sa: Home, 68.980 km yükseklik (tahmin; oyun saati değişmez)"
+    },
+    {
+      "name": "uza1d 640x360: a burn is added",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: a weaker burn no longer arrives, and cannot be confirmed",
+      "ok": true,
+      "detail": "Sonuç hedefe varmaz: Home 156 × 52.916 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 2,67 km/s · eldeki 5,65 km/s · varışta kalan 2,98 km/s\n\nİtici 11.744 kg harcanır, 7.562 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş araç kendi dünyasında"
+    },
+    {
+      "name": "uza1d 640x360: and taken out again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: a burn is added",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: the crew can come back, or the card says nothing",
+      "ok": true,
+      "detail": "Rotayı kapat\nHedef\nHome (şimdiki)\nHome I\nYörünge\nİniş\nYörünge yüksekliği (km)\nRotayı hesapla\nEkonomik: 3,68 km/s · 13,3 sa\nHızlı: 4,97 km/s · 6,7 sa\nKendi planım: 2,68 km/s · 8 sa\nRotayı haritada göster\n\nSonuç hedefe varır: Home I 64 × 64 km\n\nPencere 13 dk sonra ilk yanma · varış 13,3 sa sonra\n\nΔv gereken 3,68 km/s · eldeki 5,65 km/s · varışta kalan 1,96 km/s\n\nİtici 14.829 kg harcanır, 4.476 kg kalır · batarya varışta %100\n\nYaşam varışta 39,4 günlük kumanya, sağlık %100\n\nDönüş mümkün: 1,96 km/s gerekir, 0,00 km/s artar (14 sa)\n\nGelecek\n+8 sa: Home, 66.456 km yükseklik (tahmin; oyun saati değişmez)\nDüğümleri gizle\n1. Home\ndakika sonra\nileri m/s\ndışa m/s\nSil\n2. Home I\ndakika sonra\nileri m/s\ndışa m/s\nSil\nDüğüm ekle (seçili anda)\nGörevi onayla"
+    },
+    {
+      "name": "uza1d 863x360: and taken out again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: two people without a way back: the order waits for a consent of its own",
+      "ok": true,
+      "detail": "Rotayı kapat\nHedef\nHome (şimdiki)\nHome I\nYörünge\nİniş\nİniş karosu (0–31)\nRotayı hesapla\nEkonomik: 5,06 km/s · 14,6 sa\nKendi planım: 2,68 km/s · 13,3 sa\nRotayı haritada göster\n\nSonuç hedefe varır: Home I s0, 6 m/s ile\n\nPencere 13 dk sonra ilk yanma · varış 14,6 sa sonra\n\nΔv gereken 5,06 km/s · eldeki 5,65 km/s · varışta kalan 0,59 km/s\n\nİtici 18.138 kg harcanır, 1.168 kg kalır · batarya varışta %100\n\nYaşam varışta 39,3 günlük kumanya, sağlık %100\n\nDönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)\n\nGelecek\n+8,7 sa: Home, 68.980 km yükseklik (tahmin; oyun saati değişmez)\nDüğümleri gizle\n1. Home\ndakika sonra\nileri m/s\ndışa m/s\nSil\n2. Home I\ndakika sonra\nileri m/s\ndışa m/s\nSil\n3. Home I\ndakika sonra\nileri m/s\ndışa m/s\nSil\nDüğüm ekle (seçili anda)\n2 kişilik ekibin dönüş yolu yok. Bu görevi yine de onaylıyorum.\nGörevi onayla\nFilo: aynı hedefe giden diğer araçlar\nMürettebatlı iniş aracı #765"
+    },
+    {
+      "name": "uza1d 863x360: the fleet names who cannot go and what is left to each",
+      "ok": true,
+      "detail": "Filo: aynı hedefe giden diğer araçlar\nMürettebatlı iniş aracı #765\nFilo rotasını hesapla (2)\nMürettebatlı iniş aracı #764: 5,06 km/s · varış 14,6 sa · kalan 0,59 km/s\nMürettebatlı iniş aracı #765: gidemez: iniş yakıtı yetmiyor\nGidebilen 1 aracı gönder"
+    },
+    {
+      "name": "uza1d 863x360: the mission is under way at 10x",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: the card tells where it goes and when it arrives",
+      "ok": true,
+      "detail": "Görev: Home I s0 inişi · 3 yanma kaldı · varış 15,6 sa sonra"
+    },
+    {
+      "name": "uza1d 863x360: it coasts between the bodies",
+      "ok": true,
+      "detail": "Home 6082.745474254563"
+    },
+    {
+      "name": "uza1d 863x360: it stands on the moon",
+      "ok": true,
+      "detail": "{\"sector\":0,\"angle\":0.015602710577803824,\"speedMs\":6.230203569529976}"
+    },
+    {
+      "name": "uza1d 863x360: and the card says why it cannot start or unload",
+      "ok": true,
+      "detail": "Home I · s0 üzerinde duruyor · iniş hızı 6,2 m/s\n\nYeniden kalk\nKalkış: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)\nTersaneye al ve yükü boşalt\nBoşaltma: araç kendi karonuzda durmuyor: yük ve ekip yalnız kendi deponuza alınır"
+    },
+    {
+      "name": "uza1d 863x360: arrival founds no colony",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 863x360: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1d 640x360: workflow finishes",
+      "ok": false,
+      "detail": "TimeoutError: locator.tap: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-role=\"mission-apply\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button disabled type=\"button\" data-role=\"mission-apply\" title=\"ekibin dönüşü yok: önce yukarıdaki kutuyu onaylayın\">Görevi onayla</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    18 ×"
+    },
+    {
+      "name": "uza1d 640x360: no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

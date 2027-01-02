@@ -1,0 +1,52 @@
+
+> genesis@0.0.1 e2e
+> node e2e/run.mjs ui
+
+PASS  kol 640x360 karasal mekanik: without a place or a voyage the screen says so  (Ana gezegen dışında yerleşiminiz yok. Bir gemi insanları ve kiti fiziksel olarak götürür; kit kurulana kadar yerleşim sayılmaz.)
+PASS  kol 863x360 sucul biyo: without a place or a voyage the screen says so  (Ana gezegen dışında yerleşiminiz yok. Bir gemi insanları ve kiti fiziksel olarak götürür; kit kurulana kadar yerleşim sayılmaz.)
+PASS  kol 640x360 karasal mekanik: what builds and launches the ship is ordered from the same form when it is missing
+PASS  kol 640x360 karasal mekanik: a supply trip needs somewhere to go
+PASS  kol 640x360 karasal mekanik: what was chosen stays chosen while the game goes on  (7 kişi | Yüzey: ova · Eğim: %0 · Cevher: bilinmiyor)
+PASS  kol 640x360 karasal mekanik: the trial answers in words  (✓ Yerleşim gemisi · yol ~11 sa · inişten sonra 3.289 kg itici kalır)
+PASS  kol 640x360 karasal mekanik: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit  ({"ok":true,"box":[38,36,323,322],"scroll":0,"small":["settle-job 146x21","settle-job 149x21","settle-job 97x21","settle-job 146x21","settle-job 132x21","settle-target 44x21","settle-target 48x21","settle-sky 55x21","settle-auto 61x21","settle-site 28x21","settle-site 28x21","settle-site 28x21","settle-site 28x21","settle-site 28x21","settle-folk-less 27x24","settle-folk-more 27x24","settle-food-less 27x24","settle-food-more 27x24","settle-liquid-less 27x24","settle-liquid-more 27x24","settle-cargo-components-less 27x24","settle-cargo-components-more 27x24","settle-try 55x21","undefined 85x21","undefined 56x21","undefined 63x21","settle-start 66x21","settle-close 43x21"]})
+PASS  kol 863x360 sucul biyo: what builds and launches the ship is ordered from the same form when it is missing
+PASS  kol 863x360 sucul biyo: a supply trip needs somewhere to go
+PASS  kol 640x360 karasal mekanik: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit  ({"ok":true,"box":[54,52,413,306],"scroll":0,"small":[]})
+PASS  kol 863x360 sucul biyo: what was chosen stays chosen while the game goes on  (7 kişi | Yüzey: ova · Eğim: %0 · Cevher: bilinmiyor)
+PASS  kol 863x360 sucul biyo: the trial answers in words  (✗ Home I için itici yetmiyor ya da uygun yol bulunamadı (kalan Δv 6.1 km/s))
+PASS  kol 640x360 karasal mekanik: HUD 120%: the form fits, nothing is cut off at the side, every button can be hit  ({"ok":true,"box":[65,62,428,295],"scroll":0,"small":[]})
+PASS  kol 863x360 sucul biyo: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit  ({"ok":true,"box":[38,36,323,322],"scroll":0,"small":["settle-job 146x21","settle-job 149x21","settle-job 97x21","settle-job 146x21","settle-job 132x21","settle-target 44x21","settle-target 48x21","settle-sky 55x21","settle-auto 61x21","settle-site 28x21","settle-site 28x21","settle-site 28x21","settle-site 28x21","settle-site 28x21","settle-folk-less 27x24","settle-folk-more 27x24","settle-food-less 27x24","settle-food-more 27x24","settle-liquid-less 27x24","settle-liquid-more 27x24","settle-cargo-biomass-less 27x24","settle-cargo-biomass-more 27x24","settle-try 55x21","settle-close 43x21"]})
+PASS  kol 640x360 karasal mekanik: two orders in one tap: the design and the voyage  (✓ Yerleşim gemisi · yol ~11 sa · inişten sonra 3.018 kg itici kalır)
+PASS  kol 863x360 sucul biyo: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit  ({"ok":true,"box":[54,52,460,306],"scroll":0,"small":[]})
+PASS  kol 640x360 karasal mekanik: supplies for settlers on their way can be ordered, and the plan says they leave after them  (✓ İkmal gemisi · yol ~14 sa · inişten sonra 441 kg itici kalır)
+PASS  kol 640x360 karasal mekanik: the settlement stands  ([null,null])
+PASS  kol 640x360 karasal mekanik: the outpost stands, with nobody in it  (✓ Maden karakolu gemisi · yol ~3,2 gün · inişten sonra 1.765 kg itici kalır)
+PASS  kol 640x360 karasal mekanik: both places have a card; the outpost says it has nobody  (["⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,73 t (1.726 tayın) · ~269 gün yeter Sıvı 1,22 t · ~338 gün yeter Enerji batarya 13/48 kWh · güneşte doluyor Bakım aşınma %2 Depo 9/80 t · 4 silikat (taş), 3 bileşen, 1 karbon, 1 demir Kazı s21 kazı: batarya doluyor İnşaat iş yok Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Yerleşim kiti · s21 kazı: batarya doluyor Cevher: otomatik Silikat (taş) Demir Karbon Nikel Kazıyı durdur Karoyu bırak","⛏ EY-365 Acil bir ihtiyacı yok Kişi yok: insansız karakol Enerji batarya 13,9/14 kWh · güneşte doluyor Bakım aşınma %1 Depo 1/60 t · 1 bileşen Kazı s3 kazı: bu karoda kazılacak cevher yok Eksik 1 t bileşen Rota yolda araç yok Karoya git › İkmal gönder… İnsansız karakol kiti · s3 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak"])
+PASS  kol 640x360 karasal mekanik: HUD 70%: the cards fit and can be hit  ({"ok":true,"box":[38,36,323,322],"scroll":0,"small":["settle-back 39x21","colony-go 61x21","colony-supply 76x21","colony-window 119x21","camp-toggle 70x21","camp-leave 67x21","colony-go 61x21","colony-supply 76x21","camp-toggle 70x21","camp-leave 67x21","settle-new 61x21"]})
+PASS  kol 640x360 karasal mekanik: HUD 100%: the cards fit and can be hit  ({"ok":true,"box":[54,52,413,306],"scroll":0,"small":[]})
+PASS  kol 640x360 karasal mekanik: HUD 120%: the cards fit and can be hit  ({"ok":true,"box":[65,62,428,295],"scroll":0,"small":[]})
+PASS  kol 640x360 karasal mekanik: the drill is stopped by a tap and says so  (kazı durduruldu)
+PASS  kol 640x360 karasal mekanik: giving a tile up asks twice
+PASS  kol 640x360 karasal mekanik: the economy panel lists three places  (["Home","Home I","EY-365"])
+PASS  kol 640x360 karasal mekanik: the tile card has the orders of the kit  (EY-365 · s3 Kilitli gövde küçük: sektör yayı ~11 km İnşa yuva 2 boş Kilitli gövde küçük: sektör yayı ~11 km Yerel depo: 1/60 t Katalog ▸ Karo ayrıntıları Yörüngeden belirti: s3 derinde orta. Türü ve miktarı yerinde okunur. İnsansız karakol kiti · s3 kazı: hazırlanıyor Kazıyı durdur Bırakmayı onayla )
+PASS  kol 640x360 karasal mekanik: a free tile tells whether people could live there  (Kapalı habitatla yaşanır Yüzey: ova Eğim: %0 Cevher: belirti var, türü okunmadı)
+PASS  kol 640x360 karasal mekanik: a supply voyage is on its way  (yolcusuz · 100 tayın (100 kg) · 150 kg yaşam sıvısı (50 kişi-gün) · yer: araç seçer)
+PASS  kol 640x360 karasal mekanik: an order can be taken back before it leaves
+PASS  kol 640x360 karasal mekanik: no page error
+PASS  kol 863x360 sucul biyo: HUD 120%: the form fits, nothing is cut off at the side, every button can be hit  ({"ok":true,"box":[65,62,544,295],"scroll":0,"small":[]})
+PASS  kol 863x360 sucul biyo: two orders in one tap: the design and the voyage  (✓ Yerleşim gemisi · yol ~13 sa · inişten sonra 1.480 kg itici kalır)
+PASS  kol 863x360 sucul biyo: supplies for settlers on their way can be ordered, and the plan says they leave after them  (✓ İkmal gemisi · yol ~13 sa · inişten sonra 6.474 kg itici kalır)
+PASS  kol 863x360 sucul biyo: the settlement stands  ([null,null])
+PASS  kol 863x360 sucul biyo: the outpost stands, with nobody in it  (✓ Maden karakolu gemisi · yol ~3,2 gün · inişten sonra 502 kg itici kalır)
+PASS  kol 863x360 sucul biyo: both places have a card; the outpost says it has nobody  (["⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,71 t (1.710 tayın) · ~388 gün yeter Sıvı 1,18 t · ~246 gün yeter Enerji batarya 5,9/32 kWh · gece Bakım aşınma %3 Depo 5/80 t · 4 alüminyum, 1 endüstriyel biyokütle Kazı s2 kazı: batarya doluyor İnşaat iş yok Eksik 1 t endüstriyel biyokütle Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Habitat tohumu · s2 kazı: batarya doluyor Kazıyı durdur Karoyu bırak","⛏ ZH-219 Acil bir ihtiyacı yok Kişi yok: insansız karakol Enerji batarya 11,7/12 kWh · gece Bakım aşınma %1 Depo 1/45 t · 1 endüstriyel biyokütle Kazı s4 kazı: bu karoda kazılacak cevher yok Eksik 1 t endüstriyel biyokütle Rota yolda araç yok Karoya git › İkmal gönder… Kendi başına kök salan karakol tohumu · s4 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak"])
+PASS  kol 863x360 sucul biyo: HUD 70%: the cards fit and can be hit  ({"ok":true,"box":[38,36,323,322],"scroll":0,"small":["settle-back 39x21","colony-go 61x21","colony-supply 76x21","colony-window 119x21","camp-toggle 70x21","camp-leave 67x21","colony-go 61x21","colony-supply 76x21","camp-toggle 70x21","camp-leave 67x21","settle-new 61x21"]})
+PASS  kol 863x360 sucul biyo: HUD 100%: the cards fit and can be hit  ({"ok":true,"box":[54,52,460,306],"scroll":0,"small":[]})
+PASS  kol 863x360 sucul biyo: HUD 120%: the cards fit and can be hit  ({"ok":true,"box":[65,62,544,295],"scroll":0,"small":[]})
+PASS  kol 863x360 sucul biyo: the drill is stopped by a tap and says so  (kazı durduruldu)
+PASS  kol 863x360 sucul biyo: giving a tile up asks twice
+PASS  kol 863x360 sucul biyo: the economy panel lists three places  (["Home","Home I","ZH-219"])
+PASS  kol 863x360 sucul biyo: the tile card has the orders of the kit  (ZH-219 · s4 Kilitli gövde küçük: sektör yayı ~11 km İnşa yuva 2 boş Kilitli gövde küçük: sektör yayı ~11 km Yerel depo: 1/45 t Katalog ▸ Karo ayrıntıları Yörüngeden belirti: s4 derinde orta · s5 derinde orta · s6 derinde orta · s7 derinde orta · +2 karo. Türü ve miktarı yerinde okunur. Kendi başına )
+PASS  kol 863x360 sucul biyo: a free tile tells whether people could live there  (Kapalı habitatla yaşanır Yüzey: ova Eğim: %0 Cevher: belirti var, türü okunmadı)
+PASS  kol 863x360 sucul biyo: a supply voyage is on its way  (yolcusuz · 100 tayın (100 kg) · 150 kg yaşam sıvısı (50 kişi-gün) · 1 t endüstriyel biyokütle · yer: araç seçer)
+PASS  kol 863x360 sucul biyo: an order can be taken back before it leaves
+PASS  kol 863x360 sucul biyo: no page error

@@ -1,0 +1,26 @@
+
+> genesis@0.0.1 e2e
+> node e2e/run.mjs ui
+
+PASS  yorunge 640x360: own probe shows apsides, fuel and separate battery energy
+PASS  yorunge 640x360: altitude plan reports Δv, fuel, wait, arrival and margin  (Δv 147 / 3.466 m/s · kalan 3.319 m/s · 347 kg · bekleme 48,1 dk · varış +48,4 dk · atmosfer payı 620 km)
+PASS  yorunge 640x360: HUD 70% action fits with no horizontal scroll  ({"width":74.296875,"height":28,"left":451.59375,"right":525.890625,"top":263.6875,"bottom":291.6875,"scroll":227,"client":227})
+PASS  yorunge 640x360: HUD 100% action fits with no horizontal scroll  ({"width":105.53125,"height":40,"left":385,"right":490.53125,"top":222.5,"bottom":262.5,"scroll":228,"client":228})
+PASS  yorunge 640x360: HUD 120% action fits with no horizontal scroll  ({"width":126.171875,"height":48,"left":366.609375,"right":492.78125,"top":248.3125,"bottom":296.3125,"scroll":201,"client":201})
+PASS  yorunge 640x360: moving the future slider shows the future sector
+PASS  yorunge 640x360: manual node uses the selected waiting time
+PASS  yorunge 640x360: preview changes neither pause clock, RNG nor fuel
+PASS  yorunge 640x360: applying the plan submits the owned command and spends measured fuel
+PASS  yorunge 640x360: 10x runs the maneuver and cancel clears its pending burn
+PASS  yorunge 640x360: no page errors
+PASS  yorunge 863x360: own probe shows apsides, fuel and separate battery energy
+PASS  yorunge 863x360: altitude plan reports Δv, fuel, wait, arrival and margin  (Δv 147 / 3.466 m/s · kalan 3.319 m/s · 347 kg · bekleme 48,1 dk · varış +48,4 dk · atmosfer payı 620 km)
+PASS  yorunge 863x360: HUD 70% action fits with no horizontal scroll  ({"width":74.296875,"height":28,"left":674.59375,"right":748.890625,"top":263.6875,"bottom":291.6875,"scroll":227,"client":227})
+PASS  yorunge 863x360: HUD 100% action fits with no horizontal scroll  ({"width":105.53125,"height":40,"left":608,"right":713.53125,"top":222.5,"bottom":262.5,"scroll":228,"client":228})
+PASS  yorunge 863x360: HUD 120% action fits with no horizontal scroll  ({"width":126.171875,"height":48,"left":556.796875,"right":682.96875,"top":248.4375,"bottom":296.4375,"scroll":228,"client":228})
+PASS  yorunge 863x360: moving the future slider shows the future sector
+PASS  yorunge 863x360: manual node uses the selected waiting time
+PASS  yorunge 863x360: preview changes neither pause clock, RNG nor fuel
+PASS  yorunge 863x360: applying the plan submits the owned command and spends measured fuel
+PASS  yorunge 863x360: 10x runs the maneuver and cancel clears its pending burn
+PASS  yorunge 863x360: no page errors

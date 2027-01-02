@@ -1,0 +1,180 @@
+{
+  "when": "2027-01-01T20:31:08.069Z",
+  "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "parts": [
+    "gornat"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: an ordinary start: no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"voyages\":0,\"tech\":false}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: before its orbit is measured only that is said",
+      "ok": true,
+      "detail": "◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Gözle ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: an ordinary start: no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"voyages\":0,\"tech\":false}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: an orbit that cannot be measured yet names the technology for it",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 yörüngesi ölçülmedi: Göksel ölçüm ve takip araştırılmalı Araştır ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: before its orbit is measured only that is said",
+      "ok": true,
+      "detail": "◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Gözle ›"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: measured, its card lists the jobs and what each lacks",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⤓ Yüzeye iniş🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⌂ Koloni kur🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⛏ Maden karakolu kur🔒 Basit fırlatma araştırması araştırılmalı Araştır › {\"now\":341,\"taps\":3,\"first\":50,\"observatory\":124,\"seen\":124,\"measured\":341,\"celestial\":244,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":20460},{\"target\":7},20467,{\"kind\":\"body\",\"bodyId\":7}]}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: one tap from there is the research itself",
+      "ok": true,
+      "detail": "‹ Harita ARAŞTIRMA 838 +1,5/sa 840 +1,5/sa 871 +23,5/sa Uzay 2/15 Gezegen 3/19 Yaşam ve İleri Bilimler 2/8 Tümü Araştırılabilir Sürüyor / kuyrukta Biliniyor Kil"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: an orbit that cannot be measured yet names the technology for it",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 yörüngesi ölçülmedi: Göksel ölçüm ve takip araştırılmalı Araştır ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: measured, its card lists the jobs and what each lacks",
+      "ok": true,
+      "detail": "◉ Sonda gönder🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⤓ Yüzeye iniş🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⌂ Koloni kur🔒 Basit fırlatma araştırması araştırılmalı Araştır ›⛏ Maden karakolu kur🔒 Basit fırlatma araştırması araştırılmalı Araştır › {\"now\":413,\"taps\":3,\"first\":181,\"observatory\":223,\"seen\":223,\"measured\":413,\"celestial\":319,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":24780},{\"target\":7},24787,{\"kind\":\"body\",\"bodyId\":7}]}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: target and job are filled in",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: one tap from there is the research itself",
+      "ok": true,
+      "detail": "‹ Harita ARAŞTIRMA Biyolojik 853 +1,5/sa Teknik 839 +1,5/sa Uzaysal 872 +32,5/sa Uzay 2/15 Gezegen 3/19 Yaşam ve İleri Bilimler 3/8 Tümü Araştırılabilir Sürüyor"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: what builds and launches it was ordered from the same card",
+      "ok": true,
+      "detail": "{\"now\":579,\"taps\":6,\"first\":50,\"observatory\":124,\"seen\":124,\"measured\":341,\"celestial\":244,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":20460},{\"target\":7},20467,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":412,\"orbit\":433,\"works\":579}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the plan: craft, way, propellant left, power, price, works and pad, one way",
+      "ok": true,
+      "detail": "✓ Yörünge sondası · yol ~14 sa · yörüngede 145 kg itici kalır Elektrik: 5.000 Wh pil, güneşte 600 W, kullanım 6 W: yolda kendini besler Tek yön: sonda orada yörüngede kalır. Kalkışta ağırlık: gemi 2,53 t · itici 40 t · ambar 0 kg Yapım: s0 tesisi Kalkış: s0 rampası Sonda (950 iş-saat, 40 t itici): 4 yapısal alaşım6 bileşen1 iletken tel Dönüşü olmayan yolu ve kayıp riskini onaylıyorum"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: target and job are filled in",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: nothing starts before it is agreed to",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: one order stands for the whole trip",
+      "ok": true,
+      "detail": "[{\"job\":\"orbit\",\"to\":7}]"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the screen turns to its steps",
+      "ok": true,
+      "detail": "Yapım Hazırlık Kalkış Yol Yörünge"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: from the works one tap is back at the task",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I Yapım Hazırlık Kalkış Yol Yörünge ▸ araç yapımı başlıyor insansız, yüksüz Seferi bırak Hedef ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: what builds and launches it was ordered from the same card",
+      "ok": true,
+      "detail": "{\"now\":637,\"taps\":6,\"first\":181,\"observatory\":223,\"seen\":223,\"measured\":413,\"celestial\":319,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":24780},{\"target\":7},24787,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":469,\"orbit\":490,\"works\":637}"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the plan: craft, way, propellant left, power, price, works and pad, one way",
+      "ok": true,
+      "detail": "✓ Yörünge sondası · yol ~14 sa · yörüngede 1.539 kg itici kalır Elektrik: 6.000 Wh pil, güneşte 380 W, kullanım 9 W: yolda kendini besler Tek yön: sonda orada yörüngede kalır. Kalkışta ağırlık: gemi 4,72 t · itici 112 t · kabin kumanyası 1,44 t · ambar 0 kg Yapım: s4 tesisi Kalkış: s0 rampası Sonda (1.630 iş-saat, 112 t itici): 22 endüstriyel biyokütle2 silikat (taş)1 bileşen1 karbon Dönüşü olmayan yolu ve kayıp riskini onaylıyorum"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: nothing starts before it is agreed to",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the flight card names the task and leads to it",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I › ▸ kalkışta"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: one order stands for the whole trip",
+      "ok": true,
+      "detail": "[{\"job\":\"orbit\",\"to\":7}]"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the screen turns to its steps",
+      "ok": true,
+      "detail": "Yapım Hazırlık Kalkış Yol Yörünge"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: its end is told",
+      "ok": true,
+      "detail": "GÖREV BİTTİ Yörünge keşfi · Home I Hedefe dönüp sıradaki işi seçebilirsiniz. Hedefe git ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: from the works one tap is back at the task",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I Yapım Hazırlık Kalkış Yol Yörünge ▸ araç yapımı başlıyor insansız, yüksüz Seferi bırak Hedef ›"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: the moon's card shows the craft there and what comes next",
+      "ok": true,
+      "detail": "Yörünge keşfi sondası 1 › yörüngede ◉ Yörünge keşfi yörüngedeki aracınız haritalıyor (22/32 karo): yenisi gerekmez ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur 🔒 Deneysel biyoloji araştırılmalı Araştır › ⛏ Maden karakolu kur 🔒 Deneysel biyoloji araştırılmalı Araştır ›"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: one probe was built for it, no more",
+      "ok": true,
+      "detail": "{\"flying\":1,\"yard\":0,\"log\":{\"now\":601,\"taps\":11,\"first\":50,\"observatory\":124,\"seen\":124,\"measured\":341,\"celestial\":244,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":20460},{\"target\":7},20467,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":412,\"orbit\":433,\"works\":579,\"building\":580,\"up\":587,\"there\":601,\"mapped\":601}}"
+    },
+    {
+      "name": "gornat 640 dokunmatik, karasal mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the flight card names the task and leads to it",
+      "ok": true,
+      "detail": "◉ Yörünge keşfi · Home I › ▸ kalkışta"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: its end is told",
+      "ok": true,
+      "detail": "GÖREV BİTTİ Yörünge keşfi · Home I Hedefe dönüp sıradaki işi seçebilirsiniz. Hedefe git ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: the moon's card shows the craft there and what comes next",
+      "ok": true,
+      "detail": "Yörünge keşfi sondası 5 › yörüngede ◉ Yörünge keşfi yörüngedeki aracınız haritalıyor (29/32 karo): yenisi gerekmez ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur 🔒 Deneysel biyoloji araştırılmalı Araştır › ⛏ Maden karakolu kur 🔒 Deneysel biyoloji araştırılmalı Araştır ›"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: one probe was built for it, no more",
+      "ok": true,
+      "detail": "{\"flying\":1,\"yard\":0,\"log\":{\"now\":723,\"taps\":11,\"first\":181,\"observatory\":223,\"seen\":223,\"measured\":413,\"celestial\":319,\"sky\":[{\"level\":3,\"progress\":0,\"seen\":24780},{\"target\":7},24787,{\"kind\":\"body\",\"bodyId\":7}],\"launch\":469,\"orbit\":490,\"works\":637,\"building\":638,\"up\":707,\"there\":723,\"mapped\":723}}"
+    },
+    {
+      "name": "gornat 1280 masaüstü, sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

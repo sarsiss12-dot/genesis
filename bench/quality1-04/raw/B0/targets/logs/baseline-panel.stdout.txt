@@ -1,0 +1,8 @@
+640 70 false true { x: 308.40625, y: 58.390625, contained: true, owner: 'economy-panel' }
+640 100 false true { x: 599, y: 83, contained: true, owner: 'economy-panel' }
+640 120 false true { x: 591, y: 99.390625, contained: true, owner: 'economy-panel' }
+863 70 false true { x: 308.40625, y: 58.390625, contained: true, owner: 'economy-panel' }
+863 100 false true { x: 441, y: 83, contained: true, owner: 'economy-panel' }
+863 120 false false { x: 529.40625, y: 99.390625, contained: false, owner: 'card' }
+1280 100 false true { x: 441, y: 83, contained: true, owner: 'economy-panel' }
+640 100 true false { x: 599, y: 83, contained: false, owner: 'card' }

@@ -1,0 +1,160 @@
+{
+  "when": "2027-01-01T20:22:18.682Z",
+  "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "parts": [
+    "uza1"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "uza1 640x360: the locked design says why and leads to the research",
+      "ok": true,
+      "detail": "1 · Araştırma\nSonda kilitli: önce fırlatma araştırması gerekir.\nAraştırmaya git ›"
+    },
+    {
+      "name": "uza1 640x360: \"Araştırmaya git\" opens the launch research",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 640x360: facilities are listed with what they have",
+      "ok": true,
+      "detail": "3 · Tesis\ns8\n✓ atölye\n✗ rampa\n2 kalem getirilecek\nHaritada\nRampa kur (s8)\n\nYapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~9 gün"
+    },
+    {
+      "name": "uza1 640x360: HUD 70%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":37.796875,\"right\":322.578125,\"top\":36.390625,\"bottom\":322.203125,\"scroll\":404,\"client\":404}"
+    },
+    {
+      "name": "uza1 640x360: HUD 120%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":64.796875,\"right\":428.375,\"top\":62.390625,\"bottom\":295.203125,\"scroll\":301,\"client\":301}"
+    },
+    {
+      "name": "uza1 640x360: HUD 100%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":54,\"right\":412.796875,\"top\":52,\"bottom\":306,\"scroll\":357,\"client\":357}"
+    },
+    {
+      "name": "uza1 640x360: the pad order is under way",
+      "ok": true,
+      "detail": "3 · Tesis\ns8\n✓ atölye\n✗ rampa\n3 kalem getirilecek\nHaritada\nRampa kuruluyor (s8): %0 · sırada (ekip bekliyor)\nYapı kuyruğu ›"
+    },
+    {
+      "name": "uza1 640x360: assembly is ordered from this screen",
+      "ok": true,
+      "detail": "{\"orders\":[{\"id\":422,\"sector\":8,\"work\":0,\"need\":1200}],\"ready\":[]}"
+    },
+    {
+      "name": "uza1 640x360: the ordinary economy finishes pad and probe (178 h)",
+      "ok": true,
+      "detail": "⛏ Asteroit maden görevleri ›\n⌂ Yerleşimler ve seferler ›\n✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\n⌬ Malzeme fiziği\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n⌬ Fırın ve takım tezgâhı\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle\nİlk sonda\n\nMürettebatsız, 6 t gövde + 67 t paketlenmiş itici. Kendi başına park yörüngesine çıkar; 8 kWh bataryası yaklaşık 3 ay yeter.\n\nMalzeme: sentetik yakıt 23/67 t5 yapısal alaşım1 bileşen · 1200 işçi-saat\n\n✓ · Tesis\ns8\n✓ atölye\n✓ rampa\n1 kalem getirilecek\nHaritada\n✓ · Üretim\nÜret (s8)\n5 · Hazır araçlar (1)\nİlk sonda #422\ns8 · hazır, bekliyor (sırayı tutmaz)\nFırlat\nTaşı…\nSök"
+    },
+    {
+      "name": "uza1 640x360: the flight card tells charge, balance and how long it lasts",
+      "ok": true,
+      "detail": "Enerji 8/8 kWh (%100) · üretim 0 W · tüketim 3,6 W · ~111 gün yeter"
+    },
+    {
+      "name": "uza1 640x360: orbit and work state are told apart",
+      "ok": true,
+      "detail": "Kararlı yörünge · çalışıyor · 128 km · 3.559 kg yakıt · 7.971 Wh · En yakın 127 / en uzak 235 km"
+    },
+    {
+      "name": "uza1 640x360: confirmation survives 10x",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 640x360: the measured orbit is compared with the target",
+      "ok": true,
+      "detail": "Son manevra tamamlandı: hedef 355 km · gerçekleşen 355 × 355 km · 192 kg, Δv 101 m/s"
+    },
+    {
+      "name": "uza1 640x360: a flat craft still flies and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 640x360: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 863x360: the locked design says why and leads to the research",
+      "ok": true,
+      "detail": "1 · Araştırma\nSonda kilitli: önce fırlatma araştırması gerekir.\nAraştırmaya git ›"
+    },
+    {
+      "name": "uza1 863x360: \"Araştırmaya git\" opens the launch research",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 863x360: facilities are listed with what they have",
+      "ok": true,
+      "detail": "3 · Tesis\ns15\n✓ atölye\n✗ rampa\n2 kalem getirilecek\nHaritada\nRampa kur (s15)\n\nYapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~9 gün"
+    },
+    {
+      "name": "uza1 863x360: HUD 70%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":37.796875,\"right\":322.578125,\"top\":36.390625,\"bottom\":322.203125,\"scroll\":404,\"client\":404}"
+    },
+    {
+      "name": "uza1 863x360: HUD 120%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":64.796875,\"right\":544.328125,\"top\":62.390625,\"bottom\":295.203125,\"scroll\":398,\"client\":398}"
+    },
+    {
+      "name": "uza1 863x360: HUD 100%: the space screen fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"left\":54,\"right\":460,\"top\":52,\"bottom\":306,\"scroll\":404,\"client\":404}"
+    },
+    {
+      "name": "uza1 863x360: the pad order is under way",
+      "ok": true,
+      "detail": "3 · Tesis\ns15\n✓ atölye\n✗ rampa\n3 kalem getirilecek\nHaritada\nRampa kuruluyor (s15): %0 · sırada (ekip bekliyor)\nYapı kuyruğu ›"
+    },
+    {
+      "name": "uza1 863x360: assembly is ordered from this screen",
+      "ok": true,
+      "detail": "{\"orders\":[{\"id\":491,\"sector\":15,\"work\":0,\"need\":1200}],\"ready\":[]}"
+    },
+    {
+      "name": "uza1 863x360: the ordinary economy finishes pad and probe (181 h)",
+      "ok": true,
+      "detail": "⛏ Asteroit maden görevleri ›\n⌂ Yerleşimler ve seferler ›\n✓ · Araştırma\nBasit fırlatma araştırması biliniyor.\n✓ · Tasarım\nİlk sonda\nHazır uzay araçları ve kendi tasarımın\nHedef \nHome yörüngesi\nYük (t) \nHazır araçları dene\nYörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.\nYörünge sondası\nucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez\nBunu kullan\nDüzenle\nİniş sondası\nayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür\nBunu kullan\nDüzenle\nGidiş dönüş gemisi\ngidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir\nBunu kullan\nDüzenle\n⌬ Malzeme fiziği\nEve inen gemi\ngidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner\nBunu kullan\nDüzenle\nYük ve aktarma aracı\nyük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır\nBunu kullan\nDüzenle\nAsteroit tarama sondası\nasteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nAsteroit madencisi\ninsansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nMürettebatlı iniş aracı\niki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nFırlatma kapsülü\nküçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar\nBunu kullan\nDüzenle\n⌬ Fırın ve takım tezgâhı\nYerleşim gemisi\nyerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur\nBunu kullan\nDüzenle\n⌬ Deneysel biyoloji\nMaden karakolu gemisi\ninsansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür\nBunu kullan\nDüzenle\n⌬ Asteroit madenciliği\nİkmal gemisi\nikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir\nBunu kullan\nDüzenle\nİlk sonda\n\nMürettebatsız, 6 t gövde + 67 t paketlenmiş itici. Kendi başına park yörüngesine çıkar; 8 kWh bataryası yaklaşık 3 ay yeter.\n\nMalzeme: sentetik yakıt 23/67 t5 yapısal alaşım1 bileşen · 1200 işçi-saat\n\n✓ · Tesis\ns15\n✓ atölye\n✓ rampa\n1 kalem getirilecek\nHaritada\n✓ · Üretim\nÜret (s15)\n5 · Hazır araçlar (1)\nİlk sonda #491\ns15 · hazır, bekliyor (sırayı tutmaz)\nFırlat\nTaşı…\nSök"
+    },
+    {
+      "name": "uza1 863x360: the flight card tells charge, balance and how long it lasts",
+      "ok": true,
+      "detail": "Enerji 8/8 kWh (%100) · üretim 0 W · tüketim 3,6 W · ~111 gün yeter"
+    },
+    {
+      "name": "uza1 863x360: orbit and work state are told apart",
+      "ok": true,
+      "detail": "Kararlı yörünge · çalışıyor · 128 km · 2.101 kg yakıt · 7.970 Wh · En yakın 127 / en uzak 233 km"
+    },
+    {
+      "name": "uza1 863x360: confirmation survives 10x",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 863x360: the measured orbit is compared with the target",
+      "ok": true,
+      "detail": "Son manevra tamamlandı: hedef 353 km · gerçekleşen 353 × 353 km · 162 kg, Δv 101 m/s"
+    },
+    {
+      "name": "uza1 863x360: a flat craft still flies and says so",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uza1 863x360: no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+
+> genesis@0.0.1 e2e
+> node e2e/run.mjs ui
+
+PASS  yersecd 863x360: a building nobody has seen has no mark at all  (null)
+PASS  yersecd 863x360: the scout gets there and sees it  ({"6":[{"sector":34,"slot":0,"width":1,"family":"energy","owner":21,"tick":5460}]})
+PASS  yersecd 863x360: in sight the building itself stands there, without "?"
+PASS  yersecd 863x360: out of sight a "?" stays at the place, whatever became of it  ({"marks":1,"things":1})
+PASS  yersecd 863x360: "Faaliyet" neither shows nor hides it
+PASS  yersecd 863x360: a tap tells kind, owner then and hour, and that the present state is unknown  (Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s34 Son gözlem: Gün 5 · 02:00 (8 sa önce) Görüş dışında: mevcut durum bilinmiyor. Ayrıntı)
+PASS  yersecd 863x360: nothing hidden in the card: no damage, stock, people or id of the thing
+PASS  yersecd 863x360: it is no target: closing and reading on are all the card offers  (["Ayrıntı"])
+PASS  yersecd 863x360: the details say no more than the card  (✕ Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s34 Son gözlem: Gün 5 · 02:00 (8 sa önce) Görüş dışında: mevcut durum bilinmiyor.)
+PASS  yersecd 863x360: with the planet a dot there is no mark
+PASS  yersecd 863x360: back in sight of the empty place, the "?" is taken off
+PASS  yersecd 863x360: no page error
+PASS  yersecd 640x360: a building nobody has seen has no mark at all  (null)
+PASS  yersecd 640x360: the scout gets there and sees it  ({"6":[{"sector":6,"slot":0,"width":1,"family":"energy","owner":21,"tick":420}]})
+PASS  yersecd 640x360: in sight the building itself stands there, without "?"
+PASS  yersecd 640x360: out of sight a "?" stays at the place, whatever became of it  ({"marks":1,"things":1})
+PASS  yersecd 640x360: "Faaliyet" neither shows nor hides it
+PASS  yersecd 640x360: a tap tells kind, owner then and hour, and that the present state is unknown  (Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s6 Son gözlem: Gün 1 · 11:00 (11 sa önce) Görüş dışında: mevcut durum bilinmiyor. Ayrıntı)
+PASS  yersecd 640x360: nothing hidden in the card: no damage, stock, people or id of the thing
+PASS  yersecd 640x360: it is no target: closing and reading on are all the card offers  (["Ayrıntı"])
+PASS  yersecd 640x360: the details say no more than the card  (✕ Enerji yapısı · son bilinen Sahibi: Borea (o sırada) Yer: Home · s6 Son gözlem: Gün 1 · 11:00 (11 sa önce) Görüş dışında: mevcut durum bilinmiyor.)
+PASS  yersecd 640x360: with the planet a dot there is no mark
+PASS  yersecd 640x360: back in sight of the empty place, the "?" is taken off
+PASS  yersecd 640x360: no page error

@@ -1,0 +1,40 @@
+
+> genesis@0.0.1 e2e
+> node e2e/run.mjs ui
+
+PASS  astnat 863x360 sucul mekanik: an ordinary start: no craft, no run, no research for it, the stone not measured  ({"craft":0,"stone":0,"tech":false,"runs":0})
+PASS  astnat 640x360 sucul biyo: an ordinary start: no craft, no run, no research for it, the stone not measured  ({"craft":0,"stone":0,"tech":false,"runs":0})
+PASS  astnat 863x360 sucul mekanik: the colony has an observatory of its own  ({"now":123,"first":50,"observation":56,"observatory":123})
+PASS  astnat 640x360 sucul biyo: the colony has an observatory of its own  ({"now":230,"first":190,"observation":196,"observatory":230})
+PASS  astnat 863x360 sucul mekanik: its orbit is measured; the card tells what it is and leads to the mining screen  (PU-263 yakalanmış asteroit · yörüngesi ölçüldü Önce bunu gözle ✓ Tespit ✓ Yörünge Uzaktan tanıma %0 Uzay bilimi araştırılmalı. Uzay bilimi › ◉ Sonda gönder 🔒 Yörünge prensibi araştırılmalı Araştır › ⤓ Yüzeye iniş 🔒 Yörünge prensibi araştırılmalı Araştır › ⛏ )
+PASS  astnat 863x360 sucul mekanik: and says that ore is not read from here  (Yapısı ancak sınıf olarak okunur: hangi karoda ne kadar cevher olduğunu yerinde tarama söyler.)
+PASS  astnat 863x360 sucul mekanik: the way there opens the form with this stone chosen  (yakalanmış asteroit · yarıçap 7 km · yanı başınızda: 326.772 km)
+PASS  astnat 863x360 sucul mekanik: nothing is told of its ground  (Zemini okunmadı: cevheri belirsiz. Giden araç önce yörüngeden tarar, belirti olan karoya tutunur, yerinde okur, sonra kazar.)
+PASS  astnat 863x360 sucul mekanik: the ready miner was flown there and back: it brings tonnes home  (Asteroit madencisi ✓ varış ~3,7 gün · dönüş ~4,1 gün · eve 6 t Bunu kullan ›)
+PASS  astnat 640x360 sucul biyo: its orbit is measured; the card tells what it is and leads to the mining screen  (TT-197 yakalanmış asteroit · yörüngesi ölçüldü Hedefi bırak ✓ Tespit ✓ Yörünge Uzaktan tanıma %0 Uzay bilimi araştırılmalı. Uzay bilimi › ◉ Sonda gönder yörüngeye girer, yüzünü haritalar (0/12 karo) ⤓ Yüzeye iniş tutunur, zemini yerinde okur; dönmez ⛏ Cevher g)
+PASS  astnat 640x360 sucul biyo: and says that ore is not read from here  (Yapısı ancak sınıf olarak okunur: hangi karoda ne kadar cevher olduğunu yerinde tarama söyler.)
+PASS  astnat 640x360 sucul biyo: the way there opens the form with this stone chosen  (yakalanmış asteroit · yarıçap 21 km · yanı başınızda: 189.115 km)
+PASS  astnat 640x360 sucul biyo: nothing is told of its ground  (Zemini okunmadı: cevheri belirsiz. Giden araç önce yörüngeden tarar, belirti olan karoya tutunur, yerinde okur, sonra kazar.)
+PASS  astnat 640x360 sucul biyo: the ready miner was flown there and back: it brings tonnes home  (Asteroit madencisi ✓ varış ~37 sa · dönüş ~47 sa · eve 1 t Kompozit gövde ve depo daha hafiftir, daha çok yük bırakabilir (henüz denenmedi): Kaburgalı kabuk gövde: malzeme için araştırma gerekli: Malzeme fiziği⌬ Malzeme fiziği Bunu kullan ›)
+PASS  astnat 863x360 sucul mekanik: it is built from the own stock and there is a pad  ({"now":867,"first":50,"observation":56,"observatory":123,"measured":375,"research":414,"built":867,"waits":["malzeme bekliyor: 1 kalem eksik"]})
+PASS  astnat 863x360 sucul mekanik: the way is flown beforehand: there, back, and the load  (✓ varış ~3,7 gün · dönüş ~4,3 gün · eve en çok 6 t getirir. Kazı süresi tenöre ve enerjiye bağlıdır.)
+PASS  astnat 863x360 sucul mekanik: the run stands  ({"to":442,"craft":2897,"minT":2,"repeat":true})
+PASS  astnat 640x360 sucul biyo: it is built from the own stock and there is a pad  ({"now":796,"first":190,"observation":196,"observatory":230,"measured":488,"shotFound":1,"research":488,"design":512,"built":796,"waits":["malzeme bekliyor: 1 kalem eksik","malzeme bekliyor: 2 kalem eksik"]})
+PASS  astnat 863x360 sucul mekanik: it holds on to the stone with its anchor  ({"on":442,"sector":6,"angle":0.5416812483888003,"speedMs":0.400060745566151,"held":true})
+PASS  astnat 640x360 sucul biyo: the way is flown beforehand: there, back, and the load  (✓ varış ~42 sa · dönüş ~2,1 gün · eve en çok 1 t getirir. Kazı süresi tenöre ve enerjiye bağlıdır.)
+PASS  astnat 640x360 sucul biyo: the run stands  ({"to":466,"craft":2798,"minT":1,"repeat":true})
+PASS  astnat 863x360 sucul mekanik: its card tells the ground, the hold and what it does  (PU-263 · s6 zeminine tutunuyor · temas hızı 0,4 m/s | Kazıyor: alüminyum · son saatte 68 kg · sıradaki tonun 68 kg'ı hazır | Alüminyum ≈ 9.000 t · tenör ~%20 · ~84 kg/sakazılıyor)
+PASS  astnat 863x360 sucul mekanik: the card fits the screen  ({"ok":true,"box":[599,54,829,308],"scroll":0})
+PASS  astnat 640x360 sucul biyo: it holds on to the stone with its anchor  ({"on":466,"sector":3,"angle":0.29171362980756443,"speedMs":0.40006025531743844,"held":true})
+PASS  astnat 863x360 sucul mekanik: the ore came home into a store; what left the stone is what was delivered  ({"dug":{"aluminum":6},"trips":1,"t":6,"held":{},"log":{"now":1190,"first":1190,"observation":56,"observatory":123,"measured":375,"research":414,"built":867,"waits":["malzeme bekliyor: 1 kalem eksik"],"launched":873,"anchored":966,"digging":973}})
+PASS  astnat 863x360 sucul mekanik: the craft is in the yard: its card on the map is gone, not left empty
+PASS  astnat 640x360 sucul biyo: its card tells the ground, the hold and what it does  (TT-197 · s3 zeminine tutunuyor · temas hızı 0,4 m/s | Kazıyor: demir · son saatte 181 kg · sıradaki tonun 181 kg'ı hazır | Demir ≈ 3.700 t · tenör ~%50 · ~170 kg/sakazılıyor)
+PASS  astnat 640x360 sucul biyo: the card fits the screen  ({"ok":true,"box":[376,54,606,308],"scroll":0})
+PASS  astnat 640x360 sucul biyo: the ore came home into a store; what left the stone is what was delivered  ({"dug":{"iron":2},"trips":1,"t":2,"held":{},"log":{"now":1033,"first":1033,"observation":196,"observatory":230,"measured":488,"shotFound":1,"research":488,"design":512,"built":796,"waits":["malzeme bekliyor: 1 kalem eksik","malzeme bekliyor: 2 kalem eksik"],"launched":897,"anchored":947,"digging":954}})
+PASS  astnat 863x360 sucul mekanik: without another order it flew again and delivered again  (Depoya giren: 2 sefer, 12 t {"now":1517,"first":1190,"observation":56,"observatory":123,"measured":375,"research":414,"built":867,"waits":["malzeme bekliyor: 1 kalem eksik"],"launched":873,"anchored":966,"digging":973,"second":1517})
+PASS  astnat 640x360 sucul biyo: the craft is in the yard: its card on the map is gone, not left empty
+PASS  astnat 863x360 sucul mekanik: nobody lives on the stone, no store below zero, no crisis
+PASS  astnat 863x360 sucul mekanik: no page error
+PASS  astnat 640x360 sucul biyo: without another order it flew again and delivered again  (Depoya giren: 2 sefer, 4 t {"now":1274,"first":1033,"observation":196,"observatory":230,"measured":488,"shotFound":1,"research":488,"design":512,"built":796,"waits":["malzeme bekliyor: 1 kalem eksik","malzeme bekliyor: 2 kalem eksik"],"launched":897,"anchored":947,"digging":954,"second":1274})
+PASS  astnat 640x360 sucul biyo: nobody lives on the stone, no store below zero, no crisis
+PASS  astnat 640x360 sucul biyo: no page error

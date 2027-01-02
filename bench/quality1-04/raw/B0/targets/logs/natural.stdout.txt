@@ -1,0 +1,10 @@
+natural-k1-flow-640 PASS
+natural-k1-flow-863 PASS
+natural-k1-sea-640 page.waitForFunction: Timeout 9000ms exceeded.
+    at chooseUnitDisk (/workspace/scratch/q104-candidate/bench/quality1-04-target-work/interaction.mjs:174:11)
+    at natural (/workspace/scratch/q104-candidate/bench/quality1-04-target-work/interaction.mjs:246:22)
+    at async file:///workspace/scratch/q104-candidate/bench/quality1-04-target-work/interaction.mjs:501:11
+natural-k1-sea-863 page.waitForFunction: Timeout 9000ms exceeded.
+    at chooseUnitDisk (/workspace/scratch/q104-candidate/bench/quality1-04-target-work/interaction.mjs:174:11)
+    at natural (/workspace/scratch/q104-candidate/bench/quality1-04-target-work/interaction.mjs:246:22)
+    at async file:///workspace/scratch/q104-candidate/bench/quality1-04-target-work/interaction.mjs:501:11

@@ -1,0 +1,781 @@
+{
+  "url": "http://127.0.0.1:4195/",
+  "revision": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "chromium": "156.0.8078.79",
+  "cases": [
+    {
+      "id": "recall-fixture-k1-flow-640",
+      "profile": {
+        "seed": "k1-flow",
+        "population": 50000,
+        "sea": false
+      },
+      "width": 640,
+      "kind": "recall-fixture",
+      "errors": [],
+      "warnings": [],
+      "pendingStart": [
+        {
+          "seed": "k1-flow-preview-check",
+          "disabled": true,
+          "pending": true,
+          "previous": "mci5ed"
+        },
+        {
+          "seed": "k1-flow",
+          "disabled": true,
+          "pending": true,
+          "previous": "mci5ed"
+        }
+      ],
+      "fixture": {
+        "target": 61,
+        "home": 0,
+        "scout": 24,
+        "n": 64,
+        "owner": "Borea",
+        "body": 6
+      },
+      "beforeTrace": {
+        "before": {
+          "hash": "10a6a4abbf84398d4f43e2d39de60a81c55a622784b4136a15a0451cbd0400f2",
+          "tick": 1260,
+          "speed": 0,
+          "selection": null,
+          "selectedUnit": null,
+          "targets": null,
+          "activeModule": null,
+          "drawer": {
+            "open": false,
+            "selected": null,
+            "scroll": 0,
+            "inert": false,
+            "covered": false,
+            "focus": false,
+            "className": "card hidden"
+          },
+          "camera": {
+            "x": -67.57301776271004,
+            "y": 139.664044519521,
+            "rot": -11.889476550935871,
+            "zoom": 180.59629702523546,
+            "follow": 6,
+            "body": {
+              "x": 344.50000000000284,
+              "y": 2096.3973082256057,
+              "r": 1805.9629702523546
+            }
+          },
+          "banner": {
+            "visible": true,
+            "rect": {
+              "x": 54,
+              "y": 54,
+              "width": 194,
+              "height": 48.15625,
+              "top": 54,
+              "right": 248,
+              "bottom": 102.15625,
+              "left": 54
+            },
+            "dismissed": false
+          },
+          "panels": [
+            {
+              "id": "hud",
+              "x0": 0,
+              "y0": 0,
+              "x1": 640,
+              "y1": 48
+            },
+            {
+              "id": "modules",
+              "x0": 0,
+              "y0": 52,
+              "x1": 49,
+              "y1": 350
+            },
+            {
+              "id": "layers",
+              "x0": 54,
+              "y0": 308,
+              "x1": 521.921875,
+              "y1": 354
+            },
+            {
+              "id": "first-decision",
+              "x0": 54,
+              "y0": 54,
+              "x1": 248,
+              "y1": 102.15625
+            }
+          ],
+          "commands": [
+            {
+              "type": "moveUnit",
+              "unitId": 24,
+              "targetAngle": 0.9609375
+            },
+            {
+              "type": "moveUnit",
+              "unitId": 24,
+              "targetAngle": 0.0078125
+            }
+          ],
+          "pending": 0,
+          "gestures": []
+        },
+        "hit": {
+          "x": 282.79451559137345,
+          "y": 211.4897496783915,
+          "fresh": false,
+          "surface": "view",
+          "pick": {
+            "kind": "trace",
+            "bodyId": 6,
+            "sector": 61,
+            "keys": [
+              "s6:61:0"
+            ]
+          }
+        }
+      },
+      "trace": {
+        "after": {
+          "hash": "10a6a4abbf84398d4f43e2d39de60a81c55a622784b4136a15a0451cbd0400f2",
+          "tick": 1260,
+          "speed": 0,
+          "selection": {
+            "kind": "trace",
+            "bodyId": 6,
+            "sector": 61,
+            "keys": [
+              "s6:61:0"
+            ]
+          },
+          "selectedUnit": null,
+          "targets": null,
+          "activeModule": null,
+          "drawer": {
+            "open": false,
+            "selected": null,
+            "scroll": 0,
+            "inert": false,
+            "covered": false,
+            "focus": false,
+            "className": "card"
+          },
+          "camera": {
+            "x": -67.57301776271004,
+            "y": 139.664044519521,
+            "rot": -11.889476550935871,
+            "zoom": 180.59629702523546,
+            "follow": 6,
+            "body": {
+              "x": 344.50000000000284,
+              "y": 2096.3973082256057,
+              "r": 1805.9629702523546
+            }
+          },
+          "banner": {
+            "visible": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "dismissed": false
+          },
+          "panels": [
+            {
+              "id": "hud",
+              "x0": 0,
+              "y0": 0,
+              "x1": 640,
+              "y1": 48
+            },
+            {
+              "id": "modules",
+              "x0": 0,
+              "y0": 52,
+              "x1": 49,
+              "y1": 350
+            },
+            {
+              "id": "layers",
+              "x0": 54,
+              "y0": 308,
+              "x1": 521.921875,
+              "y1": 354
+            },
+            {
+              "id": "card",
+              "x0": 376,
+              "y0": 82.875,
+              "x1": 606,
+              "y1": 308
+            }
+          ],
+          "commands": [
+            {
+              "type": "moveUnit",
+              "unitId": 24,
+              "targetAngle": 0.9609375
+            },
+            {
+              "type": "moveUnit",
+              "unitId": 24,
+              "targetAngle": 0.0078125
+            }
+          ],
+          "pending": 0,
+          "gestures": [
+            {
+              "type": "tap",
+              "at": {
+                "x": 282.7945251464844,
+                "y": 211.48974609375
+              },
+              "atMs": 2935.7000000001863
+            }
+          ]
+        },
+        "text": "Enerji yapısı · son bilinen\n\nSahibi: Borea (o sırada)\n\nYer: Home · s61\n\nSon gözlem: Gün 1 · 10:00 (11 sa önce)\n\nGörüş dışında: mevcut durum bilinmiyor.\n\nAyrıntı"
+      },
+      "ok": true
+    },
+    {
+      "id": "recall-fixture-k1-flow-863",
+      "profile": {
+        "seed": "k1-flow",
+        "population": 50000,
+        "sea": false
+      },
+      "width": 863,
+      "kind": "recall-fixture",
+      "errors": [],
+      "warnings": [],
+      "pendingStart": [
+        {
+          "seed": "k1-flow-preview-check",
+          "disabled": true,
+          "pending": true,
+          "previous": "jihzf3"
+        },
+        {
+          "seed": "k1-flow",
+          "disabled": true,
+          "pending": true,
+          "previous": "jihzf3"
+        }
+      ],
+      "fixture": {
+        "target": 61,
+        "home": 0,
+        "scout": 24,
+        "n": 64,
+        "owner": "Borea",
+        "body": 6
+      },
+      "beforeTrace": {
+        "before": {
+          "hash": "10a6a4abbf84398d4f43e2d39de60a81c55a622784b4136a15a0451cbd0400f2",
+          "tick": 1260,
+          "speed": 0,
+          "selection": null,
+          "selectedUnit": null,
+          "targets": null,
+          "activeModule": null,
+          "drawer": {
+            "open": false,
+            "selected": null,
+            "scroll": 0,
+            "inert": false,
+            "covered": false,
+            "focus": false,
+            "className": "card hidden"
+          },
+          "camera": {
+            "x": -67.5014785195202,
+            "y": 139.6937409612147,
+            "rot": -11.889476550935871,
+            "zoom": 248.7400774594614,
+            "follow": 6,
+            "body": {
+              "x": 456.0000000000041,
+              "y": 2802.6006918708003,
+              "r": 2487.4007745946137
+            }
+          },
+          "banner": {
+            "visible": true,
+            "rect": {
+              "x": 54,
+              "y": 54,
+              "width": 260.890625,
+              "height": 48.15625,
+              "top": 54,
+              "right": 314.890625,
+              "bottom": 102.15625,
+              "left": 54
+            },
+            "dismissed": false
+          },
+          "panels": [
+            {
+              "id": "hud",
+              "x0": 0,
+              "y0": 0,
+              "x1": 863,
+              "y1": 48
+            },
+            {
+              "id": "modules",
+              "x0": 0,
+              "y0": 52,
+              "x1": 49,
+              "y1": 350
+            },
+            {
+              "id": "layers",
+              "x0": 54,
+              "y0": 308,
+              "x1": 521.921875,
+              "y1": 354
+            },
+            {
+              "id": "first-decision",
+              "x0": 54,
+              "y0": 54,
+              "x1": 314.890625,
+              "y1": 102.15625
+            }
+          ],
+          "commands": [
+            {
+              "type": "moveUnit",
+              "unitId": 24,
+              "targetAngle": 0.9609375
+            },
+            {
+              "type": "moveUnit",
+              "unitId": 24,
+              "targetAngle": 0.0078125
+            }
+          ],
+          "pending": 0,
+          "gestures": []
+        },
+        "hit": {
+          "x": 371.18423801683196,
+          "y": 211.74718220018894,
+          "fresh": false,
+          "surface": "view",
+          "pick": {
+            "kind": "trace",
+            "bodyId": 6,
+            "sector": 61,
+            "keys": [
+              "s6:61:0"
+            ]
+          }
+        }
+      },
+      "trace": {
+        "after": {
+          "hash": "10a6a4abbf84398d4f43e2d39de60a81c55a622784b4136a15a0451cbd0400f2",
+          "tick": 1260,
+          "speed": 0,
+          "selection": {
+            "kind": "trace",
+            "bodyId": 6,
+            "sector": 61,
+            "keys": [
+              "s6:61:0"
+            ]
+          },
+          "selectedUnit": null,
+          "targets": null,
+          "activeModule": null,
+          "drawer": {
+            "open": false,
+            "selected": null,
+            "scroll": 0,
+            "inert": false,
+            "covered": false,
+            "focus": false,
+            "className": "card"
+          },
+          "camera": {
+            "x": -67.5014785195202,
+            "y": 139.6937409612147,
+            "rot": -11.889476550935871,
+            "zoom": 248.7400774594614,
+            "follow": 6,
+            "body": {
+              "x": 456.0000000000041,
+              "y": 2802.6006918708003,
+              "r": 2487.4007745946137
+            }
+          },
+          "banner": {
+            "visible": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "dismissed": false
+          },
+          "panels": [
+            {
+              "id": "hud",
+              "x0": 0,
+              "y0": 0,
+              "x1": 863,
+              "y1": 48
+            },
+            {
+              "id": "modules",
+              "x0": 0,
+              "y0": 52,
+              "x1": 49,
+              "y1": 350
+            },
+            {
+              "id": "layers",
+              "x0": 54,
+              "y0": 308,
+              "x1": 521.921875,
+              "y1": 354
+            },
+            {
+              "id": "card",
+              "x0": 599,
+              "y0": 82.875,
+              "x1": 829,
+              "y1": 308
+            }
+          ],
+          "commands": [
+            {
+              "type": "moveUnit",
+              "unitId": 24,
+              "targetAngle": 0.9609375
+            },
+            {
+              "type": "moveUnit",
+              "unitId": 24,
+              "targetAngle": 0.0078125
+            }
+          ],
+          "pending": 0,
+          "gestures": [
+            {
+              "type": "tap",
+              "at": {
+                "x": 371.1842346191406,
+                "y": 211.74717712402344
+              },
+              "atMs": 3158.8000000002794
+            }
+          ]
+        },
+        "text": "Enerji yapısı · son bilinen\n\nSahibi: Borea (o sırada)\n\nYer: Home · s61\n\nSon gözlem: Gün 1 · 10:00 (11 sa önce)\n\nGörüş dışında: mevcut durum bilinmiyor.\n\nAyrıntı"
+      },
+      "ok": true
+    },
+    {
+      "id": "recall-fixture-k1-sea-640",
+      "profile": {
+        "seed": "k1-sea",
+        "population": 3000,
+        "sea": true
+      },
+      "width": 640,
+      "kind": "recall-fixture",
+      "errors": [],
+      "warnings": [],
+      "pendingStart": [
+        {
+          "seed": "k1-sea-preview-check",
+          "disabled": true,
+          "pending": true,
+          "previous": "1937ir"
+        },
+        {
+          "seed": "k1-sea",
+          "disabled": true,
+          "pending": true,
+          "previous": "1937ir"
+        }
+      ],
+      "fixture": {
+        "target": 61,
+        "home": 0,
+        "scout": 23,
+        "n": 64,
+        "owner": "Borea",
+        "body": 6
+      },
+      "beforeTrace": {
+        "before": {
+          "hash": "7aac796b69ebce33dd139c451d66a3708c1b8670390d51b30d9fe2518c6644ae",
+          "tick": 1260,
+          "speed": 0,
+          "selection": null,
+          "selectedUnit": null,
+          "targets": null,
+          "activeModule": null,
+          "drawer": {
+            "open": false,
+            "selected": null,
+            "scroll": 0,
+            "inert": false,
+            "covered": false,
+            "focus": false,
+            "className": "card hidden"
+          },
+          "camera": {
+            "x": -67.1586990511379,
+            "y": 145.29896483615104,
+            "rot": -11.392402863695876,
+            "zoom": 180.59629702523546,
+            "follow": 6,
+            "body": {
+              "x": 344.49999999999784,
+              "y": 1894.729938244952,
+              "r": 1805.9629702523546
+            }
+          },
+          "banner": {
+            "visible": true,
+            "rect": {
+              "x": 54,
+              "y": 54,
+              "width": 194,
+              "height": 48.15625,
+              "top": 54,
+              "right": 248,
+              "bottom": 102.15625,
+              "left": 54
+            },
+            "dismissed": false
+          },
+          "panels": [
+            {
+              "id": "hud",
+              "x0": 0,
+              "y0": 0,
+              "x1": 640,
+              "y1": 48
+            },
+            {
+              "id": "modules",
+              "x0": 0,
+              "y0": 52,
+              "x1": 49,
+              "y1": 350
+            },
+            {
+              "id": "layers",
+              "x0": 54,
+              "y0": 308,
+              "x1": 521.921875,
+              "y1": 354
+            },
+            {
+              "id": "first-decision",
+              "x0": 54,
+              "y0": 54,
+              "x1": 248,
+              "y1": 102.15625
+            }
+          ],
+          "commands": [
+            {
+              "type": "moveUnit",
+              "unitId": 23,
+              "targetAngle": 0.9609375
+            },
+            {
+              "type": "moveUnit",
+              "unitId": 23,
+              "targetAngle": 0.0078125
+            }
+          ],
+          "pending": 0,
+          "gestures": []
+        },
+        "hit": {
+          "x": 284.9524808437435,
+          "y": 75.74139895942153,
+          "fresh": false,
+          "surface": "view",
+          "pick": {
+            "kind": "trace",
+            "bodyId": 6,
+            "sector": 61,
+            "keys": [
+              "s6:61:0"
+            ]
+          }
+        }
+      },
+      "trace": {
+        "after": {
+          "hash": "7aac796b69ebce33dd139c451d66a3708c1b8670390d51b30d9fe2518c6644ae",
+          "tick": 1260,
+          "speed": 0,
+          "selection": {
+            "kind": "trace",
+            "bodyId": 6,
+            "sector": 61,
+            "keys": [
+              "s6:61:0"
+            ]
+          },
+          "selectedUnit": null,
+          "targets": null,
+          "activeModule": null,
+          "drawer": {
+            "open": false,
+            "selected": null,
+            "scroll": 0,
+            "inert": false,
+            "covered": false,
+            "focus": false,
+            "className": "card"
+          },
+          "camera": {
+            "x": -67.1586990511379,
+            "y": 145.29896483615104,
+            "rot": -11.392402863695876,
+            "zoom": 180.59629702523546,
+            "follow": 6,
+            "body": {
+              "x": 344.49999999999784,
+              "y": 1894.729938244952,
+              "r": 1805.9629702523546
+            }
+          },
+          "banner": {
+            "visible": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            },
+            "dismissed": false
+          },
+          "panels": [
+            {
+              "id": "hud",
+              "x0": 0,
+              "y0": 0,
+              "x1": 640,
+              "y1": 48
+            },
+            {
+              "id": "modules",
+              "x0": 0,
+              "y0": 52,
+              "x1": 49,
+              "y1": 350
+            },
+            {
+              "id": "layers",
+              "x0": 54,
+              "y0": 308,
+              "x1": 521.921875,
+              "y1": 354
+            },
+            {
+              "id": "card",
+              "x0": 376,
+              "y0": 82.875,
+              "x1": 606,
+              "y1": 308
+            }
+          ],
+          "commands": [
+            {
+              "type": "moveUnit",
+              "unitId": 23,
+              "targetAngle": 0.9609375
+            },
+            {
+              "type": "moveUnit",
+              "unitId": 23,
+              "targetAngle": 0.0078125
+            }
+          ],
+          "pending": 0,
+          "gestures": [
+            {
+              "type": "tap",
+              "at": {
+                "x": 284.9524841308594,
+                "y": 75.74140167236328
+              },
+              "atMs": 3043.8000000002794
+            }
+          ]
+        },
+        "text": "Enerji yapısı · son bilinen\n\nSahibi: Borea (o sırada)\n\nYer: Home · s61\n\nSon gözlem: Gün 1 · 10:00 (11 sa önce)\n\nGörüş dışında: mevcut durum bilinmiyor.\n\nAyrıntı"
+      },
+      "ok": true
+    },
+    {
+      "id": "recall-fixture-k1-sea-863",
+      "profile": {
+        "seed": "k1-sea",
+        "population": 3000,
+        "sea": true
+      },
+      "width": 863,
+      "kind": "recall-fixture",
+      "errors": [],
+      "warnings": [],
+      "pendingStart": [
+        {
+          "seed": "k1-sea-preview-check",
+          "disabled": true,
+          "pending": true,
+          "previous": "va2ukf"
+        },
+        {
+          "seed": "k1-sea",
+          "disabled": true,
+          "pending": true,
+          "previous": "va2ukf"
+        }
+      ],
+      "fixture": {
+        "target": 61,
+        "home": 0,
+        "scout": 23,
+        "n": 64,
+        "owner": "Borea",
+        "body": 6
+      },
+      "ok": false,
+      "error": "page.waitForFunction: Timeout 9000ms exceeded.\n    at recall (/workspace/scratch/q104-candidate/bench/quality1-04-target-work/interaction.mjs:457:11)\n    at async file:///workspace/scratch/q104-candidate/bench/quality1-04-target-work/interaction.mjs:501:11"
+    }
+  ]
+}

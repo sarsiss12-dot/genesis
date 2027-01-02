@@ -1,0 +1,270 @@
+{
+  "when": "2027-01-01T20:32:17.839Z",
+  "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "parts": [
+    "yas"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "yas 863x360 mekanik: the trial of a planet answers with a way",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~136 gün · uygun pencere ~49 gün sonra: araç o zamana kadar evde bekler · inişten sonra 4.027 kg itici kalır"
+    },
+    {
+      "name": "yas 863x360 mekanik: stock on landing and the days it lasts are said",
+      "ok": true,
+      "detail": "İnişte depoda 1,31 t besin, 906 kg sıvı: 8 kişiye ~205 gün yeter"
+    },
+    {
+      "name": "yas 863x360 mekanik: its use is said for each person, and what a power cut does to it",
+      "ok": true,
+      "detail": "Günde 6,4 kg besin, 3,6 kg sıvı (kişi başına 0,8 ve 0,45 kg). Elektrik kesilirse bahçe ve geri kazanım durur: günde 8 kg besin, 24 kg sıvı"
+    },
+    {
+      "name": "yas 863x360 mekanik: the next supply ship: earliest take-off and arrival, and that it is no promise",
+      "ok": true,
+      "detail": "Bundan sonraki ikmal en erken ~402 gün sonra kalkar, ~540 gün sonra varır (bugünkü hesap, söz değildir)"
+    },
+    {
+      "name": "yas 863x360 mekanik: between planets the stock ends before that ship, and what bridges it is named in ships",
+      "ok": true,
+      "detail": "⚠ Stok ondan ~151 gün önce biter. Köprü için 1,2 t besin, 510 kg sıvı daha gerekir: aynı pencereye ~1 ikmal gemisi. Yerleşimcilerle birlikte hazırlayın"
+    },
+    {
+      "name": "yas 863x360 mekanik: the part the kit is kept up with is reckoned too",
+      "ok": true,
+      "detail": "Kit bakımı: 1 t bileşen ile kit ~500 gün çalışır"
+    },
+    {
+      "name": "yas 863x360 mekanik: the first kit is full, and why a second one is needed is said before",
+      "ok": true,
+      "detail": "İlk kit 8 yatak ve 80 t depo verir; bu 8 kişiyle doludur. Doğum ve komşu karo (140 t malzeme) için sonra ikinci bir habitat seferi gerekir."
+    },
+    {
+      "name": "yas 863x360 mekanik: nobody was near that planet: that the owners of its ground are not known is said",
+      "ok": true,
+      "detail": "Planet 2 yalnız uzaktan haritalandı: karoların sahibi bilinmiyor. Başkasının karosuna inen kit kurulamaz ve yolcular orada kalır. Önce yörünge sondası gönderin."
+    },
+    {
+      "name": "yas 863x360 mekanik: one tap from there sets up the probe that goes first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 863x360 mekanik: HUD 70%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"task-target 68x21\",\"task-change 47x21\",\"settle-auto 61x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-folk-less 27x24\",\"settle-folk-more 27x24\",\"settle-food-less 27x24\",\"settle-food-more 27x24\",\"settle-liquid-less 27x24\",\"settle-liquid-more 27x24\",\"settle-cargo-components-less 27x24\",\"settle-cargo-components-more 27x24\",\"settle-try 55x21\",\"undefined 56x21\",\"undefined 66x21\",\"undefined 85x21\",\"undefined 63x21\",\"undefined 121x21\",\"settle-scout 103x21\",\"settle-start 66x21\",\"settle-close 43x21\"]}"
+    },
+    {
+      "name": "yas 863x360 mekanik: HUD 100%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 863x360 mekanik: HUD 120%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 863x360 mekanik: to a moon the next ship is in time",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~8 sa · inişten sonra 6.252 kg itici kalır | ✓ Stok ona yeter: ~280 gün pay kalır"
+    },
+    {
+      "name": "yas 863x360 mekanik: the settlement stands",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 863x360 mekanik: its card tells the next window and what is in the larder now",
+      "ok": true,
+      "detail": "Bugün depoda 1,78 t besin, 1,25 t sıvı: 8 kişiye ~278 gün yeter | Şimdi hazırlanan bir ikmal en erken ~1 saat sonra kalkar, ~10 saat sonra varır (bugünkü hesap, söz değildir)"
+    },
+    {
+      "name": "yas 863x360 mekanik: growth: beds, room, material and tile stand in the order they can be had",
+      "ok": true,
+      "detail": "○ Yatak 8/8: dolu, doğum olmaz. Ek habitat +8 yatak getirir | ○ Depo 80 t (kit 80 t): komşu karo için 140 t bir arada durmalı. Ek habitat +80 t, depo binası da yer açar | ○ Malzeme 120 t silikat (taş), 20 t yapısal alaşım: eksik 120 t silikat (taş), 20 t yapısal alaşım. Kit kazar, tezgâhı demir ve karbondan çelik yapar; gerisini ikmal getirir"
+    },
+    {
+      "name": "yas 863x360 mekanik: it stays open while the game goes on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 863x360 mekanik: its buttons can be hit and nothing is cut off",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 863x360 mekanik: a supply trip shows what the stock will be once it is there",
+      "ok": true,
+      "detail": "✓ İkmal gemisi · yol ~10 sa · inişten sonra 3.144 kg itici kalır | Bu ikmal inince depoda 1,77 t besin, 1,24 t sıvı: 8 kişiye ~277 gün yeter"
+    },
+    {
+      "name": "yas 863x360 mekanik: one more habitat: the same voyage form with this body and this job chosen",
+      "ok": true,
+      "detail": "⌂ Yerleşim · Home I"
+    },
+    {
+      "name": "yas 863x360 mekanik: it is told that this kit adds beds and room",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~10 sa · inişten sonra 6.476 kg itici kalır | Bu kit 8 yatak ve 80 t depo ekler: doğuma ve komşu karoya yer açar."
+    },
+    {
+      "name": "yas 863x360 mekanik: it stands beside the first: one tile, two kits",
+      "ok": true,
+      "detail": "{\"two\":[[4,2,16]],\"open\":null}"
+    },
+    {
+      "name": "yas 863x360 mekanik: now there are free beds for children, or the people of the second ship fill them; the depot takes what a tile costs",
+      "ok": true,
+      "detail": "○ Yatak 16/16: dolu, doğum olmaz. Ek habitat +8 yatak getirir | ✓ Depo 160 t (kit 160 t): komşu karo için 140 t bir arada durmalı"
+    },
+    {
+      "name": "yas 863x360 mekanik: with room and material the neighbouring tile can be taken",
+      "ok": true,
+      "detail": "s3 karosunda karakol kur"
+    },
+    {
+      "name": "yas 863x360 mekanik: the people there work for it, and the tile is theirs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 863x360 mekanik: no script error",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yas 640x360 biyo: the trial of a planet answers with a way",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~142 gün · uygun pencere ~42 gün sonra: araç o zamana kadar evde bekler · inişten sonra 1.782 kg itici kalır"
+    },
+    {
+      "name": "yas 640x360 biyo: stock on landing and the days it lasts are said",
+      "ok": true,
+      "detail": "İnişte depoda 867 kg besin, 580 kg sıvı: 8 kişiye ~121 gün yeter"
+    },
+    {
+      "name": "yas 640x360 biyo: its use is said for each person, and what a power cut does to it",
+      "ok": true,
+      "detail": "Günde 4,4 kg besin, 4,8 kg sıvı (kişi başına 0,55 ve 0,6 kg). Elektrik kesilirse bahçe ve geri kazanım durur: günde 8 kg besin, 24 kg sıvı"
+    },
+    {
+      "name": "yas 640x360 biyo: the next supply ship: earliest take-off and arrival, and that it is no promise",
+      "ok": true,
+      "detail": "Bundan sonraki ikmal en erken ~402 gün sonra kalkar, ~541 gün sonra varır (bugünkü hesap, söz değildir)"
+    },
+    {
+      "name": "yas 640x360 biyo: between planets the stock ends before that ship, and what bridges it is named in ships",
+      "ok": true,
+      "detail": "⚠ Stok ondan ~236 gün önce biter. Köprü için 850 kg besin, 1,29 t sıvı daha gerekir: aynı pencereye ~1 ikmal gemisi. Yerleşimcilerle birlikte hazırlayın"
+    },
+    {
+      "name": "yas 640x360 biyo: the part the kit is kept up with is reckoned too",
+      "ok": true,
+      "detail": "⚠ Kit bakımı: 0 t endüstriyel biyokütle ile kit ~333 gün çalışır; sonraki ikmalden önce durur, yüke en az 1 t ekleyin"
+    },
+    {
+      "name": "yas 640x360 biyo: the first kit is full, and why a second one is needed is said before",
+      "ok": true,
+      "detail": "İlk kit 8 yatak ve 80 t depo verir; bu 8 kişiyle doludur. Doğum ve komşu karo (140 t malzeme) için sonra ikinci bir habitat seferi gerekir."
+    },
+    {
+      "name": "yas 640x360 biyo: nobody was near that planet: that the owners of its ground are not known is said",
+      "ok": true,
+      "detail": "Planet 2 yalnız uzaktan haritalandı: karoların sahibi bilinmiyor. Başkasının karosuna inen kit kurulamaz ve yolcular orada kalır. Önce yörünge sondası gönderin."
+    },
+    {
+      "name": "yas 640x360 biyo: one tap from there sets up the probe that goes first",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 640x360 biyo: HUD 70%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[\"task-target 68x21\",\"task-change 47x21\",\"settle-auto 61x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-site 28x21\",\"settle-folk-less 27x24\",\"settle-folk-more 27x24\",\"settle-food-less 27x24\",\"settle-food-more 27x24\",\"settle-liquid-less 27x24\",\"settle-liquid-more 27x24\",\"settle-try 55x21\",\"undefined 56x21\",\"undefined 66x21\",\"undefined 115x21\",\"undefined 51x21\",\"undefined 66x21\",\"settle-scout 103x21\",\"settle-start 66x21\",\"settle-close 43x21\"]}"
+    },
+    {
+      "name": "yas 640x360 biyo: HUD 100%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 640x360 biyo: HUD 120%: the lines fit, nothing is cut off at the side, every button can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 640x360 biyo: to a moon the next ship is in time",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~9 sa · inişten sonra 2.484 kg itici kalır | ✓ Stok ona yeter: ~261 gün pay kalır"
+    },
+    {
+      "name": "yas 640x360 biyo: the settlement stands",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 640x360 biyo: its card tells the next window and what is in the larder now",
+      "ok": true,
+      "detail": "Bugün depoda 1,77 t besin, 1,24 t sıvı: 8 kişiye ~259 gün yeter | Şimdi hazırlanan bir ikmal en erken ~1 saat sonra kalkar, ~9 saat sonra varır (bugünkü hesap, söz değildir)"
+    },
+    {
+      "name": "yas 640x360 biyo: growth: beds, room, material and tile stand in the order they can be had",
+      "ok": true,
+      "detail": "○ Yatak 8/8: dolu, doğum olmaz. Ek habitat +8 yatak getirir | ○ Depo 80 t (kit 80 t): komşu karo için 140 t bir arada durmalı. Ek habitat +80 t, depo binası da yer açar | ○ Malzeme 120 t silikat (taş), 20 t yapısal alaşım: eksik 120 t silikat (taş), 20 t yapısal alaşım. Kit kazar, tezgâhı demir ve karbondan çelik yapar; gerisini ikmal getirir"
+    },
+    {
+      "name": "yas 640x360 biyo: it stays open while the game goes on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 640x360 biyo: its buttons can be hit and nothing is cut off",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "yas 640x360 biyo: a supply trip shows what the stock will be once it is there",
+      "ok": true,
+      "detail": "✓ İkmal gemisi · yol ~10 sa · inişten sonra 1.498 kg itici kalır | Bu ikmal inince depoda 1,77 t besin, 1,24 t sıvı: 8 kişiye ~258 gün yeter"
+    },
+    {
+      "name": "yas 640x360 biyo: one more habitat: the same voyage form with this body and this job chosen",
+      "ok": true,
+      "detail": "⌂ Yerleşim · Home I"
+    },
+    {
+      "name": "yas 640x360 biyo: it is told that this kit adds beds and room",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~10 sa · inişten sonra 2.433 kg itici kalır | Bu kit 8 yatak ve 80 t depo ekler: doğuma ve komşu karoya yer açar."
+    },
+    {
+      "name": "yas 640x360 biyo: it stands beside the first: one tile, two kits",
+      "ok": true,
+      "detail": "{\"two\":[[7,2,16]],\"open\":null}"
+    },
+    {
+      "name": "yas 640x360 biyo: now there are free beds for children, or the people of the second ship fill them; the depot takes what a tile costs",
+      "ok": true,
+      "detail": "○ Yatak 16/16: dolu, doğum olmaz. Ek habitat +8 yatak getirir | ✓ Depo 160 t (kit 160 t): komşu karo için 140 t bir arada durmalı"
+    },
+    {
+      "name": "yas 640x360 biyo: with room and material the neighbouring tile can be taken",
+      "ok": true,
+      "detail": "s6 karosunda karakol kur"
+    },
+    {
+      "name": "yas 640x360 biyo: the people there work for it, and the tile is theirs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yas 640x360 biyo: no script error",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

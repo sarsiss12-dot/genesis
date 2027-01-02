@@ -1,0 +1,190 @@
+{
+  "when": "2027-01-01T20:29:49.125Z",
+  "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "parts": [
+    "kolnat"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "kolnat 863x360 karasal mekanik: an ordinary start: one colony, no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"places\":1,\"voyages\":0,\"tech\":false}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: an ordinary start: one colony, no craft, no voyage, no research for it",
+      "ok": true,
+      "detail": "{\"craft\":0,\"places\":1,\"voyages\":0,\"tech\":false}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the sky card leads to the voyage form with this body chosen",
+      "ok": true,
+      "detail": "⌂ Yerleşim · Home I | Bilinmiyor · uydunuz · 83.140 km"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: what was not measured is called unknown, and missing technology leads to the tree",
+      "ok": true,
+      "detail": "Bilinmiyor · uydunuz · 83.140 km | Sıcaklığı ve havası ölçülmedi. | Kilitli: Yörünge prensibi araştırılmalı. ⌬ Yörünge prensibi"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the sky card leads to the voyage form with this body chosen",
+      "ok": true,
+      "detail": "⌂ Yerleşim · Home I | Bilinmiyor · uydunuz · 83.140 km"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: what was not measured is called unknown, and missing technology leads to the tree",
+      "ok": true,
+      "detail": "Bilinmiyor · uydunuz · 83.140 km | Sıcaklığı ve havası ölçülmedi. | Kilitli: Deneysel biyoloji araştırılmalı. ⌬ Deneysel biyoloji"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the moon is judged from what was measured",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır · uydunuz · 83.140 km · Çekim 1,8 m/s² Sıcaklık ~190 K Hava yok Sıvı yüzeyde yok Işık %26 Gece ~33 sa"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the way is flown beforehand: ship, hours, reserve, one way",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~12 sa · inişten sonra 3.367 kg itici kalır | Yaşam desteği 225 gün, yol 0,5 gün: yedek 224 gün | Evden: 8 kişi · kabin için 1,6 t besin ve 960 kg sıvı (1.600 kişi-gün; döngü sıvının beşte dördünü geri kazanır) · ambara 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 3 t bileşen | Gemi (4.520 iş-saat, 500 t itici): 31 yapısal alaşım17 bileşen2 iletken tel"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: it does not start before the risk is agreed to",
+      "ok": true,
+      "detail": "önce riski onaylayın"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: one order stands for the whole trip",
+      "ok": true,
+      "detail": "{\"id\":4628,\"job\":\"settle\",\"from\":6,\"to\":7,\"bp\":1,\"folk\":8,\"food\":200,\"liquid\":100,\"cargo\":{\"components\":3}}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: nothing was founded by the order itself",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the card tells what it does now",
+      "ok": true,
+      "detail": "▸ kalkışta"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: settlers and load are in the ship, not in the books of home",
+      "ok": true,
+      "detail": "{\"folk\":8,\"cargo\":{\"components\":3},\"larder\":{\"food\":200,\"liquid\":100}}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: landed is not founded: the tile is nobody's until the kit stands",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: its card on the ground shows the kit being set up",
+      "ok": true,
+      "detail": "Kit kuruluyor · %4 | Araçta: 8 yolcu · 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 3 t bileşen"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: people live there; what they have is what was carried",
+      "ok": true,
+      "detail": "{\"far\":{\"people\":8,\"sector\":0,\"camp\":{\"part\":\"s_homekit\",\"n\":1,\"wh\":46900,\"up\":1000,\"wear\":15,\"kg\":0,\"bench\":0,\"wait\":\"bu karoda kazılacak cevher yok\"},\"food\":1648,\"liquid\":1,\"stock\":{\"components\":3},\"health\":920},\"log\":{\"now\":1037,\"first\":50,\"observatory\":124,\"measured\":340,\"orbit\":342,\"exobio\":363,\"read\":533,\"pad\":696,\"built\":719,\"away\":878,\"landed\":891,\"works\":892,\"founded\":915,\"done\":917,\"settled\":1037}}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: nobody vanished on the way: births at home aside, all are counted",
+      "ok": true,
+      "detail": "{\"before\":549541,\"now\":575481}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the settlement has a card of its own: people, life support, days of supply, power, depot, work, route",
+      "ok": true,
+      "detail": "⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,76 t (1.755 tayın) · ~274 gün yeter Sıvı 1,23 t · ~342 gün yeter Enerji batarya 46,9/48 kWh · güneşte doluyor Bakım aşınma %2 Depo 3/80 t · 3 bileşen Kazı s0 kazı: bu karoda kazılacak cevher yok İnşaat iş yok Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Yerleşim kiti · s0 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: the way to the tile shows the local figures of the settlement in the bar",
+      "ok": true,
+      "detail": "{\"local\":{\"body\":7},\"bar\":{\"scope\":\"Kapsam: yerel (Home I) — değiştir\",\"pop\":\"YEREL +0 kW 3 t 1,6k 8 2,9k Gün 44 · 05:12 1×\"}}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: no store below zero, no crisis at home",
+      "ok": true,
+      "detail": "{\"now\":1037,\"first\":50,\"observatory\":124,\"measured\":340,\"orbit\":342,\"exobio\":363,\"read\":533,\"pad\":696,\"built\":719,\"away\":878,\"landed\":891,\"works\":892,\"founded\":915,\"done\":917,\"settled\":1037}"
+    },
+    {
+      "name": "kolnat 863x360 karasal mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the moon is judged from what was measured",
+      "ok": true,
+      "detail": "Kapalı habitatla yaşanır · uydunuz · 83.140 km · Çekim 1,8 m/s² Sıcaklık ~190 K Hava yok Sıvı yüzeyde yok Işık %26 Gece ~33 sa"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the way is flown beforehand: ship, hours, reserve, one way",
+      "ok": true,
+      "detail": "✓ Yerleşim gemisi · yol ~13 sa · inişten sonra 1.608 kg itici kalır | Yaşam desteği 214 gün, yol 0,5 gün: yedek 213 gün | Evden: 8 kişi · kabin için 2,8 t besin ve 1,68 t sıvı (2.800 kişi-gün; döngü sıvının beşte dördünü geri kazanır), canlı gemininki içinde · ambara 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 1 t endüstriyel biyokütle | Gemi (5.280 iş-saat, 520 t itici): 78 endüstriyel biyokütle9 karbon2 bileşen5 silikat (taş)"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: it does not start before the risk is agreed to",
+      "ok": true,
+      "detail": "önce riski onaylayın"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: one order stands for the whole trip",
+      "ok": true,
+      "detail": "{\"id\":8778,\"job\":\"settle\",\"from\":6,\"to\":7,\"bp\":1,\"folk\":8,\"food\":200,\"liquid\":100,\"cargo\":{\"biomass\":1}}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: nothing was founded by the order itself",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the card tells what it does now",
+      "ok": true,
+      "detail": "▸ kalkışta"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: settlers and load are in the ship, not in the books of home",
+      "ok": true,
+      "detail": "{\"folk\":8,\"cargo\":{\"biomass\":1},\"larder\":{\"food\":200,\"liquid\":100}}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: landed is not founded: the tile is nobody's until the kit stands",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: its card on the ground shows the kit being set up",
+      "ok": true,
+      "detail": "Kit kuruluyor · %2 | Araçta: 8 yolcu · 200 tayın (200 kg) · 300 kg yaşam sıvısı (100 kişi-gün) · 1 t endüstriyel biyokütle"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: people live there; what they have is what was carried",
+      "ok": true,
+      "detail": "{\"far\":{\"people\":8,\"sector\":0,\"camp\":{\"part\":\"o_seedkit\",\"n\":1,\"wh\":31280,\"up\":1000,\"wear\":15,\"kg\":0,\"bench\":0,\"wait\":\"bu karoda kazılacak cevher yok\"},\"food\":1648,\"liquid\":1,\"stock\":{\"biomass\":1},\"health\":920},\"log\":{\"now\":2643,\"first\":181,\"observatory\":222,\"measured\":369,\"orbit\":369,\"exobio\":389,\"read\":1770,\"pad\":1928,\"built\":1964,\"away\":2432,\"landed\":2472,\"works\":2472,\"founded\":2521,\"done\":2523,\"settled\":2643}}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: nobody vanished on the way: births at home aside, all are counted",
+      "ok": true,
+      "detail": "{\"before\":618300,\"now\":645308}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the settlement has a card of its own: people, life support, days of supply, power, depot, work, route",
+      "ok": true,
+      "detail": "⌂ Home I Acil bir ihtiyacı yok Kişi 8 · iş gücü 4 · 8 kapalı yer Yaşam kapalı habitat çalışıyor · sağlık %92 Besin 1,75 t (1.748 tayın) · ~397 gün yeter Sıvı 1,22 t · ~253 gün yeter Enerji batarya 31,3/32 kWh · güneşte doluyor Bakım aşınma %2 Depo 1/80 t · 1 endüstriyel biyokütle Kazı s0 kazı: bu karoda kazılacak cevher yok İnşaat iş yok Eksik 1 t endüstriyel biyokütle Rota yolda araç yok Karoya git › İkmal gönder… Sonraki ikmal ne zaman? Büyüme: sıradaki adımlar Habitat tohumu · s0 kazı: bu karoda kazılacak cevher yok Kazıyı durdur Karoyu bırak"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: the way to the tile shows the local figures of the settlement in the bar",
+      "ok": true,
+      "detail": "{\"local\":{\"body\":7},\"bar\":{\"scope\":\"Kapsam: yerel (Home I) — değiştir\",\"pop\":\"YEREL +0 kW 1 t 1,6k 8 3,8k Gün 111 · 03:12 1×\"}}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: no store below zero, no crisis at home",
+      "ok": true,
+      "detail": "{\"now\":2643,\"first\":181,\"observatory\":222,\"measured\":369,\"orbit\":369,\"exobio\":389,\"read\":1770,\"pad\":1928,\"built\":1964,\"away\":2432,\"landed\":2472,\"works\":2472,\"founded\":2521,\"done\":2523,\"settled\":2643}"
+    },
+    {
+      "name": "kolnat 640x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

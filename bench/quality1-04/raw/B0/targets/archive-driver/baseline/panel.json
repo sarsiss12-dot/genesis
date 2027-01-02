@@ -1,0 +1,390 @@
+{
+  "revision": "e3c3142dd71e77d68dcfc6bced50e334ef0e7f58",
+  "chromium": "156.0.8078.79",
+  "tests": [
+    {
+      "width": 640,
+      "height": 360,
+      "hud": 70,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 294.40625,
+          "y": 44.390625,
+          "width": 28,
+          "height": 28,
+          "top": 44.390625,
+          "right": 322.40625,
+          "bottom": 72.390625,
+          "left": 294.40625
+        },
+        "points": [
+          {
+            "x": 308.40625,
+            "y": 58.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 298.40625,
+            "y": 48.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 318.40625,
+            "y": 68.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "card",
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 416,
+      "selectionRestored": true
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "hud": 100,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 579,
+          "y": 63,
+          "width": 40,
+          "height": 40,
+          "top": 63,
+          "right": 619,
+          "bottom": 103,
+          "left": 579
+        },
+        "points": [
+          {
+            "x": 599,
+            "y": 83,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 583,
+            "y": 67,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 615,
+            "y": 99,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 434,
+      "selectionRestored": true
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "hud": 120,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 567,
+          "y": 75.390625,
+          "width": 48,
+          "height": 48,
+          "top": 75.390625,
+          "right": 615,
+          "bottom": 123.390625,
+          "left": 567
+        },
+        "points": [
+          {
+            "x": 591,
+            "y": 99.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 571,
+            "y": 79.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 611,
+            "y": 119.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 383,
+      "selectionRestored": true
+    },
+    {
+      "width": 863,
+      "height": 360,
+      "hud": 70,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 294.40625,
+          "y": 44.390625,
+          "width": 28,
+          "height": 28,
+          "top": 44.390625,
+          "right": 322.40625,
+          "bottom": 72.390625,
+          "left": 294.40625
+        },
+        "points": [
+          {
+            "x": 308.40625,
+            "y": 58.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 298.40625,
+            "y": 48.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 318.40625,
+            "y": 68.390625,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "card",
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 557,
+      "selectionRestored": true
+    },
+    {
+      "width": 863,
+      "height": 360,
+      "hud": 100,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 421,
+          "y": 63,
+          "width": 40,
+          "height": 40,
+          "top": 63,
+          "right": 461,
+          "bottom": 103,
+          "left": 421
+        },
+        "points": [
+          {
+            "x": 441,
+            "y": 83,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 425,
+            "y": 67,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 457,
+            "y": 99,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "card",
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 588,
+      "selectionRestored": true
+    },
+    {
+      "width": 863,
+      "height": 360,
+      "hud": 120,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 505.40625,
+          "y": 75.390625,
+          "width": 48,
+          "height": 48,
+          "top": 75.390625,
+          "right": 553.40625,
+          "bottom": 123.390625,
+          "left": 505.40625
+        },
+        "points": [
+          {
+            "x": 529.40625,
+            "y": 99.390625,
+            "contained": false,
+            "owner": "card"
+          },
+          {
+            "x": 509.40625,
+            "y": 79.390625,
+            "contained": false,
+            "owner": "card"
+          },
+          {
+            "x": 549.40625,
+            "y": 119.390625,
+            "contained": false,
+            "owner": "card"
+          }
+        ]
+      },
+      "openSides": [
+        "card",
+        "economy-panel"
+      ],
+      "closed": false,
+      "error": "locator.tap: Timeout 6500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#economy-panel .close').first()\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"close\" aria-label=\"Kapat\">✕</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <strong>Home · s3</strong> from <div id=\"card\" data-role=\"card\" class=\"card tile\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <strong>Home · s3</strong> from <div id=\"card\" data-role=\"card\" class=\"card tile\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    7 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <strong>Home · s3</strong> from <div id=\"card\" data-role=\"card\" class=\"card tile\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n",
+      "tapMs": 6503,
+      "selectionRestored": true
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "hud": 100,
+      "auditDriver": false,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 421,
+          "y": 63,
+          "width": 40,
+          "height": 40,
+          "top": 63,
+          "right": 461,
+          "bottom": 103,
+          "left": 421
+        },
+        "points": [
+          {
+            "x": 441,
+            "y": 83,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 425,
+            "y": 67,
+            "contained": true,
+            "owner": "economy-panel"
+          },
+          {
+            "x": 457,
+            "y": 99,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "card",
+        "economy-panel"
+      ],
+      "closed": true,
+      "tapMs": 406,
+      "selectionRestored": true
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "hud": 100,
+      "auditDriver": true,
+      "seed": "k1-sea",
+      "population": 3000,
+      "errors": [],
+      "hit": {
+        "bounds": {
+          "x": 579,
+          "y": 63,
+          "width": 40,
+          "height": 40,
+          "top": 63,
+          "right": 619,
+          "bottom": 103,
+          "left": 579
+        },
+        "points": [
+          {
+            "x": 599,
+            "y": 83,
+            "contained": false,
+            "owner": "card"
+          },
+          {
+            "x": 583,
+            "y": 67,
+            "contained": false,
+            "owner": "card"
+          },
+          {
+            "x": 615,
+            "y": 99,
+            "contained": true,
+            "owner": "economy-panel"
+          }
+        ]
+      },
+      "openSides": [
+        "card",
+        "economy-panel"
+      ],
+      "closed": false,
+      "error": "locator.tap: Timeout 6500ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#economy-panel .close').first()\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"close\" aria-label=\"Kapat\">✕</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div id=\"card\" data-role=\"card\" class=\"card tile\">…</div> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div id=\"card\" data-role=\"card\" class=\"card tile\">…</div> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    9 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div id=\"card\" data-role=\"card\" class=\"card tile\">…</div> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n",
+      "tapMs": 6501,
+      "selectionRestored": false
+    }
+  ]
+}

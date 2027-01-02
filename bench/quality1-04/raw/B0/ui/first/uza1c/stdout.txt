@@ -1,0 +1,442 @@
+
+> genesis@0.0.1 e2e
+> node e2e/run.mjs ui
+
+PASS  uza1c ramp-640x360 mechanical: the capsule says it cannot rise by itself  (Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.)
+PASS  uza1c ramp-640x360 mechanical: four ways side by side  (Fırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı
+Fırlatma rampası
+✗ uygun değil
+itki bu gövdenin yerçekimine yetmiyor
+bu sektörde fırlatma rampası yok
+Kapsül rampası
+✓ uygun
+11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t
+Kur (s8)
+
+Yatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~2 gün
+
+Elektromanyetik fırlatıcı
+✓ uygun
+12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t
+Rampa gerekir (karada)
+Tendon mancınığı
+✓ uygun
+9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t
+Biyolaboratuvar gerekir)
+PASS  uza1c rail-863x360 mechanical: the capsule says it cannot rise by itself  (Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.)
+PASS  uza1c ramp-640x360 mechanical: the comparison fits the screen  ({"ok":true,"left":54,"right":412.796875,"top":52,"bottom":306,"scroll":357,"client":357})
+PASS  uza1c ramp-640x360 mechanical: the launcher is built (40 h)  (Kapsül rampası
+✓ uygun
+11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t
+kurulu: s8)
+PASS  uza1c cata-863x360 biological: the capsule says it cannot rise by itself  (Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.)
+PASS  uza1c ramp-640x360 mechanical: the capsule is built (5 h)  (✓ · Üretim
+Üret (s8))
+PASS  uza1c rail-863x360 mechanical: four ways side by side  (Fırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı
+Fırlatma rampası
+✗ uygun değil
+itki bu gövdenin yerçekimine yetmiyor
+kurulu: s8
+Kapsül rampası
+✓ uygun
+11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t
+Kur (s8)
+
+Yatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~2 gün
+
+Elektromanyetik fırlatıcı
+✓ uygun
+12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t
+Kur (s8)
+
+Yatırım: 400 silikat (taş)160 yapısal alaşım120 iletken tel40 bileşen30 dayanımlı alaşım12 yarı iletken16 enerji hücresi · ~11 gün
+
+Tendon mancınığı
+✓ uygun
+9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t
+Biyolaboratuvar gerekir)
+PASS  uza1c rail-863x360 mechanical: the comparison fits the screen  ({"ok":true,"left":54,"right":460,"top":52,"bottom":306,"scroll":404,"client":404})
+PASS  uza1c cata-863x360 biological: four ways side by side  (Fırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı
+Fırlatma rampası
+✗ uygun değil
+itki bu gövdenin yerçekimine yetmiyor
+bu sektörde fırlatma rampası yok
+Kapsül rampası
+✓ uygun
+11 t endüstriyel biyokütle · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 1,8 t
+Kur (s8)
+
+Yatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~2 gün
+
+Elektromanyetik fırlatıcı
+✓ uygun
+12 t endüstriyel biyokütle · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,9 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,6 t
+Rampa gerekir (karada)
+Tendon mancınığı
+✓ uygun
+9 t endüstriyel biyokütle · 2 km/s ile atar, ivme 1000 m/s² · atış başına 7 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,6 t
+Kur (s3)
+
+Yatırım: 60 silikat (taş)10 karbon90 endüstriyel biyokütle · ~3 gün)
+PASS  uza1c cata-863x360 biological: the comparison fits the screen  ({"ok":true,"left":54,"right":460,"top":52,"bottom":306,"scroll":404,"client":404})
+PASS  uza1c rail-863x360 mechanical: the launcher is built (213 h)  (Elektromanyetik fırlatıcı
+✓ uygun
+12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t
+kurulu: s8)
+PASS  uza1c rail-863x360 mechanical: the capsule is built (5 h)  (✓ · Üretim
+Üret (s8))
+PASS  uza1c cata-863x360 biological: the launcher is built (79 h)  (Tendon mancınığı
+✓ uygun
+9 t endüstriyel biyokütle · 2 km/s ile atar, ivme 1000 m/s² · atış başına 7 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,6 t
+kurulu: s3)
+PASS  uza1c cata-863x360 biological: the capsule is built (15 h)  (✓ · Üretim
+Üret (s3))
+PASS  uza1c rail-863x360 mechanical: the bank fills from the grid  (5 · Hazır araçlar (1)
+Fırlatma kapsülü r1 #1182
+s8 · elektromanyetik fırlatıcı ile kalkış emri verildi
+enerji bankası doluyor: %4
+Kalkışı durdur)
+PASS  uza1c cata-863x360 biological: thrown (20 h)  (⛏ Asteroit maden görevleri ›
+⌂ Yerleşimler ve seferler ›
+✓ · Araştırma
+Basit fırlatma araştırması biliniyor.
+✓ · Tasarım
+İlk sonda
+Fırlatma kapsülü r1
+Hazır uzay araçları ve kendi tasarımın
+Hedef
+Home yörüngesi
+Yük (t)
+Hazır araçları dene
+Yörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.
+Yörünge sondası
+ucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez
+Bunu kullan
+Düzenle
+İniş sondası
+ayaklı insansız sonda: kalkış karnı yörüngede kopar, hafif gövde bir uyduya iner; tek yönlüdür
+Bunu kullan
+Düzenle
+Gidiş dönüş gemisi
+gidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir
+Bunu kullan
+Düzenle
+Eve inen gemi
+gidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner
+Bunu kullan
+Düzenle
+Yük ve aktarma aracı
+yük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır
+Bunu kullan
+Düzenle
+Asteroit tarama sondası
+asteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür
+Bunu kullan
+Düzenle
+Asteroit madencisi
+insansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir
+Bunu kullan
+Düzenle
+Mürettebatlı iniş aracı
+iki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt
+Bunu kullan
+Düzenle
+Fırlatma kapsülü
+küçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar
+Bunu kullan
+Düzenle
+Yerleşim gemisi
+yerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur
+Bunu kullan
+Düzenle
+Maden karakolu gemisi
+insansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür
+Bunu kullan
+Düzenle
+İkmal gemisi
+ikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir
+Bunu kullan
+Düzenle
+
+Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.
+
+kuru 1,6 t + kumanya 0,6 t + itici 12 t (endüstriyel biyokütle) · Δv 9 km/s · uzayda 120 kN; yerden kendi kalkamaz · enerji: tüketim 9 W, batarya 6 kWh, burada ortalama üretim 186 W → süresiz · yaşam desteği: canlı araç, 60 gün kumanya (0,6 t: 360 kişi-gün besin ve sıvı kalkışta koloninin stokundan alınır)
+
+Ayrıntı
+
+Malzeme: 10 endüstriyel biyokütle2 silikat (taş)1 bileşen · 860 işçi-saat
+
+İtici (rampada dolar): 12 endüstriyel biyokütle
+
+Tasarımı düzenle
+3 · Tesis
+s3
+✓ biyolaboratuvar
+✓ tendon mancınığı
+✗ rampa
+1 kalem getirilecek
+Haritada
+Rampa kur (s3)
+sıvı üstünde yüzer olarak kurulur
+
+Yapı: 280 silikat (taş)300 yapısal alaşım20 bileşen · ~10 gün
+
+Fırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı
+Fırlatma rampası
+✗ uygun değil
+itki bu gövdenin yerçekimine yetmiyor
+bu sektörde fırlatma rampası yok
+Kapsül rampası
+✓ uygun
+11 t endüstriyel biyokütle · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 1,8 t
+Kur (s8)
+
+Yatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~46 sa
+
+Elektromanyetik fırlatıcı
+✓ uygun
+12 t endüstriyel biyokütle · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,9 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,6 t
+Rampa gerekir (karada)
+Tendon mancınığı
+✓ uygun
+9 t endüstriyel biyokütle · 2 km/s ile atar, ivme 1000 m/s² · atış başına 7 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,6 t
+kurulu: s3
+✓ · Üretim
+Üret (s3)
+6 · Uçuşta (1)
+Fırlatma kapsülü #672
+Home · Kalkış · çalışıyor
+Enerji 6/6 kWh (%100) · üretim 180,9 W · tüketim 9 W · süresiz
+Yaşam desteği: canlı araç · ~60 gün kumanya
+Uçuş kartı ›)
+PASS  uza1c cata-863x360 biological: its own engine closed the orbit  (Fırlatma kapsülü #672
+Home · Kararlı yörünge · çalışıyor
+Enerji 6/6 kWh (%100) · üretim 179,2 W · tüketim 9 W · süresiz
+Yaşam desteği: canlı araç · ~60 gün kumanya
+Uçuş kartı ›)
+PASS  uza1c cata-863x360 biological: no page errors
+PASS  uza1c rail-863x360 mechanical: thrown (138 h)  (⛏ Asteroit maden görevleri ›
+⌂ Yerleşimler ve seferler ›
+✓ · Araştırma
+Basit fırlatma araştırması biliniyor.
+✓ · Tasarım
+İlk sonda
+Fırlatma kapsülü r1
+Hazır uzay araçları ve kendi tasarımın
+Hedef
+Home yörüngesi
+Yük (t)
+Hazır araçları dene
+Yörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.
+Yörünge sondası
+ucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez
+Bunu kullan
+Düzenle
+İniş sondası
+ayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür
+Bunu kullan
+Düzenle
+Gidiş dönüş gemisi
+gidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir
+Bunu kullan
+Düzenle
+Eve inen gemi
+gidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner
+Bunu kullan
+Düzenle
+Yük ve aktarma aracı
+yük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır
+Bunu kullan
+Düzenle
+Asteroit tarama sondası
+asteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür
+Bunu kullan
+Düzenle
+Asteroit madencisi
+insansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir
+Bunu kullan
+Düzenle
+Mürettebatlı iniş aracı
+iki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt
+Bunu kullan
+Düzenle
+Fırlatma kapsülü
+küçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar
+Bunu kullan
+Düzenle
+Yerleşim gemisi
+yerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur
+Bunu kullan
+Düzenle
+Maden karakolu gemisi
+insansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür
+Bunu kullan
+Düzenle
+İkmal gemisi
+ikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir
+Bunu kullan
+Düzenle
+
+Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.
+
+kuru 2,1 t + itici 12 t (sentetik yakıt) · Δv 9,8 km/s · uzayda 130 kN; yerden kendi kalkamaz · enerji: tüketim 6 W, batarya 5 kWh, burada ortalama üretim 294 W → süresiz · mürettebatsız: besin istemez
+
+Ayrıntı
+
+Malzeme: 7 yapısal alaşım2 ısıya dayanıklı malzeme5 bileşen1 iletken tel · 890 işçi-saat
+
+İtici (rampada dolar): 12 sentetik yakıt
+
+Tasarımı düzenle
+✓ · Tesis
+s8
+✓ atölye
+✓ elektromanyetik fırlatıcı
+✓ rampa
+malzeme yerinde
+Haritada
+Fırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı
+Fırlatma rampası
+✗ uygun değil
+itki bu gövdenin yerçekimine yetmiyor
+kurulu: s8
+Kapsül rampası
+✓ uygun
+11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t
+Kur (s8)
+
+Yatırım: 120 silikat (taş)60 yapısal alaşım4 bileşen · ~2 gün
+
+Elektromanyetik fırlatıcı
+✓ uygun
+12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t
+kurulu: s8
+Tendon mancınığı
+✓ uygun
+9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t
+Biyolaboratuvar gerekir
+✓ · Üretim
+Üret (s8)
+6 · Uçuşta (1)
+Fırlatma kapsülü #1976
+Home · Kararlı yörünge · çalışıyor
+Enerji 5/5 kWh (%99) · üretim 291,7 W · tüketim 6 W · süresiz
+Uçuş kartı ›)
+PASS  uza1c rail-863x360 mechanical: its own engine closed the orbit  (Fırlatma kapsülü #1976
+Home · Kararlı yörünge · çalışıyor
+Enerji 5/5 kWh (%99) · üretim 291,7 W · tüketim 6 W · süresiz
+Uçuş kartı ›)
+PASS  uza1c rail-863x360 mechanical: no page errors
+PASS  uza1c ramp-640x360 mechanical: thrown (3 h)  (⛏ Asteroit maden görevleri ›
+⌂ Yerleşimler ve seferler ›
+✓ · Araştırma
+Basit fırlatma araştırması biliniyor.
+✓ · Tasarım
+İlk sonda
+Fırlatma kapsülü r1
+Hazır uzay araçları ve kendi tasarımın
+Hedef
+Home yörüngesi
+Yük (t)
+Hazır araçları dene
+Yörüngesi ölçülmüş yakın bir gövde yok: gözlemevi bir uyduyu ölçünce hedef olarak seçilir.
+Yörünge sondası
+ucuz insansız sonda: yörüngeye çıkar, bakar, haritalar; ayağı yoktur, inmez ve geri getirilmez
+Bunu kullan
+Düzenle
+İniş sondası
+ayaklı insansız sonda: bir uyduya gidip inecek itkisi kalır; tek yönlüdür
+Bunu kullan
+Düzenle
+Gidiş dönüş gemisi
+gidip dönen büyük insansız gemi: hafif kompozit gövde, büyük motor veya kalkış kademesi; bir uydunun yörüngesinden geri döner, küçük uydulara inip dönebilir
+Bunu kullan
+Düzenle
+Eve inen gemi
+gidip eve inen insansız gemi: kalkış kademesi yörüngede kopar; bir uydunun yörüngesine gider, döner, ısı kalkanı ve paraşütle kendi karonuza iner
+Bunu kullan
+Düzenle
+Yük ve aktarma aracı
+yük bölmeli aktarma aracı: boş çıkar veya yükle yakın yörüngeye taşır
+Bunu kullan
+Düzenle
+Asteroit tarama sondası
+asteroit tarama sondası: kalkış kademesi yörüngede kopar; küçük gövdeye tutunur, zemini yerinde okur, komşu karolara sıçrar; tek yönlüdür
+Bunu kullan
+Düzenle
+Asteroit madencisi
+insansız hafif madenci: asteroide tutunur, kazar, yükle geri gelip ısı kalkanı ve paraşütle kendi karonuza iner; kalkış kademesi her seferde yenilenir
+Bunu kullan
+Düzenle
+Mürettebatlı iniş aracı
+iki kişilik iniş aracı: kabin, ayaklar, ısı kalkanı ve paraşüt
+Bunu kullan
+Düzenle
+Fırlatma kapsülü
+küçük kapsül: yerden kendisi kalkamaz, kapsül rampası, mancınık veya elektromanyetik fırlatıcı atar; motoru yalnız yörüngeyi tamamlar
+Bunu kullan
+Düzenle
+Yerleşim gemisi
+yerleşim gemisi: sekiz yolcu, kapalı habitat kiti ve yük bölmesi; ağır kalkış kademesi yörüngede kopar; tek yönlüdür, kiti inince kurulur
+Bunu kullan
+Düzenle
+Maden karakolu gemisi
+insansız karakol gemisi: kıskaçla tutunur veya ayaklarıyla iner, otonom maden kitini kurar; tek yönlüdür
+Bunu kullan
+Düzenle
+İkmal gemisi
+ikmal gemisi: iki yük bölmesiyle koloniye malzeme ve kumanya indirir
+Bunu kullan
+Düzenle
+
+Home: motoru yerden kalkamaz: kapsül rampası veya elektromanyetik fırlatıcı gerekir.
+
+kuru 2,1 t + itici 12 t (sentetik yakıt) · Δv 9,8 km/s · uzayda 130 kN; yerden kendi kalkamaz · enerji: tüketim 6 W, batarya 5 kWh, burada ortalama üretim 294 W → süresiz · mürettebatsız: besin istemez
+
+Ayrıntı
+
+Malzeme: 7 yapısal alaşım2 ısıya dayanıklı malzeme5 bileşen1 iletken tel · 890 işçi-saat
+
+İtici (rampada dolar): 12 sentetik yakıt
+
+Tasarımı düzenle
+3 · Tesis
+s8
+✓ atölye
+✓ kapsül rampası
+✗ rampa
+malzeme yerinde
+Haritada
+Rampa kur (s8)
+
+Yapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~8 gün
+
+Fırlatma yolları: Kapsül rampası, Elektromanyetik fırlatıcı, Tendon mancınığı
+Fırlatma rampası
+✗ uygun değil
+itki bu gövdenin yerçekimine yetmiyor
+bu sektörde fırlatma rampası yok
+Kapsül rampası
+✓ uygun
+11 t sentetik yakıt · 2,8 km/s ile atar, ivme 871 m/s² · atış başına 6 t sentetik yakıt · atıştan sonra 12 sa toparlanır · isabet ±%1 · yörüngede kalan itici 2,1 t
+kurulu: s8
+Elektromanyetik fırlatıcı
+✓ uygun
+12 t sentetik yakıt · 4,5 km/s ile atar, ivme 338 m/s² · atış başına 56,5 MWh (tam güçte ~3 gün) · atıştan sonra 4 sa toparlanır · yörüngede kalan itici 3,9 t
+Rampa gerekir (karada)
+Tendon mancınığı
+✓ uygun
+9 t sentetik yakıt · 1,9 km/s ile atar, ivme 900 m/s² · atış başına 6 t endüstriyel biyokütle · atıştan sonra 60 sa toparlanır · isabet ±%3 · yörüngede kalan itici 0,8 t
+Biyolaboratuvar gerekir
+✓ · Üretim
+Üret (s8)
+6 · Uçuşta (1)
+Fırlatma kapsülü #518
+Home · Kararlı yörünge · çalışıyor
+Enerji 5/5 kWh (%100) · üretim 283,5 W · tüketim 6 W · süresiz
+Uçuş kartı ›)
+PASS  uza1c ramp-640x360 mechanical: its own engine closed the orbit  (Fırlatma kapsülü #518
+Home · Kararlı yörünge · çalışıyor
+Enerji 5/5 kWh (%100) · üretim 283,5 W · tüketim 6 W · süresiz
+Uçuş kartı ›)
+PASS  uza1c ramp-640x360 mechanical: no page errors

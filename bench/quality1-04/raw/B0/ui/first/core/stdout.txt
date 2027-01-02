@@ -1,0 +1,78 @@
+
+> genesis@0.0.1 e2e
+> node e2e/run.mjs ui
+
+PASS  desktop: app boots and ticks
+PASS  desktop: rotate overlay hidden in landscape
+PASS  desktop: pause stops ticks  (7 -> 7)
+PASS  desktop: 10x speed advances ~100 ticks/s  (102 ticks in ~1 s)
+PASS  desktop: wheel zooms in  (21.60 -> 39.36)
+PASS  desktop: right-click opens sector details  (✕ Home (gezegen) Yarıçap 6.371 km · Dönüş 24.0 sa, saat yönünün tersine · Atmosfer 100 km )
+PASS  desktop: details show the spin direction (F2.0-01)  (spin -1)
+PASS  desktop: demo meteor impacts the planet  (["impact"])
+PASS  desktop: UI save/load restores the saved tick and craters  ({"savedTick":162,"tick":162,"craters":1})
+PASS  desktop: service worker registered
+PASS  desktop: app reloads offline from the service worker cache
+PASS  desktop: no page errors
+PASS  mobile: landscape viewport  (863x360)
+PASS  mobile: rotate overlay hidden in landscape
+PASS  mobile: near-zone drag rotates around the locked planet (centre fixed, lock kept)  ({"n0":{"x":431.5,"y":180,"r":108,"rot":0.018181967482651107,"follow":6},"n1":{"x":431.5,"y":180,"r":108,"rot":0.6407273089297849,"follow":6}})
+PASS  mobile: far-zone drag unlocks and pans the view  (moved=158.0 follow=null)
+PASS  mobile: pinch-out zooms in (~3x for 100->300 px)  (x3.00)
+PASS  mobile: long press opens the details/context panel  (Sektör 6 — kara)
+PASS  mobile: high-DPR frame clears the whole canvas  ({"dpr":2.625,"canvasW":1726,"rgb":[5,7,13]})
+PASS  mobile: a short tap does not open the panel
+PASS  mobile: touch targets >= 40 px  (40x40)
+PASS  mobile: no page errors
+PASS  portrait: rotate-device overlay shown
+PASS  viewport: circle stays circular — desktop 1280x720 @1  (w=120.0 h=120.0 ratio=1.000 css=1280x720 backing=1280x720)
+PASS  viewport: compact HUD fits without overlap — desktop 1280x720 @1  ({"count":19,"outside":[],"clashes":[],"small":[],"hudHeight":48})
+PASS  viewport: circle stays circular — desktop 1280x720 @2  (w=120.0 h=120.0 ratio=1.000 css=1280x720 backing=2560x1440)
+PASS  viewport: compact HUD fits without overlap — desktop 1280x720 @2  ({"count":19,"outside":[],"clashes":[],"small":[],"hudHeight":48})
+PASS  viewport: circle stays circular — Pixel 7 landscape @2.625  (w=119.6 h=119.3 ratio=1.003 css=863x360 backing=1726x720)
+PASS  viewport: compact HUD fits without overlap — Pixel 7 landscape @2.625  ({"count":15,"outside":[],"clashes":[],"small":[],"hudHeight":48})
+PASS  viewport: circle stays circular — Pixel 7 landscape + simulated URL bar 56 px  (w=119.6 h=119.3 ratio=1.003 css=863x360 backing=1726x720)
+PASS  viewport: compact HUD fits without overlap — Pixel 7 landscape + simulated URL bar 56 px  ({"count":14,"outside":[],"clashes":[],"small":[],"hudHeight":48})
+PASS  viewport: long press maps to the planet with a simulated URL bar  (Sektör 11 — kara)
+PASS  viewport: circle stays circular — Pixel 7 portrait  (w=119.6 h=119.6 ratio=1.000 css=412x839 backing=824x1678)
+PASS  viewport: circle stays circular — small phone 640x360 @3  (w=119.3 h=119.3 ratio=1.000 css=640x360 backing=1280x720)
+PASS  viewport: compact HUD fits without overlap — small phone 640x360 @3  ({"count":15,"outside":[],"clashes":[],"small":[],"hudHeight":48})
+PASS  viewport: resize/rotation keeps circles round  ([{"w":900,"h":700,"ratio":1,"css":{"w":900,"h":700},"backing":{"w":1800,"h":1400}},{"w":700,"h":900,"ratio":1,"css":{"w":700,"h":900},"backing":{"w":1400,"h":1800}},{"w":1280,"h":720,"ratio":1,"css":{"w":1280,"h":720},"backing":{"w":2560,"h":1440}}])
+PASS  viewport: resize keeps camera centre and zoom  ({"cx":-28.046326646330307,"cy":157.392641383412,"zoom":21.6} -> {"cx":-28.046326646330307,"cy":157.392641383412,"zoom":21.6})
+PASS  fullscreen: button enters fullscreen and shows pressed state  ({"el":true,"pressed":"true","guide":false})
+PASS  fullscreen: second press exits fullscreen  ({"el":false,"pressed":"false"})
+PASS  fullscreen: denied request shows install guidance without claiming success  (✕ / Tam ekran açılamadı)
+PASS  fullscreen: game keeps running after denied fullscreen
+PASS  fullscreen: unsupported request shows install guidance without claiming success  (✕ / Tam ekran açılamadı)
+PASS  fullscreen: game keeps running after unsupported fullscreen
+PASS  art (desktop): planet disk is textured, not flat wedges  (184 distinct colours in 400 samples)
+PASS  art (desktop): textures cached and generation queue drains  ({"textures":29,"pixels":1620992,"queued":0,"generatedPx":1620992,"genMs":776.300000000163,"syncGenerations":8,"patches":0,"patchedPx":0,"sprites":0,"spriteRedraws":52})
+PASS  art (desktop): no texture generation per frame when nothing changes  (1620992 -> 1620992)
+PASS  art (desktop): lighting sprite is not redrawn per frame  (0 redraws in 72 frames)
+PASS  art (desktop): quality setting switches and persists  ({"q":"low","saved":"low"})
+PASS  layers (desktop): an own diggable land sector exists  (sector 3)
+PASS  layers (desktop): "Kazı yap" then underground housing via the details panel  ({"excavatedSlots":1,"undergroundBuildings":{"housing":1}})
+PASS  layers (desktop): details panel shows underground slots  (Yeraltı: 1/2 yuva kazıldı, 1 dolu · Konut ×1)
+PASS  layers (desktop): underground view shows own cells and hides others  ({"pressed":"true","cells":35,"unknown":51,"groups":0})
+PASS  layers (desktop): cutaway drawn on request  (cutaways=1)
+PASS  layers (desktop): orbit view hides buildings; cutaway off again  ({"groups":0,"cells":0,"cut":0})
+PASS  layers (desktop): surface view shows grouped buildings  (groups=20)
+PASS  art (desktop): no page errors
+PASS  art (mobile): planet disk is textured, not flat wedges  (184 distinct colours in 400 samples)
+PASS  art (mobile): textures cached and generation queue drains  ({"textures":24,"pixels":1870848,"queued":0,"generatedPx":1870848,"genMs":973.3999999992084,"syncGenerations":7,"patches":0,"patchedPx":0,"sprites":0,"spriteRedraws":53})
+PASS  art (mobile): no texture generation per frame when nothing changes  (1870848 -> 1870848)
+PASS  art (mobile): lighting sprite is not redrawn per frame  (0 redraws in 59 frames)
+PASS  art (mobile): quality setting switches and persists  ({"q":"low","saved":"low"})
+PASS  layers (mobile): an own diggable land sector exists  (sector 3)
+PASS  layers (mobile): "Kazı yap" then underground housing via the details panel  ({"excavatedSlots":1,"undergroundBuildings":{"housing":1}})
+PASS  layers (mobile): details panel shows underground slots  (Yeraltı: 1/2 yuva kazıldı, 1 dolu · Konut ×1)
+PASS  layers (mobile): underground view shows own cells and hides others  ({"pressed":"true","cells":35,"unknown":51,"groups":0})
+PASS  layers (mobile): cutaway drawn on request  (cutaways=1)
+PASS  layers (mobile): orbit view hides buildings; cutaway off again  ({"groups":0,"cells":0,"cut":0})
+PASS  layers (mobile): surface view shows grouped buildings  (groups=20)
+PASS  art (mobile): no page errors
+PASS  camera: ⌂ flies smoothly to the home planet and then follows it  ({"frames":40,"ms":680.6999999999534,"monotonic":true,"first":0.8000244274200071,"last":21.6,"centre":{"dx":0,"dy":0},"follow":true})
+PASS  camera: dragging during a flight cancels it without snapping  ({"flight":false,"z0":17.040526118450845,"z1":17.040526118450845})
+PASS  camera: reduced motion cuts instantly  ({"flight":false,"followId":null})
+PASS  auto quality: slow frames switch high -> low once, with a notice  ({"quality":"low","auto":true,"toast":"Akıcılık için grafik kalitesi düşürüldü (ortalama kare 62 ms). Ayarlar ⚙'dan değiştirilebilir.","hidden":false})
+PASS  auto quality: a hand-picked "high" is never overridden  ({"quality":"high","auto":false,"toast":"","hidden":true})

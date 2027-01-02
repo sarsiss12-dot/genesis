@@ -1,0 +1,416 @@
+{
+  "revision": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "chromium": "156.0.8078.79",
+  "durationMs": 4303,
+  "cases": [
+    {
+      "seed": "k1-flow",
+      "width": 863,
+      "population": 50000,
+      "fixture": true,
+      "doubleTap": false,
+      "start": 468.17181,
+      "taps": 6,
+      "attempts": 6,
+      "actions": [
+        [
+          "Yeni Oyun",
+          1127
+        ],
+        [
+          "Gezegen",
+          1611
+        ],
+        [
+          "Tohum=k1-flow",
+          1659
+        ],
+        [
+          "Başlangıç nüfusu=50000",
+          1684
+        ],
+        [
+          "Başlat",
+          1993
+        ],
+        [
+          "İlk karar önerisini aç",
+          2367
+        ],
+        [
+          "Eksik demiri aç",
+          3301
+        ],
+        [
+          "Aynı önizlemeye dön",
+          3845
+        ]
+      ],
+      "steps": [
+        {
+          "stage": "entry",
+          "atMs": 2052,
+          "taps": 3,
+          "attempts": 3,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": null,
+          "map": [
+            -58.582871851781555,
+            148.75176343693457,
+            10.8,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [],
+          "image": "fixture-shortage-k1-flow-entry.png"
+        },
+        {
+          "stage": "preview",
+          "atMs": 2401,
+          "taps": 4,
+          "attempts": 4,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.75905603012473,
+            139.28060559925638,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "iron": 800,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  1812,
+                  1484
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "prompt": "rafineri yok: yapısal alaşım ve iletken tel üretilemiyor",
+          "image": "fixture-shortage-k1-flow-preview.png"
+        },
+        {
+          "stage": "shortage",
+          "atMs": 2630,
+          "taps": 4,
+          "attempts": 4,
+          "tick": 0,
+          "speed": 0,
+          "hash": "b7af90ebe4c39b11056a3c6869e537cdcf77bd2f240bb648365b68225850b768",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.75905603012473,
+            139.28060559925638,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  1871,
+                  1499
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "prompt": "rafineri yok: yapısal alaşım ve iletken tel üretilemiyor",
+          "image": "fixture-shortage-k1-flow-shortage.png"
+        },
+        {
+          "stage": "material",
+          "atMs": 3328,
+          "taps": 5,
+          "attempts": 5,
+          "tick": 0,
+          "speed": 0,
+          "hash": "b7af90ebe4c39b11056a3c6869e537cdcf77bd2f240bb648365b68225850b768",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.75905603012473,
+            139.28060559925638,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  184,
+                  440,
+                  0
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "image": "fixture-shortage-k1-flow-material.png"
+        },
+        {
+          "stage": "restored",
+          "atMs": 4104,
+          "taps": 6,
+          "attempts": 6,
+          "tick": 0,
+          "speed": 0,
+          "hash": "9693cf572a46bb43ea0f0e77c9372cd2c9bbab2c0d018d36819594a897b18a5a",
+          "player": 20,
+          "selection": {
+            "kind": "sector",
+            "bodyId": 6,
+            "index": 0
+          },
+          "map": [
+            -53.75905603012473,
+            139.28060559925638,
+            183.34649444186343,
+            "surface"
+          ],
+          "stocks": {
+            "silicate": 2000,
+            "carbon": 200,
+            "copper": 100,
+            "steel": 150,
+            "wire": 60,
+            "iron": 800
+          },
+          "workers": {
+            "food": 11900,
+            "service": 2045,
+            "mining": 200,
+            "industry": 200,
+            "build": 2010,
+            "science": 0
+          },
+          "tech": [
+            "A_ECOLOGY",
+            "A_LAND_LIFE",
+            "B_LAND_BUILD",
+            "B_SOLAR"
+          ],
+          "orders": [],
+          "mines": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commands": [],
+          "panels": [
+            {
+              "id": "economy-panel",
+              "scroll": [
+                252,
+                252,
+                0
+              ],
+              "scroller": [
+                [
+                  140,
+                  1812,
+                  1485
+                ]
+              ]
+            },
+            {
+              "id": "card",
+              "scroll": [
+                252,
+                266,
+                0
+              ],
+              "scroller": []
+            }
+          ],
+          "prompt": "rafineri yok: yapısal alaşım ve iletken tel üretilemiyor",
+          "image": "fixture-shortage-k1-flow-restored.png"
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

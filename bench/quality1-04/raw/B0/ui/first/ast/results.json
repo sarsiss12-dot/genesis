@@ -1,0 +1,280 @@
+{
+  "when": "2027-01-01T20:28:44.061Z",
+  "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "parts": [
+    "ast"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "ast 863x360: no sign of a stone nobody has found",
+      "ok": true,
+      "detail": "{\"hidden\":9,\"stones\":null}"
+    },
+    {
+      "name": "ast 863x360: the mining screen names none of them",
+      "ok": true,
+      "detail": "Araçlar Tasarım Üretim Filo (0) Uzay ‹ Uzay Asteroit maden görevleri Kilitli: küçük bir gövdede tutunup kazmak ayrı bir araştırmadır. ⌬ Asteroit madenciliği 1 · Hedef asteroit Bilinen bir asteroit yok. Gözlemevi bulur ve"
+    },
+    {
+      "name": "ast 640x360: no sign of a stone nobody has found",
+      "ok": true,
+      "detail": "{\"hidden\":9,\"stones\":null}"
+    },
+    {
+      "name": "ast 640x360: the mining screen names none of them",
+      "ok": true,
+      "detail": "Araçlar Tasarım Üretim Filo (0) Uzay ‹ Uzay Asteroit maden görevleri Kilitli: küçük bir gövdede tutunup kazmak ayrı bir araştırmadır. ⌬ Asteroit madenciliği 1 · Hedef asteroit Bilinen bir asteroit yok. Gözlemevi bulur ve"
+    },
+    {
+      "name": "ast 863x360: nor does the sky screen, or anything else on the page",
+      "ok": true,
+      "detail": "YEREL +378 kW 3,3k t 1,5M 500.000 0 Gün 1 · 00:03 1× 🔓 ⌂ Yüzey Yeraltı Yörünge ✂ Kesit Faaliyet Simgeler ‹ Harita ARAŞTIRMA Biyolojik 0 +1/sa Teknik 0 +1/sa Uz"
+    },
+    {
+      "name": "ast 863x360: HUD 70%: mining form fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: nor does the sky screen, or anything else on the page",
+      "ok": true,
+      "detail": "YEREL +378 kW 3,3k t 1,5M 500.000 0 Gün 1 · 00:03 1× 🔓 ⌂ Yüzey Yeraltı Yörünge ✂ Kesit Faaliyet Simgeler ‹ Harita ARAŞTIRMA 0 +1/sa 0 +1/sa 0 +1/sa ‹ Bilim ağa"
+    },
+    {
+      "name": "ast 863x360: HUD 120%: mining form fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 70%: mining form fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 100%: mining form fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 120%: mining form fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 100%: mining form fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: one tap starts the run",
+      "ok": true,
+      "detail": "PU-263 · Asteroit madencisi #455 ▸ başlıyor cevher: en çok eksik olan · asgari 1 t · boşaltma: yer olan karo · tekrarlı Depoya giren: 0 sefer, 0 t Duraklat Tekrar: açık Görevi bırak Asteroit ›"
+    },
+    {
+      "name": "ast 863x360: HUD 70%: run card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: one tap starts the run",
+      "ok": true,
+      "detail": "PU-263 · Asteroit madencisi #455 ▸ başlıyor cevher: en çok eksik olan · asgari 1 t · boşaltma: yer olan karo · tekrarlı Depoya giren: 0 sefer, 0 t Duraklat Tekrar: açık Görevi bırak Asteroit ›"
+    },
+    {
+      "name": "ast 863x360: HUD 120%: run card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,544,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 70%: run card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[38,36,323,322],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 100%: run card fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,460,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 120%: run card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[65,62,428,295],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: paused: a day later nothing was started",
+      "ok": true,
+      "detail": "❚❚ Duraklatıldı"
+    },
+    {
+      "name": "ast 640x360: HUD 100%: run card fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[54,52,413,306],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: resumed, and told to fly once only",
+      "ok": true,
+      "detail": "cevher: en çok eksik olan · asgari 1 t · boşaltma: yer olan karo · tek sefer"
+    },
+    {
+      "name": "ast 640x360: paused: a day later nothing was started",
+      "ok": true,
+      "detail": "❚❚ Duraklatıldı"
+    },
+    {
+      "name": "ast 640x360: resumed, and told to fly once only",
+      "ok": true,
+      "detail": "cevher: en çok eksik olan · asgari 1 t · boşaltma: yer olan karo · tek sefer"
+    },
+    {
+      "name": "ast 863x360: in orbit its card tells how far the look from above has come",
+      "ok": true,
+      "detail": "Yörüngeden tarıyor: 3/12 karo | "
+    },
+    {
+      "name": "ast 640x360: in orbit its card tells how far the look from above has come",
+      "ok": true,
+      "detail": "Yörüngeden tarıyor: 3/12 karo | "
+    },
+    {
+      "name": "ast 863x360: HUD 70%: craft card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[668,38,829,324],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 120%: craft card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[546,65,822,298],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 70%: craft card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[445,38,606,324],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: HUD 100%: craft card fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[599,54,829,308],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 120%: craft card fits",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[356,65,599,298],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 640x360: HUD 100%: craft card fits, its buttons can be hit",
+      "ok": true,
+      "detail": "{\"ok\":true,\"box\":[376,54,606,308],\"scroll\":0,\"small\":[]}"
+    },
+    {
+      "name": "ast 863x360: a tap on its ground chooses that tile",
+      "ok": true,
+      "detail": "{\"kind\":\"sector\",\"bodyId\":442,\"index\":9,\"frac\":0.4999999999999982}"
+    },
+    {
+      "name": "ast 863x360: its card tells of no air, sea or people",
+      "ok": true,
+      "detail": "Asteroit madencisi #934PU-263 görevleri ›Tutundu · çalışıyor · PU-263 s6 · 4.993 kg yakıt · 4.124 WhEnerji 4,1/5 kWh (%82) · üretim 570,9 W · tüketim 6 W · süresizSon görev tamamlandı: PU-263 inişi · 352 kg, Δv 189 m/sPU-263 · s6 zeminine tutunuyor · temas hız"
+    },
+    {
+      "name": "ast 640x360: a tap on its ground chooses that tile",
+      "ok": true,
+      "detail": "{\"kind\":\"sector\",\"bodyId\":442,\"index\":9,\"frac\":0.4999999999999982}"
+    },
+    {
+      "name": "ast 640x360: its card tells of no air, sea or people",
+      "ok": true,
+      "detail": "PU-263 · s9 Görüş dışı (harita) Yörüngeden belirti: s5 yüzeyde orta · s6 derinde orta · s7 derinde orta · s8 derinde orta. Türü ve miktarı yerinde okunur. Kapalı habitatla yaşanır Yüzey: ova Eğim: %0,1 Cevher: bilinmiyor Asteroit madencisi › yüzeyde, s6 ◉ Yörü"
+    },
+    {
+      "name": "ast 863x360: and leads to the mining screen of this stone",
+      "ok": true,
+      "detail": "PU-263"
+    },
+    {
+      "name": "ast 640x360: and leads to the mining screen of this stone",
+      "ok": true,
+      "detail": "PU-263"
+    },
+    {
+      "name": "ast 863x360: two fingers zoom in on it",
+      "ok": true,
+      "detail": "[67.5,157.5]"
+    },
+    {
+      "name": "ast 640x360: two fingers zoom in on it",
+      "ok": true,
+      "detail": "[67.5,157.5]"
+    },
+    {
+      "name": "ast 863x360: one finger turns the followed stone under the view",
+      "ok": true,
+      "detail": "[{\"x\":431.5,\"y\":180,\"r\":252,\"rot\":-11.237028154253819},{\"x\":431.5,\"y\":180,\"r\":252,\"rot\":-10.74707082800009}]"
+    },
+    {
+      "name": "ast 640x360: one finger turns the followed stone under the view",
+      "ok": true,
+      "detail": "[{\"x\":320,\"y\":180,\"r\":252,\"rot\":-11.237021499277148},{\"x\":320,\"y\":180,\"r\":252,\"rot\":-10.74706417302342}]"
+    },
+    {
+      "name": "ast 863x360: a long press opens what lies there",
+      "ok": true,
+      "detail": "{\"kind\":\"sector\",\"bodyId\":442,\"index\":8,\"frac\":0.5642504354715658}"
+    },
+    {
+      "name": "ast 640x360: a long press opens what lies there",
+      "ok": true,
+      "detail": "{\"kind\":\"sector\",\"bodyId\":442,\"index\":8,\"frac\":0.5642504354715658}"
+    },
+    {
+      "name": "ast 863x360: the run has its sign at the stone, with the activity layer only",
+      "ok": true,
+      "detail": "{\"off\":{\"signs\":1,\"joined\":0,\"pebbles\":0,\"runs\":0,\"tails\":0},\"on\":{\"signs\":1,\"joined\":0,\"pebbles\":0,\"runs\":1,\"tails\":0}}"
+    },
+    {
+      "name": "ast 863x360: given up, the run is gone and the craft stays where it holds on",
+      "ok": true,
+      "detail": "{\"id\":934,\"sector\":6}"
+    },
+    {
+      "name": "ast 640x360: the run has its sign at the stone, with the activity layer only",
+      "ok": true,
+      "detail": "{\"off\":{\"signs\":1,\"joined\":0,\"pebbles\":0,\"runs\":0,\"tails\":0},\"on\":{\"signs\":1,\"joined\":0,\"pebbles\":0,\"runs\":1,\"tails\":0}}"
+    },
+    {
+      "name": "ast 640x360: given up, the run is gone and the craft stays where it holds on",
+      "ok": true,
+      "detail": "{\"id\":934,\"sector\":6}"
+    },
+    {
+      "name": "ast 863x360: two hundred stones: far off their signs join into a few with a count",
+      "ok": true,
+      "detail": "{\"known\":200,\"signs\":3,\"joined\":197,\"pebbles\":0,\"runs\":0,\"tails\":0}"
+    },
+    {
+      "name": "ast 640x360: two hundred stones: far off their signs join into a few with a count",
+      "ok": true,
+      "detail": "{\"known\":200,\"signs\":3,\"joined\":197,\"pebbles\":0,\"runs\":0,\"tails\":0}"
+    },
+    {
+      "name": "ast 863x360: closer, they come apart",
+      "ok": true,
+      "detail": "{\"signs\":58,\"joined\":142,\"pebbles\":0,\"runs\":0,\"tails\":0}"
+    },
+    {
+      "name": "ast 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ast 640x360: closer, they come apart",
+      "ok": true,
+      "detail": "{\"signs\":48,\"joined\":122,\"pebbles\":0,\"runs\":0,\"tails\":0}"
+    },
+    {
+      "name": "ast 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

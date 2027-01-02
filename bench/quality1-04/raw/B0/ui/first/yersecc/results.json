@@ -1,0 +1,160 @@
+{
+  "when": "2027-01-01T20:26:00.748Z",
+  "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "parts": [
+    "yersecc"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "yersecc 863x360: observation is researched by the own laboratories",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: the ghost of an observatory shows its sky with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"fans\":1,\"targets\":0,\"now\":0}"
+    },
+    {
+      "name": "yersecc 863x360: the card calls it a possible view, with its sky, its reach and only known bodies",
+      "ok": true,
+      "detail": "{\"head\":\"Olası görüş (kurulursa)\",\"now\":\"Göğün ufuktan 10° yukarısı · şimdi gece, hava kapalı · gezegen döndükçe yön değişir\",\"reach\":\"Menzil (Ay boyu cisim): izler ~220 milyon km · yüzünü haritalar ~870 bin km\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): ufkun altında\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"],\"eyes\":[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]}"
+    },
+    {
+      "name": "yersecc 863x360: the plain scope is chosen; instruments that need research are locked",
+      "ok": true,
+      "detail": "[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]"
+    },
+    {
+      "name": "yersecc 863x360: hours later the plan still stands, the planet has turned, and nothing was learnt by looking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: ordering clears the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: the colony builds the observatory",
+      "ok": true,
+      "detail": "{\"id\":356,\"slot\":1}"
+    },
+    {
+      "name": "yersecc 863x360: \"Faaliyet\" on: the selected observatory shows its fan",
+      "ok": true,
+      "detail": "[{\"fans\":1,\"targets\":0,\"now\":0},[{\"kind\":\"building\",\"bodyId\":6,\"sector\":2,\"building\":\"observatory\",\"owner\":20,\"complex\":356},2]]"
+    },
+    {
+      "name": "yersecc 863x360: its card says what it can look at now and why not",
+      "ok": true,
+      "detail": "{\"head\":\"Görüş alanı\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): ufkun altında\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"]}"
+    },
+    {
+      "name": "yersecc 863x360: every body it can look at now is a dot in the fan",
+      "ok": true,
+      "detail": "[0,2]"
+    },
+    {
+      "name": "yersecc 863x360: \"Faaliyet\" off: no fan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 863x360: the way of the moon is measured first, and until then none of its ground is known",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yersecc 863x360: its ground opens in parts, with \"Faaliyet\" off as well",
+      "ok": true,
+      "detail": "{\"steps\":[0,0,0,0,0,0,8,8,8,8,9,9,9,9,9,9,9,12,13,13,13,13,13,13,13,13,13],\"total\":32}"
+    },
+    {
+      "name": "yersecc 863x360: when it is up at night, the tiles seen now are marked on it",
+      "ok": true,
+      "detail": "{\"fans\":0,\"targets\":0,\"now\":12}"
+    },
+    {
+      "name": "yersecc 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: observation is researched by the own laboratories",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: the ghost of an observatory shows its sky with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"fans\":1,\"targets\":2,\"now\":0}"
+    },
+    {
+      "name": "yersecc 640x360: the card calls it a possible view, with its sky, its reach and only known bodies",
+      "ok": true,
+      "detail": "{\"head\":\"Olası görüş (kurulursa)\",\"now\":\"Göğün ufuktan 10° yukarısı · şimdi gece, hava kapalı · gezegen döndükçe yön değişir\",\"reach\":\"Menzil (Ay boyu cisim): izler ~220 milyon km · yüzünü haritalar ~870 bin km\",\"targets\":[\"– karanlık silüet (yönü yaklaşık): hava kapalı\",\"– karanlık silüet (yönü yaklaşık): hava kapalı\"],\"eyes\":[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]}"
+    },
+    {
+      "name": "yersecc 640x360: the plain scope is chosen; instruments that need research are locked",
+      "ok": true,
+      "detail": "[[\"eye\",false],[\"telescope\",true],[\"wideCam\",true],[\"spectrograph\",true],[\"infrared\",true],[\"radar\",true],[\"array\",true]]"
+    },
+    {
+      "name": "yersecc 640x360: hours later the plan still stands, the planet has turned, and nothing was learnt by looking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: ordering clears the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: the colony builds the observatory",
+      "ok": true,
+      "detail": "{\"id\":355,\"slot\":1}"
+    },
+    {
+      "name": "yersecc 640x360: \"Faaliyet\" on: the selected observatory shows its fan",
+      "ok": true,
+      "detail": "[{\"fans\":1,\"targets\":1,\"now\":0},[{\"kind\":\"building\",\"bodyId\":6,\"sector\":14,\"building\":\"observatory\",\"owner\":20,\"complex\":355},14]]"
+    },
+    {
+      "name": "yersecc 640x360: its card says what it can look at now and why not",
+      "ok": true,
+      "detail": "{\"head\":\"Görüş alanı\",\"targets\":[\"✓ karanlık silüet (yönü yaklaşık): şu an gözlenebilir\",\"– karanlık silüet (yönü yaklaşık): ufkun altında\"]}"
+    },
+    {
+      "name": "yersecc 640x360: every body it can look at now is a dot in the fan",
+      "ok": true,
+      "detail": "[1,2]"
+    },
+    {
+      "name": "yersecc 640x360: \"Faaliyet\" off: no fan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecc 640x360: the way of the moon is measured first, and until then none of its ground is known",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yersecc 640x360: its ground opens in parts, with \"Faaliyet\" off as well",
+      "ok": true,
+      "detail": "{\"steps\":[0,0,0,0,0,0,0,0,0,0,0,3,11,11,11,11,12,12,12,12,12,12,12,13,14,14,14,14,14,14,14,14,14],\"total\":32}"
+    },
+    {
+      "name": "yersecc 640x360: when it is up at night, the tiles seen now are marked on it",
+      "ok": true,
+      "detail": "{\"fans\":0,\"targets\":0,\"now\":9}"
+    },
+    {
+      "name": "yersecc 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "when": "2027-01-01T20:24:19.875Z",
+  "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "parts": [
+    "uzanat"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "uzanat 863x360 kara mekanik: an ordinary start: no spacecraft, no launch research, no measured moon",
+      "ok": true,
+      "detail": "{\"tech\":4,\"craft\":0,\"moon\":1}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: an ordinary start: no spacecraft, no launch research, no measured moon",
+      "ok": true,
+      "detail": "{\"tech\":4,\"craft\":0,\"moon\":1}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the launch research is done by the own people",
+      "ok": true,
+      "detail": "{\"now\":420,\"first\":0,\"research\":420}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: for the home orbit the cheap probe is advised",
+      "ok": true,
+      "detail": "Öneri (ev yörüngesi): Yörünge sondası. Yapılabilenler içinde en az işle bu görevi başaran."
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: the launch research is done by the own people",
+      "ok": true,
+      "detail": "{\"now\":288,\"first\":182,\"research\":288}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: for the home orbit the cheap probe is advised",
+      "ok": true,
+      "detail": "Öneri (ev yörüngesi): Yörünge sondası. Yapılabilenler içinde en az işle bu görevi başaran."
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: orbit probe: built from the own stock",
+      "ok": true,
+      "detail": "{\"now\":607,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: orbit probe: built from the own stock",
+      "ok": true,
+      "detail": "{\"now\":429,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: orbit probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":220,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":659,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: until its orbit is measured the moon is no target",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: orbit probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":230,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":461,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: until its orbit is measured the moon is no target",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: the own observatory measured the moon's orbit",
+      "ok": true,
+      "detail": "{\"now\":513,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461,\"measured\":513}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: ground nobody has seen: the advice says so instead of promising a landing",
+      "ok": true,
+      "detail": "0 Bu görevi (Home I: iniş) şimdi yapabilecek hazır araç yok. İniş sondası: yüzeyi görülmedi: önce bir yörünge sondası haritalamalı."
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the own observatory measured the moon's orbit",
+      "ok": true,
+      "detail": "{\"now\":1140,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: landing probe: built from the own stock",
+      "ok": true,
+      "detail": "{\"now\":531,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461,\"measured\":513,\"landing probe pad\":513,\"landing probe built\":531}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: landing probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":229,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":563,\"first\":182,\"research\":288,\"orbit probe pad\":429,\"orbit probe built\":429,\"orbit probe moved\":451,\"orbit probe launched\":461,\"orbit probe orbit\":461,\"measured\":513,\"landing probe pad\":513,\"landing probe built\":531,\"landing probe moved\":553,\"landing probe launched\":563,\"landing probe orbit\":563}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: ground nobody has seen: the advice says so instead of promising a landing",
+      "ok": true,
+      "detail": "0 Bu görevi (Home I: iniş) şimdi yapabilecek hazır araç yok. İniş sondası: yüzeyi görülmedi: önce bir yörünge sondası haritalamalı."
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: landing probe: built from the own stock",
+      "ok": true,
+      "detail": "{\"now\":1146,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140,\"landing probe pad\":1140,\"landing probe built\":1146}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: the moon caught the probe",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I 84 × 2.015 km  Pencere 1,6 sa sonra ilk yanma · varış 9,7 sa sonra  Δv gereken 3,25 km/s · eldeki 3,87 km/s · varışta kalan 0,62 km/s  İtici 4.226 kg harcanır, 529 kg kalır · batarya varışta %100  Yaşam varışta 149,6 günlük kumanya, sağlık %100  Dönüş tek yön: kalan itici dönüşe yetmiyor -> {\"at\":\"Home I\",\"op\":\"transfer\",\"targetKm\":86,\"outcome\":\"done\",\"periKm\":83.90090242198539,\"apoKm\":2014.7338141402693,\"usedKg\":4226.482218791247,\"dvKms\":3.2501606796367333,\"tick\":34375,\"body\":9,\"fuel\":529}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: landing probe: it flies above the air, and nothing went below zero",
+      "ok": true,
+      "detail": "{\"h\":226,\"impact\":false,\"landed\":false,\"air\":100} {\"now\":1196,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140,\"landing probe pad\":1140,\"landing probe built\":1146,\"landing probe moved\":1180,\"landing probe launched\":1196,\"landing probe orbit\":1196}"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: no propellant for a landing is told plainly",
+      "ok": true,
+      "detail": "iniş yakıtı yetmiyor"
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: the people live through it all",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 640x360 sucul biyo: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the moon caught the probe",
+      "ok": true,
+      "detail": "Sonuç hedefe varır: Home I 64 × 64 km  Pencere 87 dk sonra ilk yanma · varış 14,6 sa sonra  Δv gereken 3,71 km/s · eldeki 6,55 km/s · varışta kalan 2,84 km/s  İtici 7.149 kg harcanır, 2.821 kg kalır · batarya varışta %100  Dönüş mümkün: 1,79 km/s gerekir, 1,05 km/s artar (13,5 sa) -> {\"at\":\"Home I\",\"op\":\"transfer\",\"targetKm\":61,\"outcome\":\"done\",\"periKm\":64.18029864573418,\"apoKm\":64.18058937904016,\"usedKg\":7148.895919295654,\"dvKms\":3.706280791413662,\"tick\":72648,\"body\":7,\"fuel\":2821}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: and it stands on the moon",
+      "ok": true,
+      "detail": "{\"sector\":0,\"angle\":0.015601670296764292,\"speedMs\":5.066724531448553} {\"now\":1214,\"first\":0,\"research\":420,\"orbit probe pad\":607,\"orbit probe built\":607,\"orbit probe moved\":641,\"orbit probe launched\":659,\"orbit probe orbit\":659,\"measured\":1140,\"landing probe pad\":1140,\"landing probe built\":1146,\"landing probe moved\":1180,\"landing probe launched\":1196,\"landing probe orbit\":1196,\"arrived\":1211,\"mapped\":1211,\"landed\":1214}"
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: the people live through it all",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uzanat 863x360 kara mekanik: no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

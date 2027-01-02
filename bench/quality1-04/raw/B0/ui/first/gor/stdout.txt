@@ -1,0 +1,54 @@
+
+> genesis@0.0.1 e2e
+> node e2e/run.mjs ui
+
+PASS  gor 640x360 karasal mekanik: a tap on the moon opens its card with the jobs  (◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir)
+PASS  gor 640x360 karasal mekanik: a moon: probe, landing, settlement, outpost  (["orbit","land","settle","post"])
+PASS  gor 863x360 sucul biyo: a tap on the moon opens its card with the jobs  (◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir)
+PASS  gor 640x360 karasal mekanik: a stone: no settlement, but ore to fetch  (["orbit","land","mine","post"])
+PASS  gor 863x360 sucul biyo: a moon: probe, landing, settlement, outpost  (["orbit","land","settle","post"])
+PASS  gor 640x360 karasal mekanik: HUD 70%: the card fits, its last job can be reached and hit  ({"ok":true,"box":[445,43,606,324],"scroll":0,"small":["errand 143x25","errand 143x25","errand 143x25","errand 143x25"],"reach":true})
+PASS  gor 863x360 sucul biyo: a stone: no settlement, but ore to fetch  (["orbit","land","mine","post"])
+PASS  gor 640x360 karasal mekanik: HUD 70%: hours pass and it stays where it was  (0)
+PASS  gor 863x360 sucul biyo: HUD 70%: the card fits, its last job can be reached and hit  ({"ok":true,"box":[668,43,829,324],"scroll":0,"small":["errand 143x25","errand 143x25","errand 143x25","errand 143x25"],"reach":true})
+PASS  gor 640x360 karasal mekanik: HUD 100%: the card fits, its last job can be reached and hit  ({"ok":true,"box":[376,54,606,308],"scroll":0,"small":[],"reach":true})
+PASS  gor 863x360 sucul biyo: HUD 70%: hours pass and it stays where it was  (0)
+PASS  gor 640x360 karasal mekanik: HUD 100%: hours pass and it stays where it was  (127)
+PASS  gor 863x360 sucul biyo: HUD 100%: the card fits, its last job can be reached and hit  ({"ok":true,"box":[599,54,829,308],"scroll":0,"small":[],"reach":true})
+PASS  gor 863x360 sucul biyo: HUD 100%: hours pass and it stays where it was  (127)
+PASS  gor 640x360 karasal mekanik: HUD 120%: the card fits, its last job can be reached and hit  ({"ok":true,"box":[356,65,599,298],"scroll":0,"small":[],"reach":true})
+PASS  gor 640x360 karasal mekanik: HUD 120%: hours pass and it stays where it was  (126.66666412353516)
+PASS  gor 863x360 sucul biyo: HUD 120%: the card fits, its last job can be reached and hit  ({"ok":true,"box":[546,65,822,298],"scroll":0,"small":[],"reach":true})
+PASS  gor 863x360 sucul biyo: HUD 120%: hours pass and it stays where it was  (126.66666412353516)
+PASS  gor 640x360 karasal mekanik: without works and pad the card offers both  (⤓ Yüzeye iniş · Home I Hedefe dön › Değiştir Rampa kur (s0) Yapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~9 gün uydunuz · 83.140 km Yer: görülen 32/32 karo içinden aracın durabileceği en düz zemin Yolu dene Vazgeç)
+PASS  gor 863x360 sucul biyo: without works and pad the card offers both  (⤓ Yüzeye iniş · Home I Hedefe dön › Değiştir Biyolaboratuvar kur (s4) sıvı üstünde yüzer olarak kurulur Yapı: 140 silikat (taş)15 yapısal alaşım · ~3 gün Rampa kur (s0) sıvı üstünde yüzer olarak kurulur Yapı: 200 silikat (taş)300 yapısal alaşım20 bileşen · ~9 gün uydunuz · 83.140 km Yer: görülen 32/32 karo içinden aracın durabileceği en düz zemin Yolu dene Vazgeç)
+PASS  gor 640x360 karasal mekanik: and they stand
+PASS  gor 640x360 karasal mekanik: a landing is planned  (✓ İniş sondası · yol ~14 sa · inişten sonra 1.062 kg itici kalır | ✓ İniş sondası · yol ~14 sa · inişten sonra 1.062 kg itici kalır Elektrik: 5.000 Wh pil, güneşte 600 W, kullanım 6 W: yolda kendini besler Tek yön: sonda indiği yerde kalır. Kalkışta ağırlık: gemi 3,69 t · itici 100 t · ambar 0 kg Yapım: s0 tesisi Kalkış: s0 rampası Sonda (1.130 iş-saat, 100 t itici): 6 yapısal alaşım7 bileşen1 iletken tel Dönüşü olmayan yolu ve kayıp riskini onaylıyorum)
+PASS  gor 640x360 karasal mekanik: agreed to and scrolled, both stay while hours pass  ({"top":345,"now":345})
+PASS  gor 863x360 sucul biyo: and they stand
+PASS  gor 640x360 karasal mekanik: HUD 70%: the task card fits, its start button can be hit  ({"ok":true,"box":[38,36,323,322],"scroll":0,"small":["task-target 68x21","task-change 47x21","settle-try 55x21","undefined 80x21","undefined 51x21","undefined 63x21","settle-start 66x21","settle-close 43x21"],"reach":true})
+PASS  gor 863x360 sucul biyo: a landing is planned  (✓ İniş sondası · yol ~15 sa · inişten sonra 1.208 kg itici kalır | ✓ İniş sondası · yol ~15 sa · inişten sonra 1.208 kg itici kalır Elektrik: 6.000 Wh pil, güneşte 380 W, kullanım 9 W: yolda kendini besler Tek yön: sonda indiği yerde kalır. Kalkışta ağırlık: gemi 6,9 t · itici 172 t · kabin kumanyası 1,44 t · ambar 0 kg Yapım: s4 tesisi Kalkış: s0 rampası Sonda (2.180 iş-saat, 172 t itici): 32 endüstriyel biyokütle4 silikat (taş)1 bileşen1 karbon Dönüşü olmayan yolu ve kayıp riskini onaylıyorum)
+PASS  gor 863x360 sucul biyo: agreed to and scrolled, both stay while hours pass  ({"top":365,"now":365})
+PASS  gor 640x360 karasal mekanik: HUD 100%: the task card fits, its start button can be hit  ({"ok":true,"box":[54,52,413,306],"scroll":0,"small":[],"reach":true})
+PASS  gor 863x360 sucul biyo: HUD 70%: the task card fits, its start button can be hit  ({"ok":true,"box":[38,36,323,322],"scroll":0,"small":["task-target 68x21","task-change 47x21","settle-try 55x21","undefined 115x21","undefined 66x21","undefined 51x21","undefined 51x21","settle-start 66x21","settle-close 43x21"],"reach":true})
+PASS  gor 640x360 karasal mekanik: HUD 120%: the task card fits, its start button can be hit  ({"ok":true,"box":[65,62,428,295],"scroll":0,"small":[],"reach":true})
+PASS  gor 863x360 sucul biyo: HUD 100%: the task card fits, its start button can be hit  ({"ok":true,"box":[54,52,460,306],"scroll":0,"small":[],"reach":true})
+PASS  gor 640x360 karasal mekanik: a double tap starts one trip  ([{"id":933,"job":"land","from":6,"to":7,"bp":1,"folk":0,"food":0,"liquid":0,"cargo":{}}])
+PASS  gor 863x360 sucul biyo: HUD 120%: the task card fits, its start button can be hit  ({"ok":true,"box":[65,62,544,295],"scroll":0,"small":[],"reach":true})
+PASS  gor 863x360 sucul biyo: a double tap starts one trip  ([{"id":934,"job":"land","from":6,"to":7,"bp":1,"folk":0,"food":0,"liquid":0,"cargo":{}}])
+PASS  gor 640x360 karasal mekanik: the card of the moon shows what is on its way, and locks a second one  (⤓ Yüzeye iniş · Home I › ▸ başlıyor ◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş 🔒 bu iş için bir sonda zaten gidiyor Seferler › ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir)
+PASS  gor 640x360 karasal mekanik: and leads to it
+PASS  gor 863x360 sucul biyo: the card of the moon shows what is on its way, and locks a second one  (⤓ Yüzeye iniş · Home I › ▸ başlıyor ◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş 🔒 bu iş için bir sonda zaten gidiyor Seferler › ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir)
+PASS  gor 863x360 sucul biyo: and leads to it
+PASS  gor 640x360 karasal mekanik: landed: the card says where it stands  (Yüzeye iniş sondası 1 › yüzeyde, s0 ◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir null)
+PASS  gor 640x360 karasal mekanik: the landed one is not offered for the orbit; a new one is  (✓ Yörünge sondası · yol ~15 sa · yörüngede 138 kg itici kalır | )
+PASS  gor 863x360 sucul biyo: landed: the card says where it stands  (Yüzeye iniş sondası 3 › yüzeyde, s0 ◉ Yörünge keşfi yüzü haritalandı: yörüngeden izler ⤓ Yüzeye iniş insansız iner, çevresini keşfeder; dönmez ⌂ Koloni kur sekiz kişi, kit ve kumanya; gemi dönmez ⛏ Maden karakolu kur insansız kazar, cevher orada birikir null)
+PASS  gor 640x360 karasal mekanik: called off, the craft stays in the yard
+PASS  gor 863x360 sucul biyo: the landed one is not offered for the orbit; a new one is  (✓ Yörünge sondası · yol ~14 sa · yörüngede 1.527 kg itici kalır | )
+PASS  gor 640x360 karasal mekanik: the craft that stands ready is offered first, nothing is built  (✓ Yörünge keşfi sondası 1 #1007 · yol ~14 sa · sonunda 142 kg itici kalır | Yörünge keşfi sondası 1 #1007 · hazır Yeni araç yap | ✓ Yörünge keşfi sondası 1 #1007 · yol ~14 sa · sonunda 142 kg itici kalır Yeni araç yapılmaz: s0 sektöründe hazır bekleyen araç gider. Elektrik: 5.000 Wh pil, güneşte 600 W, kullanım 6 W: yolda kendini besler Tek yön: sonda orada yörüngede kalır. Depoya doldurulacak itici: 40 sentetik yakıt Kalkış: s0 rampası Dönüşü olmayan yolu ve kayıp riskini onaylıyorum)
+PASS  gor 640x360 karasal mekanik: and goes  ([{"id":1027,"job":"orbit","from":6,"to":7,"bp":2,"craft":1007,"folk":0,"food":0,"liquid":0,"cargo":{}}])
+PASS  gor 640x360 karasal mekanik: no page error
+PASS  gor 863x360 sucul biyo: called off, the craft stays in the yard
+PASS  gor 863x360 sucul biyo: the craft that stands ready is offered first, nothing is built  (✓ Yörünge keşfi sondası 5 #1126 · yol ~14 sa · sonunda 1.546 kg itici kalır | Yörünge keşfi sondası 5 #1126 · hazır Yeni araç yap | ✓ Yörünge keşfi sondası 5 #1126 · yol ~14 sa · sonunda 1.546 kg itici kalır Yeni araç yapılmaz: s4 sektöründe hazır bekleyen araç gider. Elektrik: 6.000 Wh pil, güneşte 380 W, kullanım 9 W: yolda kendini besler Tek yön: sonda orada yörüngede kalır. Depoya doldurulacak itici: 112 endüstriyel biyokütle Kalkış: s0 rampası (araç oraya taşınır) Dönüşü olmayan yolu ve kayıp riskini onaylıyorum)
+PASS  gor 863x360 sucul biyo: and goes  ([{"id":1193,"job":"orbit","from":6,"to":7,"bp":2,"craft":1126,"folk":0,"food":0,"liquid":0,"cargo":{}}])
+PASS  gor 863x360 sucul biyo: no page error

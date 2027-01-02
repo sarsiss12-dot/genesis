@@ -1,0 +1,57 @@
+
+> genesis@0.0.1 e2e
+> node e2e/run.mjs ui
+
+PASS  b2 (640x360): at the start the chart holds the star, the home and at most dark moons; nothing else is named, drawn or counted  ([[{"id":1,"level":4,"name":"Star Alpha"},{"id":6,"level":4,"name":"Home"}],13])
+PASS  b2 (640x360): without the technology the screen says which one and leads there
+PASS  b2 (640x360): to the technology in the tree and back to the sky  (C_OBSERVATION)
+PASS  b2 (640x360): own stock and people alone build an observatory, fit the telescope and find a body  ({"now":453,"built":117,"fitted":453,"found":453})
+PASS  b2 (640x360): the chart and the list show exactly what was found  ([[8,220],[1,6,8,220],[]])
+PASS  b2 (640x360): a tap on a body in the chart opens its card
+PASS  b2 (640x360): the card tells the steps, the last look and how sure the place is, and that deposits and life need a sample  (Planet 5  gezegen · tespit edildi  Önce bunu gözle ✓ Tespit Yörünge %14 Uzaktan tanıma  Şu an ufkun altında; gezegen dönünce sürer.  Bu adım bir kez verir: +20 uzaysal bilim.  ◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Son gözlem 14 sa önce Konum)
+PASS  b2 (640x360): "Önce bunu gözle" is one ordinary order; the button turns into the way back  ({"target":8})
+PASS  b2 (640x360): the order is taken back
+PASS  b2 (640x360): tracked over days the orbit is measured and drawn  ({"now":817,"built":117,"fitted":453,"found":453,"orbit":817})
+PASS  b2 (640x360): search and tracking switched off: nothing is measured any more  ([{"scan":false,"track":false},{"2":[0,2370],"4":[2,0],"5":[0,196],"8":[2,19809],"220":[3,0]}])
+PASS  b2 (640x360): switched on again
+PASS  b2 (640x360): two fingers zoom the chart about 2.6 times, one moves it, at 10x with the clock running  ([1,{"sel":null,"x":-0.5799956757937652,"y":0,"k":2.5999999999999996,"at":"translate(-0.5799956757937652 0) scale(2.5999999999999996)"},{"sel":null,"x":219.8924452690881,"y":94.48818897637796,"k":2.5999999999999996,"at":"translate(219.8924452690881 94.48818897637796) scale(2.5999999999999996)"}])
+PASS  b2 (640x360): hours of the simulation never move the view  (52322 -> 52472)
+PASS  b2 (640x360): one tap shows the whole known system again
+PASS  b2 (640x360): 1x runs under the open screen
+PASS  b2 (640x360): HUD 70 %: all inside, nothing too small, the chart keeps room  ({"screen":true,"out":0,"small":0,"wideSide":true,"chart":445.40625})
+PASS  b2 (640x360): HUD 100 %: all inside, nothing too small, the chart keeps room  ({"screen":true,"out":0,"small":0,"wideSide":true,"chart":362})
+PASS  b2 (640x360): HUD 120 %: all inside, nothing too small, the chart keeps room  ({"screen":true,"out":0,"small":0,"wideSide":true,"chart":323.046875})
+PASS  b2 (flow-640): no page errors
+PASS  b2 (863x360 sea): at the start the chart holds the star, the home and at most dark moons; nothing else is named, drawn or counted  ([[{"id":1,"level":4,"name":"Star Alpha"},{"id":8,"level":4,"name":"Home"},{"id":9,"level":1,"name":"?"}],18])
+PASS  b2 (863x360 sea): without the technology the screen says which one and leads there
+PASS  b2 (863x360 sea): to the technology in the tree and back to the sky  (C_OBSERVATION)
+PASS  b2 (863x360 sea): own stock and people alone build an observatory, fit the telescope and find a body  ({"now":493,"built":157,"fitted":493,"found":493})
+PASS  b2 (863x360 sea): the chart and the list show exactly what was found  ([[9,10,12,13],[1,8,10,12,9,13],[]])
+PASS  b2 (863x360 sea): a tap on a body in the chart opens its card
+PASS  b2 (863x360 sea): the card tells the steps, the last look and how sure the place is, and that deposits and life need a sample  (Home I  uydu · tespit edildi  Önce bunu gözle ✓ Tespit Yörünge %86 Uzaktan tanıma  Şu an ufkun altında; gezegen dönünce sürer.  Bu adım bir kez verir: +12 uzaysal bilim.  ◉ Sonda gönder 🔒 yörüngesi ölçülmedi: gözlemevi ölçmeli Son gözlem 23 sa önce Konum beli)
+PASS  b2 (863x360 sea): "Önce bunu gözle" is one ordinary order; the button turns into the way back  ({"target":9})
+PASS  b2 (863x360 sea): the order is taken back
+PASS  b2 (863x360 sea): tracked over days the orbit is measured and drawn  ({"now":512,"built":157,"fitted":493,"found":493,"orbit":512})
+PASS  b2 (863x360 sea): search and tracking switched off: nothing is measured any more  ([{"scan":false,"track":false},{"2":[0,2903],"5":[0,10080],"9":[3,0],"10":[2,0],"11":[0,7100],"12":[2,9845],"13":[2,0]}])
+PASS  b2 (863x360 sea): switched on again
+PASS  b2 (863x360 sea): two fingers zoom the chart about 2.6 times, one moves it, at 10x with the clock running  ([1,{"sel":null,"x":-0.5799956757937652,"y":0,"k":2.5999999999999996,"at":"translate(-0.5799956757937652 0) scale(2.5999999999999996)"},{"sel":null,"x":219.8924452690881,"y":94.48818897637796,"k":2.5999999999999996,"at":"translate(219.8924452690881 94.48818897637796) scale(2.5999999999999996)"}])
+PASS  b2 (863x360 sea): hours of the simulation never move the view  (34032 -> 34184)
+PASS  b2 (863x360 sea): one tap shows the whole known system again
+PASS  b2 (863x360 sea): 1x runs under the open screen
+PASS  b2 (863x360 sea): HUD 70 %: all inside, nothing too small, the chart keeps room  ({"screen":true,"out":0,"small":0,"wideSide":true,"chart":668.40625})
+PASS  b2 (863x360 sea): HUD 100 %: all inside, nothing too small, the chart keeps room  ({"screen":true,"out":0,"small":0,"wideSide":true,"chart":585})
+PASS  b2 (863x360 sea): HUD 120 %: all inside, nothing too small, the chart keeps room  ({"screen":true,"out":0,"small":0,"wideSide":true,"chart":529.40625})
+PASS  b2 (863x360 sea): "Haritada göster" closes the screen and flies to the body  (["body",9,false])
+PASS  b2 (flow-863): no page errors
+PASS  b2 (640x360): technology known, no observatory: it says so and offers to build
+PASS  b2 (640x360): "İnşa et" opens the building screen
+PASS  b2 (640x360): an asteroid out of reach names the equipment that is missing  (halt · Gözlemevi çalışmıyor: kadro yok.)
+PASS  b2 (640x360): an observatory line tells the sky over it and its equipment  (Karo 0 · 1 gözlemevi · fırtına: gök kapalı · donanımsız: yalnız yakın gezegen ve büyük uydular)
+PASS  b2 (640x360): without power the line says so and leads to the power screen
+PASS  b2 (640x360): the body's card gives the same reason
+PASS  b2 (640x360): one tap to the power screen
+PASS  b2 (640x360): a technology with an experiment names the equipment it waits for and can only be queued  (["Deney düzeneği: ✗ optik teleskop takılı bir gözlemevi gerekir",0,1])
+PASS  b2 (holds): no page errors
+PASS  b2 (863x360): a body that is only being searched for appears nowhere in the page  ([])
+PASS  b2 (863x360): on the map a body without a measured orbit stands where it was last seen, not where it is  ({"seen":0,"now":null,"x":-88.2096744521805,"y":-46.936694952247514,"moved":129.71143795891263})
+PASS  b2 (leak): no page errors

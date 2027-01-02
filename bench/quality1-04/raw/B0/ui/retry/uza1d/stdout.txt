@@ -1,0 +1,206 @@
+
+> genesis@0.0.1 e2e
+> node e2e/run.mjs ui
+
+PASS  uza1d 863x360: an unmeasured moon is no target, and the card says what is missing  (Home (şimdiki))
+PASS  uza1d 640x360: an unmeasured moon is no target, and the card says what is missing  (Home (şimdiki))
+PASS  uza1d 863x360: the way tells window, arrival, Δv, propellant, battery, life and the way back  (Sonuç hedefe varır: Home I s0, 6 m/s ile
+
+Pencere 13 dk sonra ilk yanma · varış 14,6 sa sonra
+
+Δv gereken 5,06 km/s · eldeki 5,65 km/s · varışta kalan 0,59 km/s
+
+İtici 18.138 kg harcanır, 1.168 kg kalır · batarya varışta %100
+
+Yaşam varışta 39,3 günlük kumanya, sağlık %100
+
+Dönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t))
+PASS  uza1d 863x360: nothing was burnt by looking
+PASS  uza1d 640x360: ground nobody has seen is no landing place  (Rotayı kapat
+Hedef
+Home (şimdiki)
+Home I
+Yörünge
+İniş
+İniş karosu (0–31)
+Bu gövdenin yüzeyi görülmedi: önce alçak yörüngeye gidip haritalayın.
+Rotayı hesapla)
+PASS  uza1d 640x360: the way tells window, arrival, Δv, propellant, battery, life and the way back  (Sonuç hedefe varır: Home I 64 × 64 km
+
+Pencere 13 dk sonra ilk yanma · varış 13,3 sa sonra
+
+Δv gereken 3,68 km/s · eldeki 5,65 km/s · varışta kalan 1,96 km/s
+
+İtici 14.829 kg harcanır, 4.476 kg kalır · batarya varışta %100
+
+Yaşam varışta 39,4 günlük kumanya, sağlık %100
+
+Dönüş mümkün: 1,96 km/s gerekir, 0,00 km/s artar (14 sa))
+PASS  uza1d 640x360: nothing was burnt by looking
+PASS  uza1d 863x360: the map zooms out to the whole way  (10.8 -> 3.7049944457755215)
+PASS  uza1d 863x360: HUD 70%: the flight card fits  ({"ok":true,"left":668,"right":829,"top":37.8125,"bottom":323.609375,"scroll":227,"client":227})
+PASS  uza1d 863x360: HUD 120%: the flight card fits  ({"ok":true,"left":546.203125,"right":822.203125,"top":64.8125,"bottom":297.609375,"scroll":228,"client":228})
+PASS  uza1d 863x360: HUD 100%: the flight card fits  ({"ok":true,"left":599,"right":829,"top":54,"bottom":308,"scroll":228,"client":228})
+PASS  uza1d 863x360: the slider shows a later place, the clock stands  (+8,7 sa: Home, 68.980 km yükseklik (tahmin; oyun saati değişmez))
+PASS  uza1d 640x360: the map zooms out to the whole way  (10.8 -> 3.7049944457755215)
+PASS  uza1d 640x360: HUD 70%: the flight card fits  ({"ok":true,"left":445,"right":606,"top":37.8125,"bottom":323.609375,"scroll":227,"client":227})
+PASS  uza1d 640x360: HUD 120%: the flight card fits  ({"ok":true,"left":356.015625,"right":599.203125,"top":64.8125,"bottom":297.609375,"scroll":201,"client":201})
+PASS  uza1d 863x360: a weaker burn no longer arrives, and cannot be confirmed  (Sonuç hedefe varmaz: Home 156 × 52.916 km
+
+Pencere 13 dk sonra ilk yanma · varış 13,3 sa sonra
+
+Δv gereken 2,67 km/s · eldeki 5,65 km/s · varışta kalan 2,98 km/s
+
+İtici 11.744 kg harcanır, 7.562 kg kalır · batarya varışta %100
+
+Yaşam varışta 39,4 günlük kumanya, sağlık %100
+
+Dönüş araç kendi dünyasında)
+PASS  uza1d 640x360: HUD 100%: the flight card fits  ({"ok":true,"left":376,"right":606,"top":54,"bottom":308,"scroll":228,"client":228})
+PASS  uza1d 640x360: the slider shows a later place, the clock stands  (+8 sa: Home, 66.456 km yükseklik (tahmin; oyun saati değişmez))
+PASS  uza1d 863x360: a burn is added
+PASS  uza1d 863x360: and taken out again
+PASS  uza1d 640x360: a weaker burn no longer arrives, and cannot be confirmed  (Sonuç hedefe varmaz: Home 156 × 52.916 km
+
+Pencere 13 dk sonra ilk yanma · varış 13,3 sa sonra
+
+Δv gereken 2,67 km/s · eldeki 5,65 km/s · varışta kalan 2,98 km/s
+
+İtici 11.744 kg harcanır, 7.562 kg kalır · batarya varışta %100
+
+Yaşam varışta 39,4 günlük kumanya, sağlık %100
+
+Dönüş araç kendi dünyasında)
+PASS  uza1d 863x360: two people without a way back: the order waits for a consent of its own  (Rotayı kapat
+Hedef
+Home (şimdiki)
+Home I
+Yörünge
+İniş
+İniş karosu (0–31)
+Rotayı hesapla
+Ekonomik: 5,06 km/s · 14,6 sa
+Kendi planım: 2,68 km/s · 13,3 sa
+Rotayı haritada göster
+
+Sonuç hedefe varır: Home I s0, 6 m/s ile
+
+Pencere 13 dk sonra ilk yanma · varış 14,6 sa sonra
+
+Δv gereken 5,06 km/s · eldeki 5,65 km/s · varışta kalan 0,59 km/s
+
+İtici 18.138 kg harcanır, 1.168 kg kalır · batarya varışta %100
+
+Yaşam varışta 39,3 günlük kumanya, sağlık %100
+
+Dönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)
+
+Gelecek
++8,7 sa: Home, 68.980 km yükseklik (tahmin; oyun saati değişmez)
+Düğümleri gizle
+1. Home
+dakika sonra
+ileri m/s
+dışa m/s
+Sil
+2. Home I
+dakika sonra
+ileri m/s
+dışa m/s
+Sil
+3. Home I
+dakika sonra
+ileri m/s
+dışa m/s
+Sil
+Düğüm ekle (seçili anda)
+2 kişilik ekibin dönüş yolu yok. Bu görevi yine de onaylıyorum.
+Görevi onayla
+Filo: aynı hedefe giden diğer araçlar
+Mürettebatlı iniş aracı #765)
+PASS  uza1d 640x360: a burn is added
+PASS  uza1d 640x360: and taken out again
+PASS  uza1d 640x360: the crew can come back, or the card says nothing  (Rotayı kapat
+Hedef
+Home (şimdiki)
+Home I
+Yörünge
+İniş
+Yörünge yüksekliği (km)
+Rotayı hesapla
+Ekonomik: 3,68 km/s · 13,3 sa
+Hızlı: 4,97 km/s · 6,7 sa
+Kendi planım: 2,68 km/s · 8 sa
+Rotayı haritada göster
+
+Sonuç hedefe varır: Home I 64 × 64 km
+
+Pencere 13 dk sonra ilk yanma · varış 13,3 sa sonra
+
+Δv gereken 3,68 km/s · eldeki 5,65 km/s · varışta kalan 1,96 km/s
+
+İtici 14.829 kg harcanır, 4.476 kg kalır · batarya varışta %100
+
+Yaşam varışta 39,4 günlük kumanya, sağlık %100
+
+Dönüş mümkün: 1,96 km/s gerekir, 0,00 km/s artar (14 sa)
+
+Gelecek
++8 sa: Home, 66.456 km yükseklik (tahmin; oyun saati değişmez)
+Düğümleri gizle
+1. Home
+dakika sonra
+ileri m/s
+dışa m/s
+Sil
+2. Home I
+dakika sonra
+ileri m/s
+dışa m/s
+Sil
+Düğüm ekle (seçili anda)
+Görevi onayla)
+PASS  uza1d 863x360: the fleet names who cannot go and what is left to each  (Filo: aynı hedefe giden diğer araçlar
+Mürettebatlı iniş aracı #765
+Filo rotasını hesapla (2)
+Mürettebatlı iniş aracı #764: 5,06 km/s · varış 14,6 sa · kalan 0,59 km/s
+Mürettebatlı iniş aracı #765: gidemez: iniş yakıtı yetmiyor
+Gidebilen 1 aracı gönder)
+PASS  uza1d 640x360: the mission is under way at 10x
+PASS  uza1d 640x360: the card tells where it goes and when it arrives  (Görev: Home I yörüngesi · 2 yanma kaldı · varış 14 sa sonra)
+PASS  uza1d 863x360: the mission is under way at 10x
+PASS  uza1d 863x360: the card tells where it goes and when it arrives  (Görev: Home I s0 inişi · 3 yanma kaldı · varış 15,5 sa sonra)
+PASS  uza1d 640x360: it coasts between the bodies  (Home 6082.977643710001)
+PASS  uza1d 640x360: the moon has caught it (13 h later)  (Son görev tamamlandı: Home I yörüngesi · 14.835 kg, Δv 3.686 m/s)
+PASS  uza1d 863x360: it coasts between the bodies  (Home 6086.4512406446665)
+PASS  uza1d 863x360: it stands on the moon  ({"sector":0,"angle":0.015601493076925044,"speedMs":5.969110340839703})
+PASS  uza1d 863x360: and the card says why it cannot start or unload  (Home I · s0 üzerinde duruyor · iniş hızı 6 m/s
+
+Yeniden kalk
+Kalkış: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)
+Tersaneye al ve yükü boşalt
+Boşaltma: araç kendi karonuzda durmuyor: yük ve ekip yalnız kendi deponuza alınır)
+PASS  uza1d 640x360: its camera has mapped ground of the moon  (32)
+PASS  uza1d 863x360: arrival founds no colony
+PASS  uza1d 863x360: no page errors
+PASS  uza1d 640x360: the landing is worked out with its touchdown speed  (Sonuç hedefe varır: Home I s0, 6,5 m/s ile
+
+Pencere 83 dk sonra ilk yanma · varış 2,2 sa sonra
+
+Δv gereken 1,38 km/s · eldeki 1,96 km/s · varışta kalan 0,59 km/s
+
+İtici 3.308 kg harcanır, 1.162 kg kalır · batarya varışta %100
+
+Yaşam varışta 39 günlük kumanya, sağlık %100
+
+Dönüş tek yön: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t))
+PASS  uza1d 640x360: the landing cannot be called off any more
+PASS  uza1d 640x360: it stands on the moon  ({"sector":0,"angle":0.01559897443775041,"speedMs":6.511805460216243})
+PASS  uza1d 640x360: and the card says why it cannot start or unload  (Home I · s0 üzerinde duruyor · iniş hızı 6,5 m/s
+
+Yeniden kalk
+Kalkış: güvenli park yörüngesi için itki veya yakıt yetersiz (kalan itici 1.2 t)
+Tersaneye al ve yükü boşalt
+Boşaltma: araç kendi karonuzda durmuyor: yük ve ekip yalnız kendi deponuza alınır)
+PASS  uza1d 640x360: arrival founds no colony
+PASS  uza1d 640x360: no page errors

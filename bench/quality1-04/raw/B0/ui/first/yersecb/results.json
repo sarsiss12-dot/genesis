@@ -1,0 +1,160 @@
+{
+  "when": "2027-01-01T20:25:05.779Z",
+  "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
+  "parts": [
+    "yersecb"
+  ],
+  "chromium": "156.0.8078.79",
+  "results": [
+    {
+      "name": "yersecb 863x360: \"Faaliyet\" off: no reach of a mine is drawn",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 863x360: \"Faaliyet\" on: the selected mine shows its tiles, candidates and at most one target",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":6,\"active\":1}"
+    },
+    {
+      "name": "yersecb 863x360: hiding \"Faaliyet\" does not stop the mine",
+      "ok": true,
+      "detail": "362 t"
+    },
+    {
+      "name": "yersecb 863x360: a plan without a mine shows no reach",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 863x360: the ghost of a mine shows three tiles, with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":3,\"active\":0}"
+    },
+    {
+      "name": "yersecb 863x360: the card says the same: reach, candidates, and that the target is chosen when it stands",
+      "ok": true,
+      "detail": "{\"tiles\":\"Erişim: s2 ✓ · s3 ✕ yüzeyi analiz edilmedi · s1 ✓\",\"active\":\"Etkin hedef: yok; kurulunca en çok gereken seçilir, karodan değiştirilebilir.\",\"items\":[\"Al Alüminyum · s2 · ~14.000 t tahmini · ~21 t/sa\",\"C Karbon · s2 · ~2.800 t tahmini · ~19 t/sa\",\"SiOₓ Silikat (taş) · s1 · ~15.000 t tahmini · ~13 t/sa\",\"Fe Demir · s1 · ~4.900 t tahmini · ~13 t/sa\"]}"
+    },
+    {
+      "name": "yersecb 863x360: a tile nobody analysed names no element",
+      "ok": true,
+      "detail": "[\"Al Alüminyum · s2 · ~14.000 t tahmini · ~21 t/sa\",\"C Karbon · s2 · ~2.800 t tahmini · ~19 t/sa\",\"SiOₓ Silikat (taş) · s1 · ~15.000 t tahmini · ~13 t/sa\",\"Fe Demir · s1 · ~4.900 t tahmini · ~13 t/sa\"]"
+    },
+    {
+      "name": "yersecb 863x360: looking spends and orders nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 863x360: moving the plan moves the reach",
+      "ok": true,
+      "detail": "{\"from\":\"Erişim: s2 ✓ · s3 ✕ yüzeyi analiz edilmedi · s1 ✓\",\"to\":\"Erişim: s5 ✕ yüzeyi analiz edilmedi · s6 ✕ yüzeyi analiz edilmedi · s4 ✕ yüzeyi analiz edilmedi\",\"next\":5}"
+    },
+    {
+      "name": "yersecb 863x360: cancelling clears it",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 863x360: ordering clears the ghost",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 863x360: the colony builds it",
+      "ok": true,
+      "detail": "{\"id\":346,\"slot\":1}"
+    },
+    {
+      "name": "yersecb 863x360: standing: the card keeps the target apart from the candidates and says what it does",
+      "ok": true,
+      "detail": "{\"active\":\"Etkin hedef: Karbon · son saat 19 t\",\"tiles\":\"Erişim: s2 ✓ · s3 ✕ yüzeyi analiz edilmedi · s1 ✓\",\"stats\":{\"tiles\":5,\"marks\":2,\"active\":2}}"
+    },
+    {
+      "name": "yersecb 863x360: from afar the marks thin out",
+      "ok": true,
+      "detail": "{\"near\":{\"tiles\":5,\"marks\":2,\"active\":2},\"far\":{\"tiles\":5,\"marks\":2,\"active\":2}}"
+    },
+    {
+      "name": "yersecb 863x360: no page error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 640x360: \"Faaliyet\" off: no reach of a mine is drawn",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 640x360: \"Faaliyet\" on: the selected mine shows its tiles, candidates and at most one target",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":5,\"active\":1}"
+    },
+    {
+      "name": "yersecb 640x360: hiding \"Faaliyet\" does not stop the mine",
+      "ok": true,
+      "detail": "378 t"
+    },
+    {
+      "name": "yersecb 640x360: a plan without a mine shows no reach",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 640x360: the ghost of a mine shows three tiles, with \"Faaliyet\" off",
+      "ok": true,
+      "detail": "{\"tiles\":3,\"marks\":0,\"active\":0}"
+    },
+    {
+      "name": "yersecb 640x360: the card says the same: reach, candidates, and that the target is chosen when it stands",
+      "ok": true,
+      "detail": "{\"tiles\":\"Erişim: s14 ✕ yüzeyi analiz edilmedi · s15 ✕ yüzeyi analiz edilmedi · s13 ✕ yüzeyi analiz edilmedi\",\"active\":\"Etkin hedef: yok; kurulunca en çok gereken seçilir, karodan değiştirilebilir.\",\"items\":[]}"
+    },
+    {
+      "name": "yersecb 640x360: a tile nobody analysed names no element",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "yersecb 640x360: looking spends and orders nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 640x360: moving the plan moves the reach",
+      "ok": true,
+      "detail": "{\"from\":\"Erişim: s14 ✕ yüzeyi analiz edilmedi · s15 ✕ yüzeyi analiz edilmedi · s13 ✕ yüzeyi analiz edilmedi\",\"to\":\"Erişim: s15 ✕ yüzeyi analiz edilmedi · s16 ✕ yüzeyi analiz edilmedi · s14 ✕ yüzeyi analiz edilmedi\",\"next\":15}"
+    },
+    {
+      "name": "yersecb 640x360: cancelling clears it",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "yersecb 640x360: ordering clears the ghost",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "yersecb 640x360: the colony builds it",
+      "ok": true,
+      "detail": "{\"id\":344,\"slot\":1}"
+    },
+    {
+      "name": "yersecb 640x360: standing: the card keeps the target apart from the candidates and says what it does",
+      "ok": true,
+      "detail": "{\"active\":\"Etkin hedef: yok (boşta: damar analiz edilmedi (keşif birimiyle numune alın))\",\"tiles\":\"Erişim: s17 ✕ yüzeyi analiz edilmedi · s18 ✕ yüzeyi analiz edilmedi · s16 ✕ yüzeyi analiz edilmedi\",\"stats\":{\"tiles\":4,\"marks\":1,\"active\":1}}"
+    },
+    {
+      "name": "yersecb 640x360: from afar the marks thin out",
+      "ok": true,
+      "detail": "{\"near\":{\"tiles\":4,\"marks\":1,\"active\":1},\"far\":{\"tiles\":4,\"marks\":1,\"active\":1}}"
+    },
+    {
+      "name": "yersecb 640x360: no page error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
