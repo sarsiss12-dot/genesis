@@ -37,6 +37,14 @@ def read_status(path):
     return int(path.read_text().strip()) if path.exists() else None
 
 
+def stable_name(name):
+    if name.startswith('close-01 '):
+        return re.sub(r'tap on sector \d+ still selects it', 'tap on measured sector still selects it', name)
+    if name.startswith('close-05 ('):
+        return re.sub(r'\d+ drawn, \d+ hidden for room', 'drawn and hidden counts measured', name)
+    return name
+
+
 def summarize_part(path):
     raw = read_json(path / 'results.json')
     status = read_status(path / 'exit.txt')
@@ -76,18 +84,22 @@ def main():
             if 'parts' in run:
                 assert run['parts'] == [part] and run['commit'] == args.expected_build, (part, run)
         exact_names = collections.Counter(reference_names) == collections.Counter(chosen['names'])
+        old_names = collections.Counter(map(stable_name, reference_names))
+        new_names = collections.Counter(map(stable_name, chosen['names']))
+        stable_names = old_names == new_names
         pairable = len(reference_names) == len(chosen['names'])
         differences = [{'ordinal': index, 'reference': before, 'actual': after}
                        for index, (before, after) in enumerate(zip(reference_names, chosen['names']), 1)
-                       if before != after] if pairable else None
+                       if before != after] if pairable and not exact_names else None
         row = {'part': part, 'originalCount': len(reference_names), 'exactNames': exact_names,
+               'sameAssertionsAfterMeasuredLabelNormalization': stable_names,
                'sameCount': pairable, 'nameChangesByOrdinal': differences,
                'first': {k: v for k, v in first.items() if k != 'names'},
                'repeat': {k: v for k, v in repeat.items() if k != 'names'},
                'chosen': 'first' if chosen is first else 'retry'}
-        if not pairable:
-            row['unmatchedOriginal'] = list((collections.Counter(reference_names) - collections.Counter(chosen['names'])).elements())
-            row['unmatchedActual'] = list((collections.Counter(chosen['names']) - collections.Counter(reference_names)).elements())
+        if not stable_names:
+            row['unmatchedOriginal'] = list((old_names - new_names).elements())
+            row['unmatchedActual'] = list((new_names - old_names).elements())
         part_rows.append(row)
         if first['result'] != 'pass' and first['result'] != 'missing':
             flake_ledger.append({'part': part, 'firstExit': first['exit'], 'firstResult': first['result'],

@@ -25,8 +25,9 @@
       "part": "core",
       "originalCount": 74,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -51,8 +52,9 @@
       "part": "pregame",
       "originalCount": 56,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -77,8 +79,9 @@
       "part": "hud",
       "originalCount": 45,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -103,8 +106,9 @@
       "part": "vehicles",
       "originalCount": 28,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -129,8 +133,9 @@
       "part": "android",
       "originalCount": 42,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -155,8 +160,9 @@
       "part": "f63",
       "originalCount": 50,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -181,6 +187,7 @@
       "part": "close",
       "originalCount": 49,
       "exactNames": false,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
       "nameChangesByOrdinal": [
         {
@@ -258,8 +265,9 @@
       "part": "k1",
       "originalCount": 56,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -284,8 +292,9 @@
       "part": "t11",
       "originalCount": 32,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -310,8 +319,9 @@
       "part": "k2",
       "originalCount": 72,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -336,8 +346,9 @@
       "part": "k21",
       "originalCount": 52,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -362,8 +373,9 @@
       "part": "k3",
       "originalCount": 37,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -388,8 +400,9 @@
       "part": "e1",
       "originalCount": 38,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -414,8 +427,9 @@
       "part": "e2",
       "originalCount": 62,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -440,8 +454,9 @@
       "part": "v1",
       "originalCount": 67,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -466,8 +481,9 @@
       "part": "v2",
       "originalCount": 62,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -492,8 +508,9 @@
       "part": "v3",
       "originalCount": 34,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -518,8 +535,9 @@
       "part": "l1",
       "originalCount": 42,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -544,8 +562,9 @@
       "part": "l11",
       "originalCount": 34,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -570,8 +589,9 @@
       "part": "b1",
       "originalCount": 40,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -596,8 +616,9 @@
       "part": "b2",
       "originalCount": 53,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -622,8 +643,9 @@
       "part": "yorunge",
       "originalCount": 22,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -648,8 +670,9 @@
       "part": "uza1",
       "originalCount": 30,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -674,19 +697,9 @@
       "part": "uza1b",
       "originalCount": 23,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 7,
-          "reference": "uza1b 640x360 mechanical: the 2.5D editor opens on the same craft",
-          "actual": "uza1b 863x360 biological: tried for the home orbit: advice and what each of them can do"
-        },
-        {
-          "ordinal": 8,
-          "reference": "uza1b 863x360 biological: tried for the home orbit: advice and what each of them can do",
-          "actual": "uza1b 640x360 mechanical: the 2.5D editor opens on the same craft"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -711,44 +724,9 @@
       "part": "uza1c",
       "originalCount": 25,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 2,
-          "reference": "uza1c rail-863x360 mechanical: the capsule says it cannot rise by itself",
-          "actual": "uza1c ramp-640x360 mechanical: four ways side by side"
-        },
-        {
-          "ordinal": 3,
-          "reference": "uza1c ramp-640x360 mechanical: four ways side by side",
-          "actual": "uza1c rail-863x360 mechanical: the capsule says it cannot rise by itself"
-        },
-        {
-          "ordinal": 7,
-          "reference": "uza1c rail-863x360 mechanical: four ways side by side",
-          "actual": "uza1c ramp-640x360 mechanical: the capsule is built (5 h)"
-        },
-        {
-          "ordinal": 8,
-          "reference": "uza1c rail-863x360 mechanical: the comparison fits the screen",
-          "actual": "uza1c rail-863x360 mechanical: four ways side by side"
-        },
-        {
-          "ordinal": 9,
-          "reference": "uza1c ramp-640x360 mechanical: the capsule is built (5 h)",
-          "actual": "uza1c rail-863x360 mechanical: the comparison fits the screen"
-        },
-        {
-          "ordinal": 13,
-          "reference": "uza1c cata-863x360 biological: the launcher is built (79 h)",
-          "actual": "uza1c rail-863x360 mechanical: the capsule is built (5 h)"
-        },
-        {
-          "ordinal": 14,
-          "reference": "uza1c rail-863x360 mechanical: the capsule is built (5 h)",
-          "actual": "uza1c cata-863x360 biological: the launcher is built (79 h)"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -773,199 +751,9 @@
       "part": "uza1d",
       "originalCount": 44,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 1,
-          "reference": "uza1d 640x360: an unmeasured moon is no target, and the card says what is missing",
-          "actual": "uza1d 863x360: an unmeasured moon is no target, and the card says what is missing"
-        },
-        {
-          "ordinal": 2,
-          "reference": "uza1d 863x360: an unmeasured moon is no target, and the card says what is missing",
-          "actual": "uza1d 640x360: an unmeasured moon is no target, and the card says what is missing"
-        },
-        {
-          "ordinal": 3,
-          "reference": "uza1d 640x360: ground nobody has seen is no landing place",
-          "actual": "uza1d 863x360: the way tells window, arrival, Δv, propellant, battery, life and the way back"
-        },
-        {
-          "ordinal": 4,
-          "reference": "uza1d 863x360: the way tells window, arrival, Δv, propellant, battery, life and the way back",
-          "actual": "uza1d 863x360: nothing was burnt by looking"
-        },
-        {
-          "ordinal": 5,
-          "reference": "uza1d 640x360: the way tells window, arrival, Δv, propellant, battery, life and the way back",
-          "actual": "uza1d 640x360: ground nobody has seen is no landing place"
-        },
-        {
-          "ordinal": 6,
-          "reference": "uza1d 640x360: nothing was burnt by looking",
-          "actual": "uza1d 640x360: the way tells window, arrival, Δv, propellant, battery, life and the way back"
-        },
-        {
-          "ordinal": 7,
-          "reference": "uza1d 863x360: nothing was burnt by looking",
-          "actual": "uza1d 640x360: nothing was burnt by looking"
-        },
-        {
-          "ordinal": 8,
-          "reference": "uza1d 640x360: the map zooms out to the whole way",
-          "actual": "uza1d 863x360: the map zooms out to the whole way"
-        },
-        {
-          "ordinal": 9,
-          "reference": "uza1d 863x360: the map zooms out to the whole way",
-          "actual": "uza1d 863x360: HUD 70%: the flight card fits"
-        },
-        {
-          "ordinal": 10,
-          "reference": "uza1d 640x360: HUD 70%: the flight card fits",
-          "actual": "uza1d 863x360: HUD 120%: the flight card fits"
-        },
-        {
-          "ordinal": 11,
-          "reference": "uza1d 863x360: HUD 70%: the flight card fits",
-          "actual": "uza1d 863x360: HUD 100%: the flight card fits"
-        },
-        {
-          "ordinal": 12,
-          "reference": "uza1d 640x360: HUD 120%: the flight card fits",
-          "actual": "uza1d 863x360: the slider shows a later place, the clock stands"
-        },
-        {
-          "ordinal": 13,
-          "reference": "uza1d 863x360: HUD 120%: the flight card fits",
-          "actual": "uza1d 640x360: the map zooms out to the whole way"
-        },
-        {
-          "ordinal": 14,
-          "reference": "uza1d 640x360: HUD 100%: the flight card fits",
-          "actual": "uza1d 640x360: HUD 70%: the flight card fits"
-        },
-        {
-          "ordinal": 15,
-          "reference": "uza1d 863x360: HUD 100%: the flight card fits",
-          "actual": "uza1d 640x360: HUD 120%: the flight card fits"
-        },
-        {
-          "ordinal": 16,
-          "reference": "uza1d 640x360: the slider shows a later place, the clock stands",
-          "actual": "uza1d 863x360: a weaker burn no longer arrives, and cannot be confirmed"
-        },
-        {
-          "ordinal": 17,
-          "reference": "uza1d 863x360: the slider shows a later place, the clock stands",
-          "actual": "uza1d 640x360: HUD 100%: the flight card fits"
-        },
-        {
-          "ordinal": 18,
-          "reference": "uza1d 640x360: a weaker burn no longer arrives, and cannot be confirmed",
-          "actual": "uza1d 640x360: the slider shows a later place, the clock stands"
-        },
-        {
-          "ordinal": 19,
-          "reference": "uza1d 863x360: a weaker burn no longer arrives, and cannot be confirmed",
-          "actual": "uza1d 863x360: a burn is added"
-        },
-        {
-          "ordinal": 20,
-          "reference": "uza1d 640x360: a burn is added",
-          "actual": "uza1d 863x360: and taken out again"
-        },
-        {
-          "ordinal": 21,
-          "reference": "uza1d 863x360: a burn is added",
-          "actual": "uza1d 640x360: a weaker burn no longer arrives, and cannot be confirmed"
-        },
-        {
-          "ordinal": 22,
-          "reference": "uza1d 640x360: and taken out again",
-          "actual": "uza1d 863x360: two people without a way back: the order waits for a consent of its own"
-        },
-        {
-          "ordinal": 23,
-          "reference": "uza1d 863x360: and taken out again",
-          "actual": "uza1d 640x360: a burn is added"
-        },
-        {
-          "ordinal": 24,
-          "reference": "uza1d 640x360: the crew can come back, or the card says nothing",
-          "actual": "uza1d 640x360: and taken out again"
-        },
-        {
-          "ordinal": 25,
-          "reference": "uza1d 863x360: two people without a way back: the order waits for a consent of its own",
-          "actual": "uza1d 640x360: the crew can come back, or the card says nothing"
-        },
-        {
-          "ordinal": 26,
-          "reference": "uza1d 640x360: the mission is under way at 10x",
-          "actual": "uza1d 863x360: the fleet names who cannot go and what is left to each"
-        },
-        {
-          "ordinal": 27,
-          "reference": "uza1d 640x360: the card tells where it goes and when it arrives",
-          "actual": "uza1d 640x360: the mission is under way at 10x"
-        },
-        {
-          "ordinal": 28,
-          "reference": "uza1d 863x360: the fleet names who cannot go and what is left to each",
-          "actual": "uza1d 640x360: the card tells where it goes and when it arrives"
-        },
-        {
-          "ordinal": 29,
-          "reference": "uza1d 640x360: it coasts between the bodies",
-          "actual": "uza1d 863x360: the mission is under way at 10x"
-        },
-        {
-          "ordinal": 30,
-          "reference": "uza1d 640x360: the moon has caught it (13 h later)",
-          "actual": "uza1d 863x360: the card tells where it goes and when it arrives"
-        },
-        {
-          "ordinal": 31,
-          "reference": "uza1d 863x360: the mission is under way at 10x",
-          "actual": "uza1d 640x360: it coasts between the bodies"
-        },
-        {
-          "ordinal": 32,
-          "reference": "uza1d 863x360: the card tells where it goes and when it arrives",
-          "actual": "uza1d 640x360: the moon has caught it (13 h later)"
-        },
-        {
-          "ordinal": 34,
-          "reference": "uza1d 640x360: its camera has mapped ground of the moon",
-          "actual": "uza1d 863x360: it stands on the moon"
-        },
-        {
-          "ordinal": 35,
-          "reference": "uza1d 863x360: it stands on the moon",
-          "actual": "uza1d 863x360: and the card says why it cannot start or unload"
-        },
-        {
-          "ordinal": 36,
-          "reference": "uza1d 863x360: and the card says why it cannot start or unload",
-          "actual": "uza1d 640x360: its camera has mapped ground of the moon"
-        },
-        {
-          "ordinal": 37,
-          "reference": "uza1d 640x360: the landing is worked out with its touchdown speed",
-          "actual": "uza1d 863x360: arrival founds no colony"
-        },
-        {
-          "ordinal": 38,
-          "reference": "uza1d 863x360: arrival founds no colony",
-          "actual": "uza1d 863x360: no page errors"
-        },
-        {
-          "ordinal": 39,
-          "reference": "uza1d 863x360: no page errors",
-          "actual": "uza1d 640x360: the landing is worked out with its touchdown speed"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 1,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1002,109 +790,9 @@
       "part": "uzanat",
       "originalCount": 28,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 4,
-          "reference": "uzanat 640x360 sucul biyo: the launch research is done by the own people",
-          "actual": "uzanat 863x360 kara mekanik: for the home orbit the cheap probe is advised"
-        },
-        {
-          "ordinal": 5,
-          "reference": "uzanat 640x360 sucul biyo: for the home orbit the cheap probe is advised",
-          "actual": "uzanat 640x360 sucul biyo: the launch research is done by the own people"
-        },
-        {
-          "ordinal": 6,
-          "reference": "uzanat 863x360 kara mekanik: for the home orbit the cheap probe is advised",
-          "actual": "uzanat 640x360 sucul biyo: for the home orbit the cheap probe is advised"
-        },
-        {
-          "ordinal": 7,
-          "reference": "uzanat 640x360 sucul biyo: orbit probe: built from the own stock",
-          "actual": "uzanat 863x360 kara mekanik: orbit probe: built from the own stock"
-        },
-        {
-          "ordinal": 8,
-          "reference": "uzanat 863x360 kara mekanik: orbit probe: built from the own stock",
-          "actual": "uzanat 640x360 sucul biyo: orbit probe: built from the own stock"
-        },
-        {
-          "ordinal": 9,
-          "reference": "uzanat 640x360 sucul biyo: orbit probe: it flies above the air, and nothing went below zero",
-          "actual": "uzanat 863x360 kara mekanik: orbit probe: it flies above the air, and nothing went below zero"
-        },
-        {
-          "ordinal": 10,
-          "reference": "uzanat 640x360 sucul biyo: until its orbit is measured the moon is no target",
-          "actual": "uzanat 863x360 kara mekanik: until its orbit is measured the moon is no target"
-        },
-        {
-          "ordinal": 11,
-          "reference": "uzanat 640x360 sucul biyo: the own observatory measured the moon's orbit",
-          "actual": "uzanat 640x360 sucul biyo: orbit probe: it flies above the air, and nothing went below zero"
-        },
-        {
-          "ordinal": 12,
-          "reference": "uzanat 863x360 kara mekanik: orbit probe: it flies above the air, and nothing went below zero",
-          "actual": "uzanat 640x360 sucul biyo: until its orbit is measured the moon is no target"
-        },
-        {
-          "ordinal": 13,
-          "reference": "uzanat 863x360 kara mekanik: until its orbit is measured the moon is no target",
-          "actual": "uzanat 640x360 sucul biyo: the own observatory measured the moon's orbit"
-        },
-        {
-          "ordinal": 15,
-          "reference": "uzanat 640x360 sucul biyo: landing probe: built from the own stock",
-          "actual": "uzanat 863x360 kara mekanik: the own observatory measured the moon's orbit"
-        },
-        {
-          "ordinal": 16,
-          "reference": "uzanat 640x360 sucul biyo: landing probe: it flies above the air, and nothing went below zero",
-          "actual": "uzanat 640x360 sucul biyo: landing probe: built from the own stock"
-        },
-        {
-          "ordinal": 17,
-          "reference": "uzanat 863x360 kara mekanik: the own observatory measured the moon's orbit",
-          "actual": "uzanat 640x360 sucul biyo: landing probe: it flies above the air, and nothing went below zero"
-        },
-        {
-          "ordinal": 18,
-          "reference": "uzanat 640x360 sucul biyo: the moon caught the probe",
-          "actual": "uzanat 863x360 kara mekanik: ground nobody has seen: the advice says so instead of promising a landing"
-        },
-        {
-          "ordinal": 19,
-          "reference": "uzanat 863x360 kara mekanik: ground nobody has seen: the advice says so instead of promising a landing",
-          "actual": "uzanat 863x360 kara mekanik: landing probe: built from the own stock"
-        },
-        {
-          "ordinal": 20,
-          "reference": "uzanat 640x360 sucul biyo: no propellant for a landing is told plainly",
-          "actual": "uzanat 640x360 sucul biyo: the moon caught the probe"
-        },
-        {
-          "ordinal": 21,
-          "reference": "uzanat 640x360 sucul biyo: the people live through it all",
-          "actual": "uzanat 863x360 kara mekanik: landing probe: it flies above the air, and nothing went below zero"
-        },
-        {
-          "ordinal": 22,
-          "reference": "uzanat 640x360 sucul biyo: no page error",
-          "actual": "uzanat 640x360 sucul biyo: no propellant for a landing is told plainly"
-        },
-        {
-          "ordinal": 23,
-          "reference": "uzanat 863x360 kara mekanik: landing probe: built from the own stock",
-          "actual": "uzanat 640x360 sucul biyo: the people live through it all"
-        },
-        {
-          "ordinal": 24,
-          "reference": "uzanat 863x360 kara mekanik: landing probe: it flies above the air, and nothing went below zero",
-          "actual": "uzanat 640x360 sucul biyo: no page error"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1129,8 +817,9 @@
       "part": "yersecb",
       "originalCount": 30,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1155,8 +844,9 @@
       "part": "yersecc",
       "originalCount": 30,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1181,8 +871,9 @@
       "part": "yersecd",
       "originalCount": 24,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1207,8 +898,9 @@
       "part": "yersece",
       "originalCount": 30,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1233,29 +925,9 @@
       "part": "astnat",
       "originalCount": 36,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 18,
-          "reference": "astnat 863x360 sucul mekanik: it holds on to the stone with its anchor",
-          "actual": "astnat 640x360 sucul biyo: it is built from the own stock and there is a pad"
-        },
-        {
-          "ordinal": 19,
-          "reference": "astnat 640x360 sucul biyo: it is built from the own stock and there is a pad",
-          "actual": "astnat 863x360 sucul mekanik: it holds on to the stone with its anchor"
-        },
-        {
-          "ordinal": 30,
-          "reference": "astnat 640x360 sucul biyo: the craft is in the yard: its card on the map is gone, not left empty",
-          "actual": "astnat 863x360 sucul mekanik: without another order it flew again and delivered again"
-        },
-        {
-          "ordinal": 31,
-          "reference": "astnat 863x360 sucul mekanik: without another order it flew again and delivered again",
-          "actual": "astnat 640x360 sucul biyo: the craft is in the yard: its card on the map is gone, not left empty"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1280,279 +952,9 @@
       "part": "ast",
       "originalCount": 54,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 1,
-          "reference": "ast 640x360: no sign of a stone nobody has found",
-          "actual": "ast 863x360: no sign of a stone nobody has found"
-        },
-        {
-          "ordinal": 2,
-          "reference": "ast 640x360: the mining screen names none of them",
-          "actual": "ast 863x360: the mining screen names none of them"
-        },
-        {
-          "ordinal": 3,
-          "reference": "ast 863x360: no sign of a stone nobody has found",
-          "actual": "ast 640x360: no sign of a stone nobody has found"
-        },
-        {
-          "ordinal": 4,
-          "reference": "ast 863x360: the mining screen names none of them",
-          "actual": "ast 640x360: the mining screen names none of them"
-        },
-        {
-          "ordinal": 5,
-          "reference": "ast 640x360: nor does the sky screen, or anything else on the page",
-          "actual": "ast 863x360: nor does the sky screen, or anything else on the page"
-        },
-        {
-          "ordinal": 6,
-          "reference": "ast 640x360: HUD 70%: mining form fits",
-          "actual": "ast 863x360: HUD 70%: mining form fits"
-        },
-        {
-          "ordinal": 7,
-          "reference": "ast 640x360: HUD 120%: mining form fits",
-          "actual": "ast 640x360: nor does the sky screen, or anything else on the page"
-        },
-        {
-          "ordinal": 8,
-          "reference": "ast 863x360: nor does the sky screen, or anything else on the page",
-          "actual": "ast 863x360: HUD 120%: mining form fits"
-        },
-        {
-          "ordinal": 9,
-          "reference": "ast 863x360: HUD 70%: mining form fits",
-          "actual": "ast 640x360: HUD 70%: mining form fits"
-        },
-        {
-          "ordinal": 10,
-          "reference": "ast 640x360: HUD 100%: mining form fits, its buttons can be hit",
-          "actual": "ast 863x360: HUD 100%: mining form fits, its buttons can be hit"
-        },
-        {
-          "ordinal": 11,
-          "reference": "ast 863x360: HUD 120%: mining form fits",
-          "actual": "ast 640x360: HUD 120%: mining form fits"
-        },
-        {
-          "ordinal": 12,
-          "reference": "ast 863x360: HUD 100%: mining form fits, its buttons can be hit",
-          "actual": "ast 640x360: HUD 100%: mining form fits, its buttons can be hit"
-        },
-        {
-          "ordinal": 13,
-          "reference": "ast 640x360: one tap starts the run",
-          "actual": "ast 863x360: one tap starts the run"
-        },
-        {
-          "ordinal": 14,
-          "reference": "ast 640x360: HUD 70%: run card fits",
-          "actual": "ast 863x360: HUD 70%: run card fits"
-        },
-        {
-          "ordinal": 15,
-          "reference": "ast 640x360: HUD 120%: run card fits",
-          "actual": "ast 640x360: one tap starts the run"
-        },
-        {
-          "ordinal": 16,
-          "reference": "ast 863x360: one tap starts the run",
-          "actual": "ast 863x360: HUD 120%: run card fits"
-        },
-        {
-          "ordinal": 17,
-          "reference": "ast 863x360: HUD 70%: run card fits",
-          "actual": "ast 640x360: HUD 70%: run card fits"
-        },
-        {
-          "ordinal": 18,
-          "reference": "ast 640x360: HUD 100%: run card fits, its buttons can be hit",
-          "actual": "ast 863x360: HUD 100%: run card fits, its buttons can be hit"
-        },
-        {
-          "ordinal": 19,
-          "reference": "ast 863x360: HUD 120%: run card fits",
-          "actual": "ast 640x360: HUD 120%: run card fits"
-        },
-        {
-          "ordinal": 20,
-          "reference": "ast 640x360: paused: a day later nothing was started",
-          "actual": "ast 863x360: paused: a day later nothing was started"
-        },
-        {
-          "ordinal": 21,
-          "reference": "ast 863x360: HUD 100%: run card fits, its buttons can be hit",
-          "actual": "ast 640x360: HUD 100%: run card fits, its buttons can be hit"
-        },
-        {
-          "ordinal": 22,
-          "reference": "ast 640x360: resumed, and told to fly once only",
-          "actual": "ast 863x360: resumed, and told to fly once only"
-        },
-        {
-          "ordinal": 23,
-          "reference": "ast 863x360: paused: a day later nothing was started",
-          "actual": "ast 640x360: paused: a day later nothing was started"
-        },
-        {
-          "ordinal": 24,
-          "reference": "ast 863x360: resumed, and told to fly once only",
-          "actual": "ast 640x360: resumed, and told to fly once only"
-        },
-        {
-          "ordinal": 25,
-          "reference": "ast 640x360: in orbit its card tells how far the look from above has come",
-          "actual": "ast 863x360: in orbit its card tells how far the look from above has come"
-        },
-        {
-          "ordinal": 26,
-          "reference": "ast 863x360: in orbit its card tells how far the look from above has come",
-          "actual": "ast 640x360: in orbit its card tells how far the look from above has come"
-        },
-        {
-          "ordinal": 27,
-          "reference": "ast 640x360: HUD 70%: craft card fits",
-          "actual": "ast 863x360: HUD 70%: craft card fits"
-        },
-        {
-          "ordinal": 28,
-          "reference": "ast 640x360: HUD 120%: craft card fits",
-          "actual": "ast 863x360: HUD 120%: craft card fits"
-        },
-        {
-          "ordinal": 29,
-          "reference": "ast 863x360: HUD 70%: craft card fits",
-          "actual": "ast 640x360: HUD 70%: craft card fits"
-        },
-        {
-          "ordinal": 30,
-          "reference": "ast 863x360: HUD 120%: craft card fits",
-          "actual": "ast 863x360: HUD 100%: craft card fits, its buttons can be hit"
-        },
-        {
-          "ordinal": 31,
-          "reference": "ast 640x360: HUD 100%: craft card fits, its buttons can be hit",
-          "actual": "ast 640x360: HUD 120%: craft card fits"
-        },
-        {
-          "ordinal": 32,
-          "reference": "ast 863x360: HUD 100%: craft card fits, its buttons can be hit",
-          "actual": "ast 640x360: HUD 100%: craft card fits, its buttons can be hit"
-        },
-        {
-          "ordinal": 33,
-          "reference": "ast 640x360: a tap on its ground chooses that tile",
-          "actual": "ast 863x360: a tap on its ground chooses that tile"
-        },
-        {
-          "ordinal": 34,
-          "reference": "ast 640x360: its card tells of no air, sea or people",
-          "actual": "ast 863x360: its card tells of no air, sea or people"
-        },
-        {
-          "ordinal": 35,
-          "reference": "ast 863x360: a tap on its ground chooses that tile",
-          "actual": "ast 640x360: a tap on its ground chooses that tile"
-        },
-        {
-          "ordinal": 36,
-          "reference": "ast 863x360: its card tells of no air, sea or people",
-          "actual": "ast 640x360: its card tells of no air, sea or people"
-        },
-        {
-          "ordinal": 37,
-          "reference": "ast 640x360: and leads to the mining screen of this stone",
-          "actual": "ast 863x360: and leads to the mining screen of this stone"
-        },
-        {
-          "ordinal": 38,
-          "reference": "ast 863x360: and leads to the mining screen of this stone",
-          "actual": "ast 640x360: and leads to the mining screen of this stone"
-        },
-        {
-          "ordinal": 39,
-          "reference": "ast 640x360: two fingers zoom in on it",
-          "actual": "ast 863x360: two fingers zoom in on it"
-        },
-        {
-          "ordinal": 40,
-          "reference": "ast 863x360: two fingers zoom in on it",
-          "actual": "ast 640x360: two fingers zoom in on it"
-        },
-        {
-          "ordinal": 41,
-          "reference": "ast 640x360: one finger turns the followed stone under the view",
-          "actual": "ast 863x360: one finger turns the followed stone under the view"
-        },
-        {
-          "ordinal": 42,
-          "reference": "ast 863x360: one finger turns the followed stone under the view",
-          "actual": "ast 640x360: one finger turns the followed stone under the view"
-        },
-        {
-          "ordinal": 43,
-          "reference": "ast 640x360: a long press opens what lies there",
-          "actual": "ast 863x360: a long press opens what lies there"
-        },
-        {
-          "ordinal": 44,
-          "reference": "ast 863x360: a long press opens what lies there",
-          "actual": "ast 640x360: a long press opens what lies there"
-        },
-        {
-          "ordinal": 45,
-          "reference": "ast 640x360: the run has its sign at the stone, with the activity layer only",
-          "actual": "ast 863x360: the run has its sign at the stone, with the activity layer only"
-        },
-        {
-          "ordinal": 46,
-          "reference": "ast 640x360: given up, the run is gone and the craft stays where it holds on",
-          "actual": "ast 863x360: given up, the run is gone and the craft stays where it holds on"
-        },
-        {
-          "ordinal": 47,
-          "reference": "ast 863x360: the run has its sign at the stone, with the activity layer only",
-          "actual": "ast 640x360: the run has its sign at the stone, with the activity layer only"
-        },
-        {
-          "ordinal": 48,
-          "reference": "ast 863x360: given up, the run is gone and the craft stays where it holds on",
-          "actual": "ast 640x360: given up, the run is gone and the craft stays where it holds on"
-        },
-        {
-          "ordinal": 49,
-          "reference": "ast 640x360: two hundred stones: far off their signs join into a few with a count",
-          "actual": "ast 863x360: two hundred stones: far off their signs join into a few with a count"
-        },
-        {
-          "ordinal": 50,
-          "reference": "ast 863x360: two hundred stones: far off their signs join into a few with a count",
-          "actual": "ast 640x360: two hundred stones: far off their signs join into a few with a count"
-        },
-        {
-          "ordinal": 51,
-          "reference": "ast 640x360: closer, they come apart",
-          "actual": "ast 863x360: closer, they come apart"
-        },
-        {
-          "ordinal": 52,
-          "reference": "ast 640x360: no page error",
-          "actual": "ast 863x360: no page error"
-        },
-        {
-          "ordinal": 53,
-          "reference": "ast 863x360: closer, they come apart",
-          "actual": "ast 640x360: closer, they come apart"
-        },
-        {
-          "ordinal": 54,
-          "reference": "ast 863x360: no page error",
-          "actual": "ast 640x360: no page error"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1577,29 +979,9 @@
       "part": "ast11",
       "originalCount": 23,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 1,
-          "reference": "ast11 863x360 sucul biyo: a light load: the lighter craft and what it asks for are named, with the way there",
-          "actual": "ast11 640x360 sucul mekanik: unread ground: it says so, and names no ore, grade or amount of the stone"
-        },
-        {
-          "ordinal": 2,
-          "reference": "ast11 640x360 sucul mekanik: unread ground: it says so, and names no ore, grade or amount of the stone",
-          "actual": "ast11 640x360 sucul mekanik: the trip is told in tonnes and marked an estimate, no price and no score"
-        },
-        {
-          "ordinal": 3,
-          "reference": "ast11 640x360 sucul mekanik: the trip is told in tonnes and marked an estimate, no price and no score",
-          "actual": "ast11 640x360 sucul mekanik: an ore home does not have: said as read, with grade and time there"
-        },
-        {
-          "ordinal": 4,
-          "reference": "ast11 640x360 sucul mekanik: an ore home does not have: said as read, with grade and time there",
-          "actual": "ast11 863x360 sucul biyo: a light load: the lighter craft and what it asks for are named, with the way there"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1624,8 +1006,9 @@
       "part": "kolnat",
       "originalCount": 36,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1650,54 +1033,9 @@
       "part": "kol",
       "originalCount": 48,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 7,
-          "reference": "kol 863x360 sucul biyo: what builds and launches the ship is ordered from the same form when it is missing",
-          "actual": "kol 640x360 karasal mekanik: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit"
-        },
-        {
-          "ordinal": 8,
-          "reference": "kol 863x360 sucul biyo: a supply trip needs somewhere to go",
-          "actual": "kol 863x360 sucul biyo: what builds and launches the ship is ordered from the same form when it is missing"
-        },
-        {
-          "ordinal": 9,
-          "reference": "kol 640x360 karasal mekanik: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit",
-          "actual": "kol 863x360 sucul biyo: a supply trip needs somewhere to go"
-        },
-        {
-          "ordinal": 10,
-          "reference": "kol 863x360 sucul biyo: what was chosen stays chosen while the game goes on",
-          "actual": "kol 640x360 karasal mekanik: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit"
-        },
-        {
-          "ordinal": 11,
-          "reference": "kol 640x360 karasal mekanik: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit",
-          "actual": "kol 863x360 sucul biyo: what was chosen stays chosen while the game goes on"
-        },
-        {
-          "ordinal": 13,
-          "reference": "kol 863x360 sucul biyo: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit",
-          "actual": "kol 640x360 karasal mekanik: HUD 120%: the form fits, nothing is cut off at the side, every button can be hit"
-        },
-        {
-          "ordinal": 14,
-          "reference": "kol 640x360 karasal mekanik: HUD 120%: the form fits, nothing is cut off at the side, every button can be hit",
-          "actual": "kol 863x360 sucul biyo: HUD 70%: the form fits, nothing is cut off at the side, every button can be hit"
-        },
-        {
-          "ordinal": 15,
-          "reference": "kol 863x360 sucul biyo: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit",
-          "actual": "kol 640x360 karasal mekanik: two orders in one tap: the design and the voyage"
-        },
-        {
-          "ordinal": 16,
-          "reference": "kol 640x360 karasal mekanik: two orders in one tap: the design and the voyage",
-          "actual": "kol 863x360 sucul biyo: HUD 100%: the form fits, nothing is cut off at the side, every button can be hit"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1722,94 +1060,9 @@
       "part": "gornat",
       "originalCount": 34,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 2,
-          "reference": "gornat 1280 masaüstü, sucul biyo: an ordinary start: no craft, no voyage, no research for it",
-          "actual": "gornat 640 dokunmatik, karasal mekanik: before its orbit is measured only that is said"
-        },
-        {
-          "ordinal": 3,
-          "reference": "gornat 640 dokunmatik, karasal mekanik: before its orbit is measured only that is said",
-          "actual": "gornat 1280 masaüstü, sucul biyo: an ordinary start: no craft, no voyage, no research for it"
-        },
-        {
-          "ordinal": 9,
-          "reference": "gornat 640 dokunmatik, karasal mekanik: target and job are filled in",
-          "actual": "gornat 1280 masaüstü, sucul biyo: measured, its card lists the jobs and what each lacks"
-        },
-        {
-          "ordinal": 10,
-          "reference": "gornat 1280 masaüstü, sucul biyo: measured, its card lists the jobs and what each lacks",
-          "actual": "gornat 640 dokunmatik, karasal mekanik: target and job are filled in"
-        },
-        {
-          "ordinal": 14,
-          "reference": "gornat 640 dokunmatik, karasal mekanik: nothing starts before it is agreed to",
-          "actual": "gornat 1280 masaüstü, sucul biyo: target and job are filled in"
-        },
-        {
-          "ordinal": 15,
-          "reference": "gornat 1280 masaüstü, sucul biyo: target and job are filled in",
-          "actual": "gornat 640 dokunmatik, karasal mekanik: nothing starts before it is agreed to"
-        },
-        {
-          "ordinal": 19,
-          "reference": "gornat 640 dokunmatik, karasal mekanik: the flight card names the task and leads to it",
-          "actual": "gornat 1280 masaüstü, sucul biyo: what builds and launches it was ordered from the same card"
-        },
-        {
-          "ordinal": 20,
-          "reference": "gornat 1280 masaüstü, sucul biyo: what builds and launches it was ordered from the same card",
-          "actual": "gornat 1280 masaüstü, sucul biyo: the plan: craft, way, propellant left, power, price, works and pad, one way"
-        },
-        {
-          "ordinal": 21,
-          "reference": "gornat 640 dokunmatik, karasal mekanik: its end is told",
-          "actual": "gornat 1280 masaüstü, sucul biyo: nothing starts before it is agreed to"
-        },
-        {
-          "ordinal": 22,
-          "reference": "gornat 1280 masaüstü, sucul biyo: the plan: craft, way, propellant left, power, price, works and pad, one way",
-          "actual": "gornat 640 dokunmatik, karasal mekanik: the flight card names the task and leads to it"
-        },
-        {
-          "ordinal": 23,
-          "reference": "gornat 1280 masaüstü, sucul biyo: nothing starts before it is agreed to",
-          "actual": "gornat 1280 masaüstü, sucul biyo: one order stands for the whole trip"
-        },
-        {
-          "ordinal": 24,
-          "reference": "gornat 1280 masaüstü, sucul biyo: one order stands for the whole trip",
-          "actual": "gornat 1280 masaüstü, sucul biyo: the screen turns to its steps"
-        },
-        {
-          "ordinal": 25,
-          "reference": "gornat 1280 masaüstü, sucul biyo: the screen turns to its steps",
-          "actual": "gornat 640 dokunmatik, karasal mekanik: its end is told"
-        },
-        {
-          "ordinal": 26,
-          "reference": "gornat 640 dokunmatik, karasal mekanik: the moon's card shows the craft there and what comes next",
-          "actual": "gornat 1280 masaüstü, sucul biyo: from the works one tap is back at the task"
-        },
-        {
-          "ordinal": 27,
-          "reference": "gornat 640 dokunmatik, karasal mekanik: one probe was built for it, no more",
-          "actual": "gornat 640 dokunmatik, karasal mekanik: the moon's card shows the craft there and what comes next"
-        },
-        {
-          "ordinal": 28,
-          "reference": "gornat 640 dokunmatik, karasal mekanik: no page error",
-          "actual": "gornat 640 dokunmatik, karasal mekanik: one probe was built for it, no more"
-        },
-        {
-          "ordinal": 29,
-          "reference": "gornat 1280 masaüstü, sucul biyo: from the works one tap is back at the task",
-          "actual": "gornat 640 dokunmatik, karasal mekanik: no page error"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -1834,154 +1087,9 @@
       "part": "gor",
       "originalCount": 50,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 3,
-          "reference": "gor 640x360 karasal mekanik: a stone: no settlement, but ore to fetch",
-          "actual": "gor 863x360 sucul biyo: a tap on the moon opens its card with the jobs"
-        },
-        {
-          "ordinal": 4,
-          "reference": "gor 863x360 sucul biyo: a tap on the moon opens its card with the jobs",
-          "actual": "gor 640x360 karasal mekanik: a stone: no settlement, but ore to fetch"
-        },
-        {
-          "ordinal": 14,
-          "reference": "gor 640x360 karasal mekanik: HUD 120%: the card fits, its last job can be reached and hit",
-          "actual": "gor 863x360 sucul biyo: HUD 100%: hours pass and it stays where it was"
-        },
-        {
-          "ordinal": 15,
-          "reference": "gor 863x360 sucul biyo: HUD 100%: hours pass and it stays where it was",
-          "actual": "gor 640x360 karasal mekanik: HUD 120%: the card fits, its last job can be reached and hit"
-        },
-        {
-          "ordinal": 18,
-          "reference": "gor 640x360 karasal mekanik: without works and pad the card offers both",
-          "actual": "gor 863x360 sucul biyo: HUD 120%: hours pass and it stays where it was"
-        },
-        {
-          "ordinal": 19,
-          "reference": "gor 863x360 sucul biyo: HUD 120%: hours pass and it stays where it was",
-          "actual": "gor 640x360 karasal mekanik: without works and pad the card offers both"
-        },
-        {
-          "ordinal": 24,
-          "reference": "gor 640x360 karasal mekanik: HUD 70%: the task card fits, its start button can be hit",
-          "actual": "gor 863x360 sucul biyo: and they stand"
-        },
-        {
-          "ordinal": 25,
-          "reference": "gor 863x360 sucul biyo: and they stand",
-          "actual": "gor 640x360 karasal mekanik: HUD 70%: the task card fits, its start button can be hit"
-        },
-        {
-          "ordinal": 26,
-          "reference": "gor 640x360 karasal mekanik: HUD 100%: the task card fits, its start button can be hit",
-          "actual": "gor 863x360 sucul biyo: a landing is planned"
-        },
-        {
-          "ordinal": 27,
-          "reference": "gor 863x360 sucul biyo: a landing is planned",
-          "actual": "gor 863x360 sucul biyo: agreed to and scrolled, both stay while hours pass"
-        },
-        {
-          "ordinal": 28,
-          "reference": "gor 863x360 sucul biyo: agreed to and scrolled, both stay while hours pass",
-          "actual": "gor 640x360 karasal mekanik: HUD 100%: the task card fits, its start button can be hit"
-        },
-        {
-          "ordinal": 29,
-          "reference": "gor 640x360 karasal mekanik: HUD 120%: the task card fits, its start button can be hit",
-          "actual": "gor 863x360 sucul biyo: HUD 70%: the task card fits, its start button can be hit"
-        },
-        {
-          "ordinal": 30,
-          "reference": "gor 640x360 karasal mekanik: a double tap starts one trip",
-          "actual": "gor 640x360 karasal mekanik: HUD 120%: the task card fits, its start button can be hit"
-        },
-        {
-          "ordinal": 31,
-          "reference": "gor 863x360 sucul biyo: HUD 70%: the task card fits, its start button can be hit",
-          "actual": "gor 863x360 sucul biyo: HUD 100%: the task card fits, its start button can be hit"
-        },
-        {
-          "ordinal": 32,
-          "reference": "gor 640x360 karasal mekanik: the card of the moon shows what is on its way, and locks a second one",
-          "actual": "gor 640x360 karasal mekanik: a double tap starts one trip"
-        },
-        {
-          "ordinal": 33,
-          "reference": "gor 863x360 sucul biyo: HUD 100%: the task card fits, its start button can be hit",
-          "actual": "gor 863x360 sucul biyo: HUD 120%: the task card fits, its start button can be hit"
-        },
-        {
-          "ordinal": 34,
-          "reference": "gor 640x360 karasal mekanik: and leads to it",
-          "actual": "gor 863x360 sucul biyo: a double tap starts one trip"
-        },
-        {
-          "ordinal": 35,
-          "reference": "gor 863x360 sucul biyo: HUD 120%: the task card fits, its start button can be hit",
-          "actual": "gor 640x360 karasal mekanik: the card of the moon shows what is on its way, and locks a second one"
-        },
-        {
-          "ordinal": 36,
-          "reference": "gor 640x360 karasal mekanik: landed: the card says where it stands",
-          "actual": "gor 640x360 karasal mekanik: and leads to it"
-        },
-        {
-          "ordinal": 37,
-          "reference": "gor 863x360 sucul biyo: a double tap starts one trip",
-          "actual": "gor 863x360 sucul biyo: the card of the moon shows what is on its way, and locks a second one"
-        },
-        {
-          "ordinal": 38,
-          "reference": "gor 640x360 karasal mekanik: the landed one is not offered for the orbit; a new one is",
-          "actual": "gor 863x360 sucul biyo: and leads to it"
-        },
-        {
-          "ordinal": 39,
-          "reference": "gor 863x360 sucul biyo: the card of the moon shows what is on its way, and locks a second one",
-          "actual": "gor 640x360 karasal mekanik: landed: the card says where it stands"
-        },
-        {
-          "ordinal": 40,
-          "reference": "gor 863x360 sucul biyo: and leads to it",
-          "actual": "gor 640x360 karasal mekanik: the landed one is not offered for the orbit; a new one is"
-        },
-        {
-          "ordinal": 41,
-          "reference": "gor 640x360 karasal mekanik: called off, the craft stays in the yard",
-          "actual": "gor 863x360 sucul biyo: landed: the card says where it stands"
-        },
-        {
-          "ordinal": 42,
-          "reference": "gor 640x360 karasal mekanik: the craft that stands ready is offered first, nothing is built",
-          "actual": "gor 640x360 karasal mekanik: called off, the craft stays in the yard"
-        },
-        {
-          "ordinal": 43,
-          "reference": "gor 863x360 sucul biyo: landed: the card says where it stands",
-          "actual": "gor 863x360 sucul biyo: the landed one is not offered for the orbit; a new one is"
-        },
-        {
-          "ordinal": 44,
-          "reference": "gor 640x360 karasal mekanik: and goes",
-          "actual": "gor 640x360 karasal mekanik: the craft that stands ready is offered first, nothing is built"
-        },
-        {
-          "ordinal": 45,
-          "reference": "gor 640x360 karasal mekanik: no page error",
-          "actual": "gor 640x360 karasal mekanik: and goes"
-        },
-        {
-          "ordinal": 46,
-          "reference": "gor 863x360 sucul biyo: the landed one is not offered for the orbit; a new one is",
-          "actual": "gor 640x360 karasal mekanik: no page error"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
@@ -2006,69 +1114,9 @@
       "part": "yas",
       "originalCount": 52,
       "exactNames": true,
+      "sameAssertionsAfterMeasuredLabelNormalization": true,
       "sameCount": true,
-      "nameChangesByOrdinal": [
-        {
-          "ordinal": 24,
-          "reference": "yas 640x360 biyo: the trial of a planet answers with a way",
-          "actual": "yas 863x360 mekanik: with room and material the neighbouring tile can be taken"
-        },
-        {
-          "ordinal": 25,
-          "reference": "yas 863x360 mekanik: with room and material the neighbouring tile can be taken",
-          "actual": "yas 863x360 mekanik: the people there work for it, and the tile is theirs"
-        },
-        {
-          "ordinal": 26,
-          "reference": "yas 640x360 biyo: stock on landing and the days it lasts are said",
-          "actual": "yas 863x360 mekanik: no script error"
-        },
-        {
-          "ordinal": 27,
-          "reference": "yas 640x360 biyo: its use is said for each person, and what a power cut does to it",
-          "actual": "yas 640x360 biyo: the trial of a planet answers with a way"
-        },
-        {
-          "ordinal": 28,
-          "reference": "yas 640x360 biyo: the next supply ship: earliest take-off and arrival, and that it is no promise",
-          "actual": "yas 640x360 biyo: stock on landing and the days it lasts are said"
-        },
-        {
-          "ordinal": 29,
-          "reference": "yas 640x360 biyo: between planets the stock ends before that ship, and what bridges it is named in ships",
-          "actual": "yas 640x360 biyo: its use is said for each person, and what a power cut does to it"
-        },
-        {
-          "ordinal": 30,
-          "reference": "yas 640x360 biyo: the part the kit is kept up with is reckoned too",
-          "actual": "yas 640x360 biyo: the next supply ship: earliest take-off and arrival, and that it is no promise"
-        },
-        {
-          "ordinal": 31,
-          "reference": "yas 640x360 biyo: the first kit is full, and why a second one is needed is said before",
-          "actual": "yas 640x360 biyo: between planets the stock ends before that ship, and what bridges it is named in ships"
-        },
-        {
-          "ordinal": 32,
-          "reference": "yas 640x360 biyo: nobody was near that planet: that the owners of its ground are not known is said",
-          "actual": "yas 640x360 biyo: the part the kit is kept up with is reckoned too"
-        },
-        {
-          "ordinal": 33,
-          "reference": "yas 640x360 biyo: one tap from there sets up the probe that goes first",
-          "actual": "yas 640x360 biyo: the first kit is full, and why a second one is needed is said before"
-        },
-        {
-          "ordinal": 34,
-          "reference": "yas 863x360 mekanik: the people there work for it, and the tile is theirs",
-          "actual": "yas 640x360 biyo: nobody was near that planet: that the owners of its ground are not known is said"
-        },
-        {
-          "ordinal": 35,
-          "reference": "yas 863x360 mekanik: no script error",
-          "actual": "yas 640x360 biyo: one tap from there sets up the probe that goes first"
-        }
-      ],
+      "nameChangesByOrdinal": null,
       "first": {
         "exit": 0,
         "commit": "7a1453eec2311e2beeebc771ca05401512d191df",
